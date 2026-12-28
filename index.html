@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mini Game</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#14171c;color:#e8eaed;min-height:100vh;padding:40px 20px}
+  .wrap{max-width:1000px;margin:0 auto}
+  h1{font-size:32px}
+  .sub{color:#9aa3b0;margin:6px 0 28px}
+  #games{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
+  .card{display:flex;flex-direction:column;background:#1d2128;border:1px solid #2c323c;border-radius:14px;overflow:hidden;color:inherit;text-decoration:none;transition:transform .15s,border-color .15s}
+  .card:hover,.card:focus-visible{transform:translateY(-4px);border-color:#5dffb0;outline:none}
+  .thumb{display:block;width:100%;aspect-ratio:16/9}
+  .body{padding:14px 16px 16px}
+  .body h2{font-size:18px;margin-bottom:6px}
+  .body p{color:#b9c0cb;font-size:14px;line-height:1.5}
+  .play{display:inline-block;margin-top:12px;background:#1f7a45;border-radius:8px;padding:7px 14px;font-weight:600;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎮 Mini Game</h1>
+  <p class="sub">Chọn một trò chơi để bắt đầu.</p>
+  <div id="games"></div>
+</div>
+<script>
+/* Thêm game mới: tạo thư mục riêng có index.html, rồi thêm một mục vào danh sách này.
+   thumb là hình SVG khung 320×180. */
+const GAMES = [
+  {
+    folder: "game_driving",
+    title: "🚗 Tập Lái Xe",
+    desc: "Lùi chuồng, ghép ngang, ô chéo. Góc nhìn tài xế có gương, quỹ đạo xe tính theo thông số thật.",
+    thumb: `<rect width="320" height="180" fill="#565b63"/>
+      <g stroke="#eef0ee" stroke-width="3" fill="none"><path d="M20 180V88M85 180V88M150 180V88M215 180V88M280 180V88"/></g>
+      <rect x="152" y="90" width="61" height="90" fill="#1f8f6a" opacity=".7"/>
+      <g><rect x="33" y="98" width="39" height="78" rx="11" fill="#eef0f2"/><rect x="38" y="118" width="29" height="14" fill="#17222e"/>
+         <rect x="228" y="98" width="39" height="78" rx="11" fill="#2f5d8a"/><rect x="233" y="118" width="29" height="14" fill="#17222e"/></g>
+      <g transform="translate(170 52) rotate(-35)"><rect x="-42" y="-21" width="84" height="42" rx="12" fill="#e2492f"/><rect x="-18" y="-16" width="34" height="32" rx="5" fill="#f1f2f3"/><rect x="18" y="-16" width="11" height="32" fill="#17222e"/></g>
+      <path d="M135 78C152 92 180 100 182 140" fill="none" stroke="#ffe14d" stroke-width="3" stroke-dasharray="8 6"/>`
+  },
+];
+
+document.getElementById("games").innerHTML = GAMES.map(g => `
+  <a class="card" href="${g.folder}/index.html">
+    <svg class="thumb" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${g.thumb}</svg>
+    <div class="body"><h2>${g.title}</h2><p>${g.desc}</p><span class="play">Chơi ngay →</span></div>
+  </a>`).join("");
+</script>
+</body>
+</html>
