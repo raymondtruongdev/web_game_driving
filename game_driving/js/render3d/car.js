@@ -1,0 +1,74 @@
+import { Mesh, lerp } from "./mesh.js";
+
+/* --- Xe --- */
+function cabin(spec) {
+  const cowl = spec.wb - 0.42, roofF = cowl - 0.72;
+  return { cowl, roofF, roofR:0.2, tail:-0.42, belt:0.95, roof:1.47, eye:[roofF-0.45, 1.27, -0.37] };
+}
+
+// Vỏ xe ngoài (dùng cho cả xe đỗ và xe người chơi)
+function buildBody(m, spec, col) {
+  const C = cabin(spec), w = spec.W/2, f = spec.wb+spec.fo, r = -spec.ro, B = C.belt, mid = (f+r)/2, half = (f-r)/2;
+  const top = u => u > C.cowl ? B - 0.24*Math.pow((u-C.cowl)/(f-C.cowl),2) - 0.015 : u < C.tail ? B+0.02 - 0.08*Math.pow((C.tail-u)/(C.tail-r+0.01),3) : B;
+  const bot = u => Math.max(0.27, ...[0,spec.wb].map(a => Math.abs(u-a) < 0.41 ? 0.31+Math.sqrt(0.1681-(u-a)**2) : 0));
+  const wid = u => w * (1 - 0.14*Math.pow(Math.abs(u-mid)/half, 8));
+  const us = []; for (let i = 0; i <= 90; i++) us.push(r + (f-r)*i/90);
+  m.use("white", 0.9);
+  for (const s of [-1,1]) m.loft(us.map(u => { const a = wid(u), t = top(u), b = bot(u);
+    return [[u,b,s*(a-0.06)], [u,b+0.05,s*(a-0.01)], [u,lerp(b,t,0.5),s*a], [u,t-0.11,s*a], [u,t-0.035,s*(a-0.025)], [u,t,s*(a-0.09)]]; }), col);
+  const deck = list => m.loft(list.map(u => { const a = wid(u)-0.09, t = top(u);
+    return [-1,-0.66,-0.33,0,0.33,0.66,1].map(k => [u, t + 0.035*(1-k*k), k*a]); }), col);
+  deck(us.filter(u => u >= C.cowl-0.05)); deck(us.filter(u => u <= C.tail+0.03));
+  m.use("white", 0).box(C.cowl-0.04, C.cowl+0.02, 0.35, B-0.005, -w+0.08, w-0.08, "#101113");
+  for (const u of [r,f]) { const a = wid(u), t = top(u);
+    m.loft([0.3,0.45,t-0.06,t].map((z,i) => [-1,-0.5,0,0.5,1].map(k => [u + (u>0?1:-1)*(i===1||i===2?0.03:0)*(1-k*k*0.6), z, k*(a-(i===0||i===3?0.07:0))])), col); }
+  m.use("white", -1);
+  for (const s of [-1,1]) {
+    m.box(f-0.04,f+0.035,0.56,0.66,s*(w-0.52),s*(w-0.2),"#eef4ff");
+    m.box(r-0.035,r+0.04,0.74,0.88,s*(w-0.45),s*(w-0.14),"#b91c14");
+  }
+  m.use("white", 0.3).box(f-0.02,f+0.04,0.36,0.52,-0.4,0.4,"#15171a");
+  m.box(r-0.042,r+0.01,0.55,0.68,-0.26,0.26,"#f2f2ee");
+  m.use("white", 0).box(r+0.12,f-0.12,0.22,0.3,-w+0.1,w-0.1,"#121314");
+  for (const s of [-1,1]) {  // ốp sườn, khe cửa, tay nắm
+    const v0 = s*(w-0.02), v1 = s*(w+0.006);
+    m.box(0.44,spec.wb-0.44,0.27,0.42,v0,v1,"#1d1f23");
+    for (const u of [C.tail+0.55, C.roofF-0.75, C.cowl]) m.box(u,u+0.012,0.42,B-0.05,v0,s*(w+0.002),"#24262b");
+    m.use("white", 0.8);
+    for (const u of [C.tail+0.66, C.roofF-0.62]) m.box(u,u+0.15,B-0.17,B-0.14,v0,s*(w+0.025),"#d9dde2");
+    m.use("white", 0);
+  }
+}
+// Xe đỗ: thêm kính, nóc, gương
+function buildParked(m, spec, col) {
+  const C = cabin(spec), w = spec.W/2, B = C.belt, H = C.roof, wi = w-0.2;
+  buildBody(m, spec, col);
+  m.use("white", 1.4);
+  const ring = (z, f, b, a) => [[f,z,-a*0.8],[f+0.06,z,0],[f,z,a*0.8],[f-0.1,z,a],[b+0.1,z,a],[b,z,a*0.8],[b-0.05,z,0],[b,z,-a*0.8],[b+0.1,z,-a],[f-0.1,z,-a]];
+  m.loft([ring(B-0.02,C.cowl,C.tail,w-0.07), ring(lerp(B,H,0.55),lerp(C.cowl,C.roofF,0.55),lerp(C.tail,C.roofR,0.55),w-0.13), ring(H-0.03,C.roofF,C.roofR,wi)], "#141c26", true);
+  m.use("white", 0.9).loft([C.roofR,(C.roofR+C.roofF)/2,C.roofF].map((u,i) => [-1,-0.6,0,0.6,1].map(k => [u, H-0.03 + 0.05*(1-k*k) + (i===1?0.015:0), k*wi])), col);
+  for (const s of [-1,1]) {
+    m.tube([[C.cowl,B,s*(w-0.07)],[C.roofF,H-0.03,s*wi]], 0.03, col, 6);
+    m.tube([[C.tail,B,s*(w-0.07)],[C.roofR,H-0.03,s*wi]], 0.06, col, 6);
+    m.blob([C.cowl-0.1, B+0.08, s*(w+0.12)], 0.07, 0.08, 0.13, col);
+    m.tube([[C.cowl-0.1,B,s*(w-0.04)],[C.cowl-0.1,B+0.05,s*(w+0.06)]], 0.025, "#15171a", 6);
+  }
+  const wm = new Mesh(), t = spec.tr/2;
+  for (const [u,v] of [[0,-t],[0,t],[spec.wb,-t],[spec.wb,t]]) buildWheel(wm,u,v,0,0);
+  m.append(wm, { x:0, y:0, h:0 });
+}
+function buildWheel(m, u, v, ang, roll) {
+  const c = Math.cos(ang), s = Math.sin(ang), n = 26;
+  const P = (a, rad, side) => { const du = rad*Math.cos(a), dv = side; return [u + du*c - dv*s, 0.31 + rad*Math.sin(a), v + du*s + dv*c]; };
+  const ring = (rad, side) => Array.from({length:n}, (_,i) => P(i/n*2*Math.PI, rad, side));
+  m.use("white", 0.15).loft([ring(0.205,-0.105), ring(0.285,-0.11), ring(0.31,-0.075), ring(0.31,0.075), ring(0.285,0.11), ring(0.205,0.105)], "#18191c", true);
+  for (const side of [-1,1]) {
+    m.use("white", 0.9).loft([ring(0.205,side*0.108), ring(0.185,side*0.085)], "#b9bfc8", true);
+    for (let i = 0; i < n; i++) m.tri(P(i/n*2*Math.PI,0.185,side*0.06),P((i+1)/n*2*Math.PI,0.185,side*0.06),P(0,0,side*0.06),"#2a2c31");
+    for (let k = 0; k < 5; k++) { const a = k/5*2*Math.PI - roll;
+      m.quad(P(a-0.34,0.04,side*0.096),P(a-0.13,0.19,side*0.096),P(a+0.13,0.19,side*0.096),P(a+0.34,0.04,side*0.096),"#c5cad2"); }
+    m.blob(P(0,0,side*0.095), 0.045, 0.045, 0.025, "#d5d9df", 0, 0, 8);
+  }
+}
+
+export { cabin, buildBody, buildParked, buildWheel };

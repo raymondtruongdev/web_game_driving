@@ -1,0 +1,52 @@
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#14171c;color:#e8eaed;height:100vh;display:flex;flex-direction:column;overflow:hidden;user-select:none}
+header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 12px;background:#1d2128;border-bottom:1px solid #2c323c;font-size:13px}
+header b{font-size:15px}
+#home{color:#e8eaed;text-decoration:none;background:#2a303a;border:1px solid #3b4350;border-radius:6px;padding:5px 9px}
+#home:hover{background:#353d49}
+select,button{background:#2a303a;color:#e8eaed;border:1px solid #3b4350;border-radius:6px;padding:5px 9px;font:inherit;cursor:pointer}
+button:hover{background:#353d49}
+label{display:flex;gap:5px;align-items:center;cursor:pointer;white-space:nowrap}
+main{flex:1;display:flex;min-height:0}
+#stage{flex:1;position:relative;min-width:0;min-height:0}
+#stage{display:flex;flex-direction:column}
+#topPane,#drvPane{position:relative;flex:1;min-height:0}
+#drvPane{border-top:3px solid #0c0d10}
+#map,#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+#gl{touch-action:none}
+.mirror{position:absolute;pointer-events:none;border-radius:6px}
+.mirror span{position:absolute;left:4px;bottom:2px;font-size:11px;text-shadow:0 0 3px #000,0 0 3px #000}
+#mL,#mR{width:24%;max-width:340px;aspect-ratio:190/127;bottom:10px}
+#mL{left:10px}#mR{right:10px}
+#mC{width:21%;max-width:270px;aspect-ratio:260/85;top:8px;right:10px}
+#stage.v-top #drvPane{display:none}
+#stage.v-driver #topPane{position:absolute;left:8px;top:8px;width:27%;max-width:340px;aspect-ratio:20/14;z-index:2;border:2px solid #000a;border-radius:8px;overflow:hidden;background:#14171c;opacity:.94}
+#stage.v-driver #drvPane{border-top:0}
+#banner,#touch{z-index:3}
+#banner{z-index:5}
+#chassis{width:100%;display:block;background:#262b34;border-radius:7px}
+aside{width:280px;padding:10px;background:#1d2128;border-left:1px solid #2c323c;overflow-y:auto;font-size:13px}
+#wheel{display:block;margin:0 auto;width:170px;height:170px}
+#wheelText{text-align:center;margin:4px 0 8px;font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.stat{background:#262b34;border-radius:7px;padding:5px 8px}
+.stat small{display:block;color:#9aa3b0;font-size:11px}
+.stat span{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+#hint{margin-top:8px;line-height:1.45;color:#b9c0cb;background:#262b34;border-radius:7px;padding:8px}
+#banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:10px 18px;border-radius:10px;font-weight:600;display:none;text-align:center;max-width:92%;box-shadow:0 6px 24px #0008}
+#banner button{margin-top:6px}
+#banner ul{text-align:left;font-weight:400;font-size:12px;margin:6px 0 0 18px;max-height:40vh;overflow:auto}
+#task{display:none;position:absolute;right:8px;top:8px;z-index:3;width:min(440px,60%);background:#14171ce6;border:1px solid #3b4350;border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.4}
+#task .sub{color:#b9c0cb;margin-top:3px;font-size:12px}
+#task .ctl{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+#task .ctl button{font-size:12px;padding:3px 7px}
+#task .ctl button.on{background:#1f7a45;border-color:#5dffb0}
+#task .msg{margin-top:6px;background:#b7791f;border-radius:6px;padding:4px 8px;font-weight:600}
+.blink{animation:blink .8s step-end infinite}
+@keyframes blink{50%{opacity:.45}}
+#ime{display:none;position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:4;background:#b7791f;padding:8px 14px;border-radius:8px;font-size:13px;width:max-content;max-width:90%;text-align:center}
+#touch{display:none;position:absolute;left:0;right:0;bottom:8px;justify-content:space-between;padding:0 10px;pointer-events:none}
+#touch div{display:flex;gap:8px;pointer-events:auto}
+#touch button{width:60px;height:60px;font-size:24px;opacity:.85;touch-action:none}
+@media (pointer:coarse){#touch{display:flex}}
+@media (max-width:800px){main{flex-direction:column}aside{width:100%;height:36vh;border-left:0;border-top:1px solid #2c323c}}

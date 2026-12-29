@@ -1,0 +1,85 @@
+import { buildIslands } from "./islands.js";
+import { outDist, outline, overlap } from "./geometry.js";
+import { CARS, D2R, ackermann, bodyPoly, mirrorPolys, rect, toLocal, toWorld } from "./vehicle.js";
+import { courseDecals } from "../levels/course/decals.js";
+import { G, car, level } from "../state.js";
+
+function collides(level, car, p) {
+  const parts = [bodyPoly(car, p), ...mirrorPolys(car, p)];
+  return level.solids.some(o => parts.some(q => overlap(q, o)));
+}
+// Xe nằm trọn trong ô đích và đúng hướng?
+function inTarget(level, car, p) {
+  if (!level.target) return false;
+  const t = level.target, a = t.a*D2R, c = Math.cos(a), s = Math.sin(a);
+  const err = Math.atan2(Math.sin(p.h - a), Math.cos(p.h - a));
+  if (Math.abs(err) > t.tol*D2R) return false;
+  return bodyPoly(car, p).every(([x,y]) => {
+    const dx = x - t.x, dy = y - t.y;
+    return Math.abs(dx*c + dy*s) <= t.len/2 && Math.abs(-dx*s + dy*c) <= t.wid/2;
+  });
+}
+
+// Vị trí xuất phát: (cx, cy) là tâm thân xe, a = hướng đầu xe (độ)
+function startPose(level, car) {
+  const s = level.start, h = s.a*D2R, off = car.L/2 - car.ro;
+  return { x:s.cx - off*Math.cos(h), y:s.cy - off*Math.sin(h), h };
+}
+const walls = (w, h) => [rect(w/2,-0.25,0,w+1,0.5), rect(w/2,h+0.25,0,w+1,0.5), rect(-0.25,h/2,90,h+1,0.5), rect(w+0.25,h/2,90,h+1,0.5)];
+// Hai vạch dọc + vạch đáy của một ô (cửa ô để trống)
+function bayLines(cx, cy, a, len, wid, openSide) {
+  const [A,B,C,D] = rect(cx, cy, a, len, wid);  // A: đuôi-trái, B: đầu-trái, C: đầu-phải, D: đuôi-phải
+  return openSide === "left" ? [[B,C],[C,D],[D,A]] : [[A,B],[C,D],[D,A]];
+}
+const PAINT = ["#eef0f2","#23262b","#b9c2cc","#2f5d8a","#eef0f2","#6b7078"];
+
+function makeLevel(o) {
+  const lv = { w:20, h:14, cars:[], lines:[], curbs:[], touch:[], labels:[], ...o };
+  lv.cars.forEach((c, i) => c.color = PAINT[i % PAINT.length]);
+  if (lv.region) { lv.lines = outline(lv.region, 0.05); lv.kerbs = outline(lv.region, 0.3); lv.touch = []; }
+  // Sa hình: sân trải nhựa, chỉ phần đảo cỏ mới có bó vỉa
+  // trong lòng ngã tư không kẻ vạch giới hạn
+  const c = lv.cross;
+  if (c) lv.lines = lv.lines.filter(([a, b]) => Math.max(Math.abs((a[0]+b[0])/2 - c.x), Math.abs((a[1]+b[1])/2 - c.y)) > 4.2);
+  if (lv.course) { lv.islands = buildIslands(lv.region, lv.w, lv.h, lv.margin, lv.paved); lv.kerbs = lv.islands.edges; }
+  lv.decals = lv.course ? courseDecals(lv) : [];
+  lv.solids = [...walls(lv.w, lv.h), ...lv.curbs, ...lv.cars.flatMap(c => {
+    const p = startPose({ start:c }, CARS.sedan);
+    return [bodyPoly(CARS.sedan, p), ...mirrorPolys(CARS.sedan, p)];
+  })];
+  return lv;
+}
+/* ===== Kích thước sa hình theo QCVN 15:2026/BCA (hạng B), tính từ xe sát hạch =====
+   a: dài xe, b: rộng xe, B1: bề rộng bánh sau bên phụ. Số đo là khoảng trống giữa hai vạch giới hạn. */
+function dims(car) {
+  const a = car.L, b = car.W;
+  const d = { Bv:2.2*b, Lv:2*a, Sv:1.5*a, Bvb:car.tyre+0.2, Rn:car.turn+1.2, Ld:a+1, Rd:b+0.6, Ed:1.2*a, Lg:1.5*a, Rg:1.25*b };
+  d.Rtr = d.Rn - d.Bv; d.Sqc = d.Rn + d.Rtr; d.Rm = (d.Rn + d.Rtr)/2;
+  return d;
+}
+
+// Mức độ bánh xe ra ngoài vùng: lớn nhất trên các điểm tiếp đất
+function wheelOut(level, car, p, d) {
+  if (!level.region) return 0;
+  const [dl, dr] = ackermann(car, d), t = car.tr/2, hw = car.tyre/2;
+  let m = 0;
+  for (const [u,v,a] of [[0,-t,0],[0,t,0],[car.wb,-t,dl],[car.wb,t,dr]]) {
+    const [x,y] = toWorld(p, u, v), w = { x, y, h:p.h+a };
+    for (const [du,dv] of [[-0.1,-hw],[0.1,-hw],[0.1,hw],[-0.1,hw]]) m = Math.max(m, outDist(level.region, ...toWorld(w, du, dv)));
+  }
+  return m;
+}
+// Độ cao mặt đường (chỉ đoạn dốc nhô lên)
+function heightAt(L, x, y) {
+  const h = L.hill;
+  if (!h) return 0;
+  const [u, v] = toLocal(h, x, y), len = 2*h.up + h.top;
+  if (Math.abs(v) > L.half + 0.5) return 0;
+  return u <= 0 || u >= len ? 0 : h.rise * Math.min(1, u/h.up, (len-u)/h.up);
+}
+function updateAttitude() {
+  const [fx,fy] = toWorld(G.p, car.wb, 0);
+  G.z = heightAt(level, G.p.x, G.p.y); G.pitch = Math.atan2(heightAt(level, fx, fy) - G.z, car.wb);
+}
+
+export { collides, inTarget, startPose, walls, bayLines, PAINT, makeLevel, dims, wheelOut, heightAt, updateAttitude };

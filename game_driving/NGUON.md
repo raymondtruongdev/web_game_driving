@@ -1,0 +1,23 @@
+# Nguồn tham khảo cho sa hình hạng B
+
+Ghi lại ngày 29/12/2026.
+
+## Sơ đồ và kích thước
+- QCVN 15:2026/BCA, trung tâm sát hạch lái xe (bản PDF trên chinhphu.vn, 37 trang; có hình vẽ từng bài và kích thước, hiệu lực 01/07/2026):
+  https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/1.-qcvn-15-2026.pdf
+- Bản DOC của QCVN 15:2026 trên bocongan.gov.vn (xuất hiện trong kết quả tra cứu, chưa dùng để đối chiếu):
+  https://bocongan.gov.vn/media/bca-media/library-20260716153352-e34697b7-5ac5-407f-9f4d-3c3e92675cc6-qcvn-15-2026.doc
+
+QCVN chỉ vẽ từng bài, không có mặt bằng tổng thể. Vị trí các bài trong game bám theo một ảnh sơ đồ sa hình do chủ repo cung cấp (không rõ nguồn gốc, không lưu trong repo). `sa_hinh_hang_B.svg` được sinh từ mã game bằng `node tools/sahinh.mjs`.
+
+## Chấm điểm
+- Bài tóm tắt của bên thứ ba về bảng lỗi trừ điểm (Phụ lục IV, Thông tư 12/2025/TT-BCA). **Đây là nguồn game đang dùng, chưa đối chiếu văn bản gốc:**
+  https://thilaixe.com/blog/loi-bi-tru-diem-sa-hinh/
+
+## Văn bản liên quan (để đối chiếu, chưa dùng để lập thang điểm)
+- Thông tư 12/2025/TT-BCA:
+  https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Thong-tu-12-2025-TT-BCA-sat-hach-cap-giay-phep-lai-xe-su-dung-giay-phep-lai-xe-quoc-te-645271.aspx
+- Thông tư 108/2026/TT-BCA (thay thế từ 01/03/2027):
+  https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Thong-tu-108-2026-TT-BCA-sat-hach-cap-giay-phep-lai-xe-704772.aspx
+- Hình thức, nội dung và trình tự sát hạch từ 01/07/2026:
+  https://thuvienphapluat.vn/chinh-sach-phap-luat-moi/vn/thong-bao-van-ban-moi/email/116243/hinh-thuc-noi-dung-va-trinh-tu-sat-hach-lai-xe-tu-1-7-2026
