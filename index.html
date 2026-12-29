@@ -3,12 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mini Game | Raymond Truong</title>
-<meta name="description" content="Mini game chạy ngay trên trình duyệt: tập lùi chuồng, ghép xe, đỗ xe với góc nhìn tài xế.">
+<title>Tập lái sa hình hạng B trên trình duyệt | Raymond Truong</title>
+<meta name="description" content="Tập 11 bài thi sa hình hạng B trong sân sát hạch 3D, ngồi ghế lái, có gương, vô lăng và chấm điểm. Miễn phí, chạy ngay trên trình duyệt máy tính và điện thoại.">
+<meta property="og:title" content="Tập lái sa hình hạng B, ngay trên trình duyệt">
+<meta property="og:description" content="Lái đủ 11 bài thi sa hình từ ghế lái của một chiếc xe 3D. Miễn phí, không cần cài đặt.">
+<meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%2334d399'/><text x='16' y='22' font-family='sans-serif' font-size='18' font-weight='700' text-anchor='middle' fill='%23052e22'>R</text></svg>">
+<link rel="preload" as="image" href="assets/home/aerial2.jpg" imagesrcset="assets/home/aerial2-m.jpg 1200w, assets/home/aerial2.jpg 2200w" imagesizes="(max-width:999px) and (orientation:portrait) 190vw, 100vw" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>
 /* Chốt giao diện trước khi vẽ trang để không bị nháy màu. */
 (function(){
@@ -21,140 +25,345 @@
 <style>
   :root{
     color-scheme:dark;
-    --bg:#0b0d12;--surface:#11141b;--border:#ffffff12;--border-strong:#ffffff1f;
-    --text:#e6e8ee;--text-2:#c3c8d4;--muted:#8b93a7;
-    --accent:#34d399;--accent-soft:#34d39914;--accent-line:#34d39973;
-    --btn:#34d399;--btn-hover:#6ee7b7;--btn-text:#052e22;--header:#0b0d12b8;--grid:#ffffff07;
-    --glow:radial-gradient(900px 440px at 62% -140px,#34d39924,transparent 70%),radial-gradient(600px 300px at 10% -100px,#38bdf812,transparent 70%);
-    --shadow:0 24px 48px -20px #000000bf;
+    --bg:#16181c;--surface:#1f2227;--line:#363b43;--line-strong:#7b838f;
+    --text:#f1f3f5;--text-2:#b9c0ca;
+    --action:#34d399;--action-hover:#6ee7b7;--action-text:#052e22;
+    --link:#34d399;--focus:#34d399;
+    /* Cố định ở cả hai giao diện: màu của sân thật */
+    --sign:#10366e;--asphalt:#23262b;--paint:#fff;
+    --display:"Barlow Condensed","Be Vietnam Pro",sans-serif;
+    --head:60px;--gut:clamp(18px,4vw,56px);
   }
   :root[data-theme="light"]{
     color-scheme:light;
-    --bg:#fbfbfa;--surface:#fff;--border:#ebebe8;--border-strong:#dcdcd7;
-    --text:#14161c;--text-2:#3d424e;--muted:#646b7a;
-    --accent:#047857;--accent-soft:#05966914;--accent-line:#05966959;
-    --btn:#047857;--btn-hover:#065f46;--btn-text:#fff;--header:#fbfbfac7;--grid:#14161c0b;
-    --glow:radial-gradient(900px 420px at 62% -120px,#10b9811f,transparent 70%);
-    --shadow:0 24px 48px -20px #14161c2e;
+    --bg:#f4f5f6;--surface:#fff;--line:#d3d7dc;--line-strong:#6b7380;
+    --text:#16181c;--text-2:#474e59;
+    --action:#047857;--action-hover:#065f46;--action-text:#fff;
+    --link:#047857;--focus:#047857;
   }
+  /* Vùng luôn tối (ảnh, biển báo, mặt đường) dùng xanh sáng để đủ tương phản */
+  .on-dark{--text:#fff;--text-2:#dde3ea;--action:#34d399!important;--action-hover:#6ee7b7!important;--action-text:#052e22!important;--focus:#fff!important;color:#fff}
+
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;min-height:100vh;display:flex;flex-direction:column;position:relative;overflow-x:clip;-webkit-font-smoothing:antialiased}
-  body::before{content:"";position:absolute;inset:0 0 auto;height:640px;z-index:-1;pointer-events:none;
-    background:var(--glow),linear-gradient(var(--grid) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/48px 48px;
-    -webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
-  body{isolation:isolate}
-  h1,h2,h3,.brand{font-family:"Be Vietnam Pro",Inter,sans-serif;letter-spacing:-.02em}
-  a{color:inherit;text-decoration:none}
-  a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-  .wrap{width:100%;max-width:1200px;margin:0 auto;padding-left:32px;padding-right:32px}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{font-family:"Be Vietnam Pro",system-ui,sans-serif;font-size:17px;line-height:1.6;background:var(--bg);color:var(--text);overflow-x:clip;-webkit-font-smoothing:antialiased}
+  h1,h2{font-family:var(--display);font-weight:700;line-height:1.08;text-wrap:balance}
+  h2{font-size:clamp(38px,4.6vw,68px)}
+  p{text-wrap:pretty}
+  a{color:inherit}
+  img{display:block;max-width:100%}
+  ul,ol{list-style:none}
+  button{font:inherit;color:inherit}
+  :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+  .wrap{width:100%;max-width:1480px;margin:0 auto;padding-inline:var(--gut)}
+  .intro{color:var(--text-2);max-width:60ch;margin-top:14px}
+  .num{font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
 
-  header{position:sticky;top:0;z-index:10;background:var(--header);border-bottom:1px solid var(--border);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-  header .wrap{height:64px;display:flex;align-items:center;gap:12px}
-  .brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700}
-  .mark{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#6ee7b7,#14b8a6);color:#052e22;font-size:18px}
-  .spacer{margin-left:auto}
-  .icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);cursor:pointer;display:grid;place-items:center}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:10px;font-weight:600;font-size:15px;white-space:nowrap;transition:background-color .2s,border-color .2s}
-  .btn-primary{background:var(--btn);color:var(--btn-text);box-shadow:0 8px 22px -10px var(--accent)}
-  .btn-ghost{border:1px solid var(--border-strong);background:var(--surface)}
-  .btn-ghost:hover{border-color:var(--accent-line)}
-  .btn-sm{height:38px;padding:0 14px;font-size:14px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:12px 30px;border-radius:4px;background:var(--action);color:var(--action-text);font-weight:700;font-size:18px;text-decoration:none;transition:background-color .18s}
+  .btn:hover{background:var(--action-hover)}
+  .btn:active{transform:translateY(1px)}
+  .more{display:inline-flex;align-items:center;min-height:48px;font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+  .more:hover{text-decoration-thickness:3px}
 
-  main{flex:1}
-  .hero{padding:56px 0 32px}
-  .eyebrow{display:flex;align-items:center;gap:10px;color:var(--muted);font:500 13px "JetBrains Mono",monospace;margin-bottom:14px}
-  .eyebrow::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
-  h1{font-size:clamp(32px,5.4vw,54px);font-weight:800;line-height:1.18}
-  h1 span{color:var(--accent)}
-  .lead{color:var(--text-2);font-size:17px;max-width:560px;margin-top:14px}
+  /* ---------- Đầu trang ---------- */
+  .top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+  .top .wrap{height:calc(var(--head) - 1px);display:flex;align-items:center;gap:10px}
+  .brand{display:flex;align-items:center;gap:10px;margin-right:auto;font-size:20px;font-weight:700;letter-spacing:-.02em;text-decoration:none}
+  .mark{width:34px;height:34px;border-radius:6px;display:grid;place-items:center;background:#34d399;color:#052e22;font-size:18px}
+  .icon-btn{width:44px;height:44px;border:0;border-radius:4px;background:none;cursor:pointer;display:grid;place-items:center}
+  .contact{display:flex;align-items:center;min-height:44px;padding:0 10px;margin-right:-10px;border-radius:4px;font-size:16px;font-weight:600;text-decoration:none}
+  .icon-btn:hover,.contact:hover{background:var(--surface)}
 
-  #games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
-  .game{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:20px;overflow:hidden;transition:transform .25s cubic-bezier(.2,.7,.2,1),border-color .25s,box-shadow .25s}
-  .game:hover{transform:translateY(-4px);border-color:var(--accent-line);box-shadow:var(--shadow)}
-  .art{position:relative;background:#4b515a;aspect-ratio:16/9}
-  .art svg{display:block;width:100%;height:100%;position:absolute;inset:0}
-  .info{padding:24px 26px 28px;display:flex;flex-direction:column;align-items:flex-start;gap:14px}
-  .info h2{font-size:24px;line-height:1.3}
-  .info p{color:var(--text-2);font-size:15px}
-  .tags{display:flex;flex-wrap:wrap;gap:8px;list-style:none}
-  .tags li{font:500 12px/1 "JetBrains Mono",monospace;padding:7px 10px;border-radius:999px;background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent)}
-  .info .btn{margin-top:6px}
-  .btn svg{transition:transform .2s}
-  .game:hover .btn-primary{background:var(--btn-hover)}
-  .game:hover .btn svg{transform:translateX(3px)}
-  /* Chỉ có một game: trình bày thành thẻ lớn nằm ngang. */
-  @media (min-width:900px){
-    .game:only-child{flex-direction:row;align-items:stretch}
-    .game:only-child .art{flex:1.4;aspect-ratio:auto;min-height:380px}
-    .game:only-child .info{flex:1;justify-content:center;padding:40px}
-    .game:only-child h2{font-size:30px}
+  /* ---------- Hero ---------- */
+  .hero{position:relative;isolation:isolate;overflow:hidden;background:#131518;min-height:min(calc(100svh - var(--head)),1000px);display:flex}
+  .hero-img{position:absolute;inset:0;z-index:-2;width:100%;height:113%;object-fit:cover;object-position:54% 0;animation:settle 1.4s cubic-bezier(.16,1,.3,1) both}
+  .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:
+    radial-gradient(ellipse 80% 80% at 0 0,#101215eb 0,#101215d9 48%,#101215a6 72%,#10121500 100%)}
+  @keyframes settle{from{transform:scale(1.05)}}
+  .hero .wrap{padding-top:clamp(32px,6.5vh,76px);padding-bottom:40px}
+  .hero h1{font-size:clamp(40px,min(6vw,10.5vh),108px);line-height:1.04;max-width:10.5em}
+  .hero h1 span{display:inline-block}
+  .hero p{font-size:clamp(17px,1.35vw,21px);max-width:31em;margin-top:18px;color:#eef1f4}
+  .go{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;margin-top:26px}
+
+  /* ---------- Bản đồ sân ---------- */
+  .course{padding-block:clamp(48px,4.6vw,68px) clamp(56px,8vw,112px)}
+  .course,.score,.cockpit{scroll-margin-top:var(--head)}
+  .board{display:grid;gap:0 28px;margin-top:28px}
+  .map{position:relative;overflow:hidden;background:#5c8f45}
+  .plane{position:relative;width:100%;aspect-ratio:2200/1240}
+  .plane img{width:100%;height:100%}
+  /* Ghim là biển số bài cắm trên cọc, chân cọc chạm đúng vị trí */
+  .pin{position:absolute;width:44px;height:44px;margin:-44px 0 0 -22px;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+  .pin b{display:grid;place-items:center;min-width:30px;height:28px;padding:0 4px;background:var(--sign);color:#fff;border:2px solid #fff;border-radius:3px;font-size:19px;transition:transform .2s cubic-bezier(.16,1,.3,1);transform-origin:50% 100%}
+  .pin::after{content:"";flex:none;width:3px;height:9px;background:#fff}
+  .pin.on{z-index:3}
+  .pin.on b{background:#fff;color:var(--sign);border-color:var(--sign);transform:scale(1.3)}
+  .pin:focus-visible{outline:none}
+  .pin:focus-visible b{outline:3px solid #34d399;outline-offset:1px}
+  .whole{display:none}
+
+  .list li{border-bottom:1px solid var(--line)}
+  .list li:first-child{border-top:1px solid var(--line)}
+  .row{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:8px 12px 8px 8px;border:0;background:none;text-align:left;font-weight:600;font-size:16px;line-height:1.35;cursor:pointer}
+  .row .num{flex:none;display:grid;place-items:center;width:38px;height:34px;border-radius:3px;background:var(--sign);color:#fff;font-size:22px}
+  .row:hover{background:var(--surface)}
+  .row:focus-visible{outline-offset:-3px}
+  .row[aria-current]{background:var(--sign);color:#fff}
+  .row[aria-current]:focus-visible{outline-color:#fff}
+  .row[aria-current] .num{background:#fff;color:var(--sign)}
+  .inline{display:none}
+  .detail{background:var(--sign);color:#fff}
+  .shot{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+  .try{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:#34d399;text-decoration-thickness:2px;text-underline-offset:5px}
+  .try:hover{color:#fff}
+  .order{margin-top:20px;color:var(--text-2);font-size:16px}
+  .order b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+
+  @media (min-width:1000px){
+    .board{grid-template-columns:minmax(0,1fr) clamp(330px,29vw,420px);grid-template-rows:auto 1fr;align-items:stretch}
+    .map .plane{margin-top:-7%}
+    .list{grid-column:2;grid-row:1/3;display:flex;flex-direction:column}
+    .list li{flex:1;display:flex}
+    .detail{display:grid;grid-template-columns:minmax(0,1fr) 42%;min-height:216px;margin-top:16px}
+    .detail .try{grid-column:2;justify-self:start}
+    .detail>div:first-child{padding:26px 30px;display:grid;grid-template-columns:auto 1fr;gap:4px 22px;align-content:center}
+    .detail .num{font-size:84px;grid-row:1/4;align-self:center;min-width:.62em}
+    .detail strong{font-family:var(--display);font-size:30px;line-height:1.12;align-self:end}
+    .detail .shot{height:100%;aspect-ratio:auto;position:absolute;inset:0}
+    .detail>div:last-child{position:relative}
   }
-  .car{transform:translate(188px,70px) rotate(-38deg);animation:park 7s ease-in-out infinite}
-  .route{animation:dash 1.2s linear infinite}
-  @keyframes dash{to{stroke-dashoffset:-28}}
-  @keyframes park{
-    0%{transform:translate(236px,58px) rotate(0deg);opacity:0}
-    8%{transform:translate(236px,58px) rotate(0deg);opacity:1}
-    40%{transform:translate(188px,70px) rotate(-38deg)}
-    70%,92%{transform:translate(160px,136px) rotate(-90deg);opacity:1}
-    100%{transform:translate(160px,136px) rotate(-90deg);opacity:0}
+  @media (max-width:999px){
+    .detail{display:none}
+    li.on .inline{display:block;background:var(--sign);color:#fff}
+    li.on .inline p{padding:4px 16px 2px 60px;font-size:16px}
+    li.on .inline .try{margin:0 0 10px 60px}
+    .board{margin-inline:calc(var(--gut)*-1)}
+    .list{padding-inline:var(--gut)}
   }
-  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-
-  .features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:20px 0 64px}
-  .feature{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px}
-  .ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;margin-bottom:16px;color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line)}
-  .feature h3{font-size:17px;margin-bottom:6px}
-  .feature p{font-size:14.5px;color:var(--text-2);line-height:1.6}
-
-  footer{border-top:1px solid var(--border);color:var(--muted);font-size:14px}
-  footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;padding-top:24px;padding-bottom:24px}
-  footer a:hover{color:var(--accent)}
-
-  @media (max-width:760px){
-    .wrap{padding-left:18px;padding-right:18px}
-    .hero{padding:36px 0 24px}
-    .features{grid-template-columns:1fr;padding-bottom:40px}
+  @media (max-width:999px) and (min-height:560px){
+    .map{position:sticky;top:var(--head);z-index:5}
   }
+  @media (max-width:699px){
+    .map{aspect-ratio:2200/1240}
+    .map.zoom .plane{width:195%;transition:transform .5s cubic-bezier(.16,1,.3,1)}
+    .map:not(.zoom) .pin{pointer-events:none;width:18px;height:20px;margin:-20px 0 0 -9px}
+    .map:not(.zoom) .pin b{min-width:16px;height:15px;font-size:12px;border-width:1px;padding:0 1px;border-radius:2px}
+    .map:not(.zoom) .pin::after{height:3px;width:2px}
+    .map.zoom .pin{width:34px;height:36px;margin:-36px 0 0 -17px}
+    .map.zoom .pin b{min-width:26px;height:25px;font-size:17px}
+    .map.zoom .pin.on b{transform:scale(1.25)}
+    .whole{display:block;position:absolute;right:8px;bottom:8px;z-index:4;min-height:40px;padding:0 12px;border:0;border-radius:3px;background:#16181c;color:#fff;font-size:14px;font-weight:600;cursor:pointer}
+  }
+
+  /* ---------- Trong xe ---------- */
+  .cockpit{background:var(--surface);border-block:1px solid var(--line)}
+  .cockpit{padding-bottom:clamp(48px,6vw,88px)}
+  .cockpit figure{margin-inline:calc(var(--gut)*-1)}
+  .cockpit figure img{width:100%;height:auto;aspect-ratio:1400/770;object-fit:cover;object-position:50% 100%}
+  .cockpit .txt{margin-top:36px}
+  .facts{margin-top:26px}
+  .facts div{padding:15px 0;border-top:1px solid var(--line)}
+  .facts dt{font-weight:700}
+  .facts dd{color:var(--text-2);font-size:16px}
+  @media (min-width:1481px){
+    .cockpit{padding-top:80px}
+    .cockpit figure{margin-inline:0}
+  }
+  @media (min-width:1000px){
+    .cockpit .txt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:48px;margin-top:52px}
+    .facts{margin-top:0;display:grid;grid-template-columns:1fr 1fr;column-gap:48px}
+    .facts div:last-child{grid-column:1/-1}
+  }
+
+  /* ---------- Chấm điểm: một tấm biển báo lớn ---------- */
+  .score{background:var(--sign);padding-block:clamp(56px,8vw,112px)}
+  .lane{margin-top:44px}
+  .lane-bar{position:relative;display:grid;grid-template-columns:20% 1fr;height:clamp(72px,8vw,112px);border-block:4px solid #fff;background:var(--asphalt)}
+  .lane-ok{background:#34d399;color:#052e22;border-right:8px solid #fff;display:grid;place-items:center;font-weight:700;font-size:clamp(16px,1.6vw,22px)}
+  .lane-no{display:flex;align-items:center;gap:20px;padding-inline:20px 0;font-weight:600;color:#dde3ea;white-space:nowrap}
+  .lane-no::after{content:"";flex:1;height:4px;margin-right:16px;background:linear-gradient(90deg,#fff 56%,transparent 0) 0 0/72px 100% round}
+  .lane-num{position:relative;height:1.1em;margin-top:10px;font-size:clamp(27px,4vw,56px)}
+  .lane-num span{position:absolute;top:0}
+  .lane-num span:nth-child(2){left:20%;transform:translateX(calc(-50% - 4px))}
+  .lane-num span:nth-child(3){right:0}
+  .rules{display:grid;gap:40px clamp(40px,7vw,120px);margin-top:48px}
+  .faults li{display:flex;align-items:baseline;justify-content:space-between;gap:20px;padding:12px 0;border-bottom:1px solid #ffffff59;font-size:18px;font-weight:500}
+  .faults .num{font-size:38px}
+  .basis span{white-space:nowrap}
+  .modes p+p{margin-top:18px}
+  .modes b,.modes strong{font-weight:700}
+  .basis{margin-top:44px;font-size:16px;color:#dde3ea;max-width:75ch}
+  @media (min-width:860px){.rules{grid-template-columns:1fr 1fr}}
+
+  /* ---------- Bài đỗ xe riêng, danh sách game ---------- */
+  .extra{padding-block:clamp(56px,7vw,100px)}
+  .extra .wrap{display:grid;gap:28px clamp(40px,7vw,120px)}
+  .lots li{border-bottom:1px solid var(--line);font-weight:600;font-size:18px}
+  .lots a{display:flex;justify-content:space-between;gap:16px;padding:14px 0;text-decoration:none}
+  .lots a::after{content:"→";color:var(--link)}
+  .lots a:hover{color:var(--link)}
+  .lots li:first-child{border-top:1px solid var(--line)}
+  @media (min-width:860px){.extra .wrap{grid-template-columns:1fr 1fr;align-items:center}}
+  .games{padding-bottom:clamp(56px,7vw,100px)}
+  .games ul{margin-top:28px}
+  .games li{border-top:1px solid var(--line)}
+  .games li:last-child{border-bottom:1px solid var(--line)}
+  .game{display:grid;grid-template-columns:clamp(110px,22vw,280px) 1fr;gap:clamp(16px,3vw,40px);align-items:center;padding:18px 0;text-decoration:none}
+  .game img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+  .game strong{display:block;font-family:var(--display);font-size:clamp(26px,3vw,40px);line-height:1.1}
+  .game span span{display:block;margin-top:6px;color:var(--text-2);font-size:16px}
+  .game:hover strong{color:var(--link)}
+
+  /* ---------- Vạch xuất phát ---------- */
+  .start{background:var(--asphalt);border-top:10px solid var(--paint)}
+  .start .wrap{padding-block:clamp(56px,7vw,104px)}
+  .start img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+  @media (min-width:860px){
+    .start{display:grid;grid-template-columns:1fr 1fr}
+    .start .wrap{align-self:center;max-width:none;padding-left:max(var(--gut),calc((100vw - 1480px)/2 + var(--gut)))}
+    .start img{height:100%;max-height:620px;aspect-ratio:auto;min-height:440px}
+  }
+  .start h2{max-width:14em}
+  .start .btn{margin-top:30px}
+  .start p{margin-top:26px;color:#dde3ea;max-width:56ch;font-size:16px}
+
+  footer{font-size:15px;color:var(--text-2)}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:4px 24px;justify-content:space-between;align-items:center;padding-block:18px}
+  footer a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px}
+  footer a:hover{color:var(--link)}
+
+  /* Điện thoại dọc: chữ ở trên mặt đường, ảnh ở dưới, giữ được cả ngã tư lẫn xe */
+  @media (max-width:999px) and (orientation:portrait){
+    .hero{flex-direction:column}
+    .hero .wrap{padding-top:32px;padding-bottom:0}
+    .hero h1{font-size:min(10.7vw,76px)}
+    .hero-img{position:relative;order:2;inset:auto;flex:1 0 auto;height:max(44svh,min(108vw,600px));margin-top:-30px;object-position:54% 100%;
+      -webkit-mask-image:linear-gradient(transparent 4%,#000 34%);mask-image:linear-gradient(transparent 4%,#000 34%)}
+    .hero::before{content:none}
+    @media (max-width:560px){.hero .btn{width:100%}}
+    .go{margin-top:22px;gap:4px 28px}
+  }
+  /* Điện thoại nằm ngang */
+  @media (max-height:520px) and (orientation:landscape){
+    .hero p{max-width:23em}
+    .hero::before{background:linear-gradient(90deg,#101215eb,#101215cc 34%,#10121500 62%)}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header>
+<header class="top">
   <div class="wrap">
     <a class="brand" href="https://www.raymondtruong.io.vn/"><span class="mark">R</span>Raymond</a>
-    <span class="spacer"></span>
     <button class="icon-btn" id="theme" type="button" aria-label="Đổi giao diện sáng hoặc tối" title="Sáng / Tối">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
     </button>
-    <a class="btn btn-ghost btn-sm" href="https://www.raymondtruong.io.vn/#lien-he">Liên hệ</a>
+    <a class="contact" href="https://www.raymondtruong.io.vn/#lien-he">Liên hệ</a>
   </div>
 </header>
 
-<main class="wrap">
-  <section class="hero">
-    <div class="eyebrow">Mini Game</div>
-    <h1>Chơi mà học,<br><span>ngay trên trình duyệt.</span></h1>
-    <p class="lead">Những trò chơi nhỏ tự làm, không cần cài đặt. Chọn một trò và bắt đầu.</p>
+<main>
+  <section class="hero on-dark">
+    <img class="hero-img" src="assets/home/aerial2.jpg" srcset="assets/home/aerial2-m.jpg 1200w, assets/home/aerial2.jpg 2200w" sizes="(max-width:999px) and (orientation:portrait) 190vw, 100vw" width="2200" height="1240" fetchpriority="high" alt="Sân sát hạch trong trò chơi nhìn từ trên cao: ngã tư có vạch đi bộ, xe đỏ đang chạy trong đường vòng quanh co.">
+    <div class="wrap">
+      <h1>Tập lái sa hình hạng&nbsp;B, <span>ngay trên trình duyệt</span></h1>
+      <p>Lái đủ 11 bài thi sa hình từ ghế lái của một chiếc xe 3D. Miễn phí, không cần cài đặt.</p>
+      <div class="go">
+        <a class="btn" href="game_driving/index.html">Vào sân tập</a>
+        <a class="more" href="#san-tap">Xem 11 bài trên sân</a>
+      </div>
+    </div>
   </section>
 
-  <div id="games"></div>
+  <section class="course" id="san-tap" aria-labelledby="h-course">
+    <div class="wrap">
+      <h2 id="h-course">11 bài thi trên một sân</h2>
+      <p class="intro">Chọn một bài để xem vị trí trên sân và yêu cầu cần nhớ.</p>
+      <div class="board">
+        <div class="map zoom" id="map">
+          <div class="plane" id="plane">
+            <img src="assets/home/aerial.jpg" width="2200" height="1240" loading="lazy" decoding="async" alt="Toàn cảnh sân sát hạch nhìn từ trên cao, có đánh số vị trí 11 bài thi.">
+            <div id="pins" role="group" aria-label="Vị trí các bài trên sân, dùng phím mũi tên để chuyển bài"></div>
+          </div>
+          <button class="whole" id="whole" type="button">Xem toàn sân</button>
+        </div>
+        <ol class="list" id="list"></ol>
+        <div class="detail" id="detail" aria-live="polite"></div>
+      </div>
+      <p class="order">Thứ tự chạy trên sân này: <b>1, 2, 3, 4, 5, 6, 7, 9, 10, 8, 11</b>.</p>
+    </div>
+  </section>
 
-  <section class="features" aria-label="Điểm nổi bật của game Tập Lái Xe">
-    <div class="feature">
-      <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
-      <h3>Góc nhìn tài xế</h3>
-      <p>Ngồi trong xe, canh bằng gương, kèm bản đồ nhìn từ trên xuống.</p>
+  <section class="cockpit" aria-labelledby="h-cockpit">
+    <div class="wrap">
+      <figure><img src="assets/home/cockpit.jpg" width="1400" height="875" loading="lazy" decoding="async" alt="Góc nhìn từ ghế lái khi dừng ở ngã tư đèn đỏ, thấy vô lăng, cần số P R N D và ba gương."></figure>
+      <div class="txt">
+        <h2 id="h-cockpit">Ngồi vào đúng ghế lái</h2>
+        <dl class="facts">
+          <div><dt>Ba gương hoạt động</dt><dd>Gương trái, gương phải và gương trong xe cho bạn canh vạch khi lùi.</dd></div>
+          <div><dt>Vô lăng xoay theo tay</dt><dd>Giữ vành vô lăng rồi kéo vòng quanh để đánh lái.</dd></div>
+          <div><dt>Cần số P, R, N, D</dt><dd>Kèm chân ga và chân phanh.</dd></div>
+          <div><dt>Bàn phím, chuột hoặc cảm ứng</dt><dd>Lái được trên cả máy tính và điện thoại.</dd></div>
+          <div><dt>Quỹ đạo dự đoán và vệt bánh xe</dt><dd>Bật lên để thấy xe sẽ đi đâu, tắt đi khi đã quen tay.</dd></div>
+        </dl>
+      </div>
     </div>
-    <div class="feature">
-      <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20c0-9 5-14 14-15" stroke-dasharray="3 4"/><circle cx="5" cy="20" r="2"/><path d="M15 3l4 2-2 4"/></svg></div>
-      <h3>Quỹ đạo dự đoán</h3>
-      <p>Đường đi của xe tính theo thông số thật, thấy trước xe sẽ đi tới đâu.</p>
+  </section>
+
+  <section class="score on-dark" id="cham-diem" aria-labelledby="h-score">
+    <div class="wrap">
+      <h2 id="h-score">Bắt đầu từ 100 điểm, đạt từ 80</h2>
+      <p class="intro">Bạn có 18 phút để đi hết 11 bài. Mỗi lỗi bị trừ điểm ngay khi mắc phải.</p>
+      <div class="lane" role="img" aria-label="Thang điểm từ 100 xuống 0, vạch đạt nằm ở 80 điểm.">
+        <div class="lane-bar"><div class="lane-ok">Đạt</div><div class="lane-no">Không đạt</div></div>
+        <div class="lane-num num"><span>100</span><span>80</span><span>0</span></div>
+      </div>
+      <div class="rules">
+        <ul class="faults">
+          <li>Đè vạch <span class="num">−5</span></li>
+          <li>Vượt đèn đỏ <span class="num">−10</span></li>
+          <li>Leo vỉa hè <span class="num">Đình chỉ</span></li>
+        </ul>
+        <div class="modes">
+          <p><b>Chế độ luyện tập.</b> Lỗi được ghi lại nhưng bài không bị dừng, bạn cứ lái tiếp.</p>
+          <p><b>Chế độ thi.</b> Chấm điểm và tính giờ, mắc lỗi đình chỉ là dừng bài.</p>
+        </div>
+      </div>
+      <p class="basis">Kích thước sân theo <span>QCVN 15:2026/BCA</span>. Chấm điểm theo <span>Thông tư 108/2026/TT-BCA</span>, áp dụng từ 01/03/2027.</p>
     </div>
-    <div class="feature">
-      <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg></div>
-      <h3>Luyện tập hoặc thi</h3>
-      <p>Tập thoải mái, hoặc bật chế độ thi để được chấm điểm và tính giờ.</p>
+  </section>
+
+  <section class="extra" aria-labelledby="h-extra">
+    <div class="wrap">
+      <div>
+        <h2 id="h-extra">Chỉ muốn tập đỗ xe?</h2>
+        <p class="intro">Có thêm 5 bài đỗ xe riêng, không cần chạy hết sa hình. Bấm vào bài để tập ngay.</p>
+      </div>
+      <ul class="lots">
+        <li><a href="game_driving/index.html?bai=1">Ghép xe dọc</a></li>
+        <li><a href="game_driving/index.html?bai=2">Lùi vào chỗ trống giữa hai xe</a></li>
+        <li><a href="game_driving/index.html?bai=3">Ghép xe ngang</a></li>
+        <li><a href="game_driving/index.html?bai=4">Lùi vào ô chéo 60°</a></li>
+        <li><a href="game_driving/index.html?bai=5">Ra khỏi chỗ đỗ hẹp</a></li>
+      </ul>
     </div>
+  </section>
+
+  <section class="games" id="games" aria-labelledby="h-games" hidden>
+    <div class="wrap">
+      <h2 id="h-games">Tất cả trò chơi</h2>
+      <ul></ul>
+    </div>
+  </section>
+
+  <section class="start on-dark" aria-labelledby="h-start">
+    <div class="wrap">
+      <h2 id="h-start">Thắt dây an toàn, bật xi nhan trái và xuất phát</h2>
+      <a class="btn" href="game_driving/index.html">Vào sân tập</a>
+      <p>Đây là công cụ luyện tập, không thay thế giờ tập trên xe thật.</p>
+    </div>
+    <img src="assets/home/hill.jpg" width="1200" height="800" loading="lazy" decoding="async" alt="Xe đỏ nhìn từ phía sau, chuẩn bị lên dốc ở bài 3.">
   </section>
 </main>
 
@@ -167,44 +376,125 @@
 
 <script>
 /* Thêm game mới: tạo thư mục riêng có index.html, rồi thêm một mục vào danh sách này.
-   thumb là hình SVG khung 320×180. */
+   image là ảnh tỉ lệ 3:2 trong assets/home/. Có từ 2 game trở lên thì mục "Tất cả trò chơi" tự hiện ra. */
 const GAMES = [
   {
     folder: "game_driving",
     title: "Tập Lái Xe",
-    desc: "Lùi chuồng, ghép ngang, lùi vào ô chéo và ra khỏi chỗ đỗ hẹp. Tập cho quen tay trước khi ngồi vào xe thật.",
-    tags: ["Góc nhìn tài xế", "Gương chiếu hậu", "Chấm điểm"],
-    thumb: `<rect x="-200" y="-100" width="720" height="380" fill="#4b515a"/>
-      <rect x="-200" y="-100" width="720" height="116" fill="#2f6b4a"/><rect x="-200" y="16" width="720" height="4" fill="#d9ddd8"/>
-      <g stroke="#eef0ee" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M72 180V100M134 180V100M186 180V100M248 180V100"/></g>
-      <rect x="136" y="100" width="48" height="80" fill="#34d399" opacity=".28"/>
-      <g><rect x="86" y="107" width="34" height="68" rx="10" fill="#3b6ea5"/><rect x="90" y="124" width="26" height="13" rx="3" fill="#17222e"/><rect x="90" y="156" width="26" height="8" rx="3" fill="#17222e"/></g>
-      <g><rect x="200" y="107" width="34" height="68" rx="10" fill="#e8ebef"/><rect x="204" y="124" width="26" height="13" rx="3" fill="#17222e"/><rect x="204" y="156" width="26" height="8" rx="3" fill="#17222e"/></g>
-      <path class="route" d="M236 58C190 52 160 80 160 150" fill="none" stroke="#ffe14d" stroke-width="2.5" stroke-dasharray="8 6"/>
-      <g class="car">
-        <rect x="-33" y="-18" width="66" height="36" rx="11" fill="#ef5138"/>
-        <rect x="-15" y="-14" width="28" height="28" rx="5" fill="#f4f5f6"/>
-        <rect x="13" y="-14" width="10" height="28" rx="3" fill="#17222e"/><rect x="-23" y="-13" width="7" height="26" rx="2" fill="#17222e"/>
-        <rect x="9" y="-23" width="7" height="6" rx="2" fill="#ef5138"/><rect x="9" y="17" width="7" height="6" rx="2" fill="#ef5138"/>
-        <rect x="29" y="-14" width="4" height="8" rx="2" fill="#fff3a8"/><rect x="29" y="6" width="4" height="8" rx="2" fill="#fff3a8"/>
-      </g>`
+    desc: "Lái đủ 11 bài thi sa hình hạng B và 5 bài đỗ xe riêng, từ góc nhìn của người lái.",
+    image: "assets/home/s.jpg",
   },
 ];
 
-document.getElementById("games").innerHTML = GAMES.map(g => `
-  <a class="game" href="${g.folder}/index.html">
-    <div class="art"><svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet" overflow="hidden" aria-hidden="true">${g.thumb}</svg></div>
-    <div class="info">
-      <h2>${g.title}</h2>
-      <p>${g.desc}</p>
-      <ul class="tags">${g.tags.map(t => `<li>${t}</li>`).join("")}</ul>
-      <span class="btn btn-primary">Chơi ngay <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-    </div>
-  </a>`).join("");
+if (GAMES.length > 1) {
+  const box = document.getElementById("games");
+  box.hidden = false;
+  box.querySelector("ul").innerHTML = GAMES.map(g => `
+    <li><a class="game" href="${g.folder}/index.html">
+      <img src="${g.image}" width="1200" height="800" loading="lazy" alt="">
+      <span><strong>${g.title}</strong><span>${g.desc}</span></span>
+    </a></li>`).join("");
+}
 
-document.getElementById("year").textContent = new Date().getFullYear();
+/* 11 bài thi. x, y: vị trí trên aerial.jpg theo phần trăm. img: ảnh của bài trong assets/home/. */
+const EXERCISES = [
+  { n: 1, x: 24.9, y: 97.8, name: "Xuất phát", rule: "Thắt dây an toàn, bật xi nhan trái, qua vạch trong 20 giây.", img: "start", alt: "Xe đỏ dừng trước vạch xuất phát, cạnh biển Bài 1." },
+  { n: 2, x: 48.5, y: 83.5, name: "Dừng xe nhường đường cho người đi bộ", rule: "Dừng cách vạch không quá 0,5 m.", img: "ped", alt: "Xe đỏ dừng trước vạch, phía trước là vạch đi bộ và người chờ qua đường." },
+  { n: 3, x: 73.4, y: 71, name: "Dừng và khởi hành ngang dốc", rule: "Dừng đúng vạch, đi tiếp trong 30 giây, không tụt dốc quá 0,5 m.", img: "hill", alt: "Xe đỏ chuẩn bị lên dốc, có vạch dừng ngang trên mặt dốc." },
+  { n: 4, x: 74.6, y: 57.9, name: "Vệt bánh xe và đường vuông góc", rule: "Hai bánh bên phải lọt qua vệt, không đè vạch.", img: "z", alt: "Xe đỏ đang qua khúc cua của đường vuông góc." },
+  { n: 5, x: 46.9, y: 47.4, name: "Ngã tư có đèn tín hiệu", rule: "Chấp hành đèn, qua ngã tư trong 20 giây, bật xi nhan khi rẽ.", img: "cross", alt: "Xe đỏ dừng trước vạch ở ngã tư." },
+  { n: 6, x: 54.7, y: 36.8, name: "Đường vòng quanh co", rule: "Cua trái rồi cua phải, không đè vạch.", img: "s", alt: "Xe đỏ đang chạy trong đường vòng quanh co hình chữ S." },
+  { n: 7, x: 23.3, y: 48.8, name: "Ghép xe dọc vào nơi đỗ", rule: "Lùi toàn bộ xe vào ô trong 2 phút.", img: "dock", alt: "Xe đỏ ở khu vực ghép xe dọc, cạnh ô đỗ." },
+  { n: 8, x: 28.4, y: 58, name: "Ghép xe ngang vào nơi đỗ", rule: "Lùi toàn bộ xe vào ô trong 2 phút.", img: "park", alt: "Xe đỏ ở khu vực ghép xe ngang bên lề đường." },
+  { n: 9, x: 70.1, y: 26.5, name: "Tạm dừng ở chỗ có đường sắt", rule: "Dừng cách vạch không quá 0,5 m.", img: "rail", alt: "Xe đỏ dừng trước vạch, phía trước là đường ray cắt ngang." },
+  { n: 10, x: 49.5, y: 27.1, name: "Thay đổi số trên đường bằng", rule: "Lên trên 24 km/h rồi giảm xuống dưới 24 km/h.", img: "gear", alt: "Xe đỏ chạy trên đoạn đường bằng thẳng dài." },
+  { n: 11, x: 29.8, y: 66.7, name: "Kết thúc", rule: "Bật xi nhan phải khi qua vạch.", img: "finish", alt: "Xe đỏ đang tới vạch kết thúc." },
+];
 
-document.getElementById("theme").addEventListener("click", () => {
+const $ = id => document.getElementById(id);
+const map = $("map"), plane = $("plane"), phone = matchMedia("(max-width:699px)");
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+let current = 0;
+const fix = s => s.replace(/(\d) (m|km\/h|giây|phút)/g, "$1\u00a0$2");
+
+const shot = e => `<img class="shot" src="assets/home/${e.img}.jpg" width="1200" height="800" loading="lazy" decoding="async" alt="${e.alt}">`;
+const open = e => `<a class="try" href="game_driving/index.html?chang=${e.n}" aria-label="Luyện bài ${e.n}: ${e.name}">Luyện bài này</a>`;
+
+$("list").innerHTML = EXERCISES.map(e => `
+  <li><button class="row" type="button"><span class="num">${e.n}</span>${e.name}</button>
+    <div class="inline"><p>${fix(e.rule)}</p>${open(e)}${shot(e)}</div></li>`).join("");
+$("pins").innerHTML = EXERCISES.map(e => `
+  <button class="pin" type="button" tabindex="-1" style="left:${e.x}%;top:${e.y}%" aria-label="Bài ${e.n}: ${e.name}"><b class="num">${e.n}</b></button>`).join("");
+const items = [...$("list").children], rows = items.map(li => li.firstElementChild), pins = [...$("pins").children];
+
+/* Điện thoại: phóng to và kéo bản đồ tới bài đang chọn. */
+function pan() {
+  if (!phone.matches || !map.classList.contains("zoom")) { plane.style.transform = ""; return; }
+  const e = EXERCISES[current - 1], W = plane.offsetWidth, H = plane.offsetHeight;
+  const at = (p, full, view) => -Math.min(Math.max(full * p / 100 - view / 2, 0), full - view);
+  plane.style.transform = `translate(${at(e.x, W, map.clientWidth)}px,${at(e.y - 4, H, map.clientHeight)}px)`;
+}
+function zoom(on) {
+  map.classList.toggle("zoom", on);
+  $("whole").textContent = on ? "Xem toàn sân" : "Phóng to";
+  pan();
+}
+function select(n, zoomIn = true) {
+  if (zoomIn && !map.classList.contains("zoom")) zoom(true);
+  if (n === current) return;
+  current = n;
+  const e = EXERCISES[n - 1];
+  items.forEach((li, i) => {
+    const on = i === n - 1;
+    li.classList.toggle("on", on);
+    pins[i].classList.toggle("on", on);
+    pins[i].tabIndex = on ? 0 : -1;
+    on ? rows[i].setAttribute("aria-current", "true") : rows[i].removeAttribute("aria-current");
+  });
+  $("detail").innerHTML = `<div><span class="num">${e.n}</span><strong>${e.name}</strong><p>${fix(e.rule)}</p>${open(e)}</div><div>${shot(e)}</div>`;
+  pan();
+}
+rows.forEach((b, i) => {
+  b.addEventListener("pointerenter", ev => { if (ev.pointerType === "mouse" && innerWidth >= 1000) select(i + 1); });
+  b.addEventListener("focus", () => { if (b.matches(":focus-visible")) select(i + 1); });
+  b.addEventListener("click", () => {
+    /* Mục phía trên thu lại làm trang bị kéo: giữ nút vừa chạm đứng yên. */
+    const y = b.getBoundingClientRect().top;
+    select(i + 1);
+    scrollBy({ top: b.getBoundingClientRect().top - y, behavior: "instant" });
+  });
+});
+pins.forEach((p, i) => {
+  p.addEventListener("pointerenter", ev => { if (ev.pointerType === "mouse" && innerWidth >= 1000) select(i + 1); });
+  p.addEventListener("focus", () => { if (p.matches(":focus-visible")) select(i + 1); });
+  p.addEventListener("click", () => {
+    select(i + 1);
+    /* Bản đồ dính theo màn hình thì đặt mục ngay dưới bản đồ, không thì ngay dưới đầu trang. */
+    const under = getComputedStyle(map).position === "sticky" ? map.getBoundingClientRect().bottom : 60;
+    if (innerWidth < 1000) scrollBy({
+      top: rows[i].getBoundingClientRect().top - under,
+      behavior: calm.matches ? "instant" : "smooth" });
+  });
+  p.addEventListener("keydown", ev => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[ev.key];
+    if (!step) return;
+    ev.preventDefault();
+    pins[(i + step + pins.length) % pins.length].focus({ preventScroll: true });
+  });
+});
+$("whole").addEventListener("click", () => zoom(!map.classList.contains("zoom")));
+/* Đang xem toàn sân trên điện thoại: ghim quá nhỏ để chạm, nên chạm đâu thì chọn bài gần đó nhất. */
+plane.addEventListener("click", ev => {
+  if (!phone.matches || map.classList.contains("zoom")) return;
+  const b = plane.getBoundingClientRect(), far = e => Math.hypot(b.left + e.x*b.width/100 - ev.clientX, b.top + e.y*b.height/100 - ev.clientY);
+  select(EXERCISES.reduce((a, e) => far(e) < far(a) ? e : a).n);
+});
+new ResizeObserver(pan).observe(map);
+select(6); /* chiếc xe đỏ trong ảnh toàn sân đang ở bài 6 */
+
+$("year").textContent = new Date().getFullYear();
+
+$("theme").addEventListener("click", () => {
   const root = document.documentElement;
   root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
   try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
