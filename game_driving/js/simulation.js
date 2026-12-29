@@ -36,7 +36,7 @@ function step(dt) {
   const want = brake ? 0 : way || (keys.Gas && (G.gear === "D" || G.gear === "R") ? G.dir : 0);
   const vmax = Math.max(+$("speed").value, level.rules?.speedCap?.() || 0) / 3.6, speed = Math.abs(G.v);
   let goal = want * vmax, acc = 1.5;
-  if (!want || want*G.v < 0) { goal = 0; acc = brake || G.gear === "P" ? 4 : speed > 3.5 ? 1.2 : 3; }     // chạy nhanh mà nhả ga thì trôi, chậm thì dừng gọn
+  if (!want || want*G.v < 0) { goal = 0; acc = brake || G.gear === "P" ? 4 : want ? 3 : 0.8; }     // m/s²: đạp phanh dừng nhanh, nhả ga chỉ trôi chậm dần
   if (G.pitch && !want && !brake && G.gear !== "P" && speed < 0.5) goal = G.v;
   G.v += Math.max(-acc*dt, Math.min(acc*dt, goal - G.v));
   if (want && level.rules) level.rules.action("cmd");
