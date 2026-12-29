@@ -18,7 +18,7 @@ function level1(car) {
   const D = dims(car), top = 1.2, bx = 10.5, y1 = top + D.Ed, endX = bx + D.Rd/2 + D.Ed;
   return makeLevel({
     w:Math.ceil(endX + 1.2), h:Math.ceil(y1 + D.Ld + 1),
-    region:{ strips:[], polys:[box2(-1, top, endX, y1), box2(bx - D.Rd/2, y1 - 0.01, bx + D.Rd/2, y1 + D.Ld)] },
+    region:{ polys:[box2(-1, top, endX, y1), box2(bx - D.Rd/2, y1 - 0.01, bx + D.Rd/2, y1 + D.Ld)] },
     start:{ cx:car.L/2 + 0.4, cy:top + D.Ed/2, a:0 },
     target:{ x:bx, y:y1 + D.Ld/2, a:-90, len:D.Ld, wid:D.Rd, tol:10 },
     info:`Ô đỗ ${D.Ld.toFixed(2)} × ${D.Rd.toFixed(2)} m, đường lùi rộng ${D.Ed.toFixed(2)} m, mỗi bên ô dài ${D.Ed.toFixed(2)} m.`,
@@ -37,7 +37,7 @@ function level2(car) {
 function level3(car) {
   const D = dims(car), top = 2, road = 7, y1 = top + road, cx = 12;
   return makeLevel({ w:22, h:Math.ceil(y1 + D.Rg + 1.5),
-    region:{ strips:[], polys:[box2(-1, top, 23, y1), box2(cx - D.Lg/2, y1 - 0.01, cx + D.Lg/2, y1 + D.Rg)] },
+    region:{ polys:[box2(-1, top, 23, y1), box2(cx - D.Lg/2, y1 - 0.01, cx + D.Lg/2, y1 + D.Rg)] },
     start:{ cx:car.L/2 + 0.6, cy:y1 - car.W/2 - 0.8, a:0 },
     target:{ x:cx, y:y1 + D.Rg/2, a:0, len:D.Lg, wid:D.Rg, tol:10 },
     info:`Ô đỗ ${D.Lg.toFixed(2)} × ${D.Rg.toFixed(2)} m bên phải làn đường. Bề rộng đường 7 m là tôi chọn.`,

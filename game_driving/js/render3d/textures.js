@@ -39,9 +39,9 @@ function makeTextures() {
     EX.forEach((name, n) => { if (!n) return; const y = (n-1)*row; c.fillStyle = "#10366e"; c.fillRect(0,y,w,row);
       c.fillStyle = "#fff"; c.font = "bold 50px system-ui"; c.fillText("BÀI " + n, w/2, y + row*0.34);
       c.font = "bold 30px system-ui"; c.fillText(name.toUpperCase(), w/2, y + row*0.74, w-20); }); });
-  canvasTex("classes", 512, 1024, (c,w,h) => { const row = h/4; c.textAlign = "center"; c.textBaseline = "middle";
-    [["HẠNG B  ◀ RẼ TRÁI", "HẠNG C: ĐI THẲNG ▲"], ["HẠNG B  RẼ PHẢI ▶", "HẠNG C: ĐI THẲNG ▲"], ["NƠI GHÉP XE", "HẠNG B"], ["NƠI GHÉP XE", "HẠNG C"]].forEach(([a, b], i) => {
-      const y = i*row, isC = i === 3; c.fillStyle = isC ? "#a8540f" : "#10366e"; c.fillRect(0,y,w,row);
+  canvasTex("classes", 512, 1024, (c,w,h) => { const row = h/5; c.textAlign = "center"; c.textBaseline = "middle";
+    [["HẠNG B  ◀ RẼ TRÁI", "HẠNG C: ĐI THẲNG ▲"], ["HẠNG B  RẼ PHẢI ▶", "HẠNG C: ĐI THẲNG ▲"], ["NƠI GHÉP XE", "HẠNG B"], ["NƠI GHÉP XE", "HẠNG C1"], ["NƠI GHÉP XE", "HẠNG C"]].forEach(([a, b], i) => {
+      const y = i*row, isC = i > 2; c.fillStyle = isC ? "#a8540f" : "#10366e"; c.fillRect(0,y,w,row);
       c.strokeStyle = "#fff"; c.lineWidth = 8; c.strokeRect(8,y+8,w-16,row-16);
       c.fillStyle = "#fff"; c.font = "bold 46px system-ui"; c.fillText(a, w/2, y + row*0.34, w-36);
       c.fillStyle = i < 2 ? "#ffc27a" : "#fff"; c.font = i < 2 ? "bold 36px system-ui" : "bold 70px system-ui"; c.fillText(b, w/2, y + row*0.70, w-36); }); });

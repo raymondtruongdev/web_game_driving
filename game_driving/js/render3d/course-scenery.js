@@ -27,7 +27,7 @@ function buildCourseScenery(m, L) {
     const rt = [-Math.sin(h*D2R), Math.cos(h*D2R)];
     const at = toWorld({ x, y, h:h*D2R }, 0, L.half+1.1), P = (u, z) => [at[0] + rt[0]*u, z, at[1] + rt[1]*u];
     m.use("white", 0.3).tube([[at[0],0,at[1]],[at[0],1.2,at[1]]], 0.06, "#70757d", 6);
-    m.use("classes", -1).quad(P(-1.3,1.2), P(1.3,1.2), P(1.3,2.2), P(-1.3,2.2), "#ffffff", [[0,(row+1)/4],[1,(row+1)/4],[1,row/4],[0,row/4]]);
+    m.use("classes", -1).quad(P(-1.3,1.2), P(1.3,1.2), P(1.3,2.2), P(-1.3,2.2), "#ffffff", [[0,(row+1)/5],[1,(row+1)/5],[1,row/5],[0,row/5]]);
   }
   // Người đi bộ đứng cạnh vạch
   const { x:px, y:py } = L.pedestrian;

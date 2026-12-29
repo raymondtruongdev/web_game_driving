@@ -8,16 +8,20 @@ Ghi lại ngày 29/12/2026.
 - Bản DOC của QCVN 15:2026 trên bocongan.gov.vn (xuất hiện trong kết quả tra cứu, chưa dùng để đối chiếu):
   https://bocongan.gov.vn/media/bca-media/library-20260716153352-e34697b7-5ac5-407f-9f4d-3c3e92675cc6-qcvn-15-2026.doc
 
-QCVN chỉ vẽ từng bài, không có mặt bằng tổng thể. Vị trí các bài trong game bám theo một ảnh sơ đồ sa hình do chủ repo cung cấp (không rõ nguồn gốc, không lưu trong repo). `sa_hinh_hang_B.svg` được sinh từ mã game bằng `node tools/sahinh.mjs`.
+QCVN chỉ vẽ từng bài, không có mặt bằng tổng thể. Vị trí các bài trong game bám theo một ảnh sơ đồ sa hình do chủ repo cung cấp (không rõ nguồn gốc, không lưu trong repo). `sa_hinh_hang_B.svg` được sinh từ mã game bằng `node tools/sahinh.mjs`. Đường viền mặt đường (`js/levels/course/shape.js`) được sinh bằng `python3 tools/course_shape.py` (cần `shapely`); chạy lại cả hai lệnh sau khi đổi bố cục.
 
 ## Chấm điểm
-- Bài tóm tắt của bên thứ ba về bảng lỗi trừ điểm (Phụ lục IV, Thông tư 12/2025/TT-BCA). **Đây là nguồn game đang dùng, chưa đối chiếu văn bản gốc:**
-  https://thilaixe.com/blog/loi-bi-tru-diem-sa-hinh/
+- Thông tư 108/2026/TT-BCA, Phụ lục III, phần B mục I (bản Công báo số 429, 23/07/2026, có lớp chữ). **Đây là nguồn game đang dùng, đã đọc từ văn bản gốc:**
+  https://congbao.chinhphu.vn/van-ban/thong-tu-so-108-2026-tt-bca-470055.htm
+- Theo Điều 41, thông tư có hiệu lực từ 01/07/2026 nhưng nội dung sát hạch áp dụng từ **01/03/2027**; đến hết 28/02/2027 vẫn sát hạch theo các phụ lục của Thông tư 12/2025.
 
-## Văn bản liên quan (để đối chiếu, chưa dùng để lập thang điểm)
+Chỗ phải tự chọn cách hiểu:
+- Dừng ở ngã tư: cột "Các bước thực hiện" ghi không quá 500 mm, cột "Yêu cầu đạt được" ghi 1000 mm. Game trừ điểm khi quá 1 m.
+- Bài thay đổi số: thông tư tính cả hạng B số tự động vào 11 bài, còn QCVN 15:2026 mục 2.1.15.11 trừ xe số tự động. Game chỉ chấm phần tốc độ.
+- Chưa mô phỏng: chết máy, vòng tua trên 4000 vòng/phút, dừng xe sai chỗ, xi nhan khi rẽ hoặc chuyển làn ngoài ngã tư.
+
+## Văn bản liên quan
 - Thông tư 12/2025/TT-BCA:
   https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Thong-tu-12-2025-TT-BCA-sat-hach-cap-giay-phep-lai-xe-su-dung-giay-phep-lai-xe-quoc-te-645271.aspx
-- Thông tư 108/2026/TT-BCA (thay thế từ 01/03/2027):
-  https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Thong-tu-108-2026-TT-BCA-sat-hach-cap-giay-phep-lai-xe-704772.aspx
 - Hình thức, nội dung và trình tự sát hạch từ 01/07/2026:
   https://thuvienphapluat.vn/chinh-sach-phap-luat-moi/vn/thong-bao-van-ban-moi/email/116243/hinh-thuc-noi-dung-va-trinh-tu-sat-hach-lai-xe-tu-1-7-2026

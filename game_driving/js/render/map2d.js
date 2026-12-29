@@ -62,16 +62,17 @@ function drawWorld(c, overlays) {
     c.strokeStyle = "#ffffff0b"; c.lineWidth = 0.03;
     for (let y = 0.2; y < L.h; y += 0.2) { c.beginPath(); c.moveTo(0,y); c.lineTo(L.w,y); c.stroke(); }
   } else if (L.course) {
-    c.beginPath();
-    for (const q of L.islands.polys) { q.forEach(([x,y],i) => i ? c.lineTo(x,y) : c.moveTo(x,y)); c.closePath(); }
-    c.fillStyle = "#3f9b4f"; c.fill();
+    const fill = (rings, col) => { c.beginPath(); for (const q of rings) { q.forEach(([x,y],i) => i ? c.lineTo(x,y) : c.moveTo(x,y)); c.closePath(); } c.fillStyle = col; c.fill("evenodd"); };
+    fill(L.grass, "#3f9b4f");
+    for (const z of L.shape.zones) fill(z.rings, z.cls === "B" ? "#747a84" : "#6b6259");
   } else {
-    c.lineCap = c.lineJoin = "round"; c.strokeStyle = "#62666e";
-    for (const s of L.region.strips) { c.lineWidth = 2*(s.half+0.25); c.beginPath(); s.pts.forEach((q,i) => i ? c.lineTo(...q) : c.moveTo(...q)); c.stroke(); }
     for (const q of L.region.polys) { poly(c, q, "#62666e"); }
-    c.lineCap = "butt";
   }
   for (const q of L.decals) poly(c, q.pts, q.c);
+  for (const b of L.buildings || []) {
+    poly(c, [[b.x0,b.y0],[b.x1,b.y0],[b.x1,b.y1],[b.x0,b.y1]], "#e8d9c3");
+    c.save(); c.translate((b.x0+b.x1)/2, (b.y0+b.y1)/2); c.rotate(Math.PI/2); c.scale(0.01,0.01); c.fillStyle = "#333"; c.font = "160px system-ui"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("Nhà điều hành", 0, 0); c.restore();
+  }
   // Ô đích
   const t = L.target;
   if (t) {

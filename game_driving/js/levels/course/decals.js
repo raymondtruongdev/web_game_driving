@@ -1,24 +1,19 @@
 import { boxLocal } from "../../core/vehicle.js";
 
+// Nền các khu bài thi: sáng là hạng B, nâu là hạng C1, C
+const ZONES = { B:"#9aa0aa", C:"#8f8069" };
+
 // Sơn trên mặt đường của bài liên tục (dùng chung cho 2D và 3D)
 function courseDecals(L) {
-  const ZONE = "#8d929b", out = [], add = (pts, c) => out.push({ pts, c }), W = "#f4f4f0";
+  const out = [], add = (pts, c) => out.push({ pts, c }), W = "#f4f4f0";
   // Hình chữ nhật trong hệ (u dọc, v ngang) của một điểm có hướng
   const patch = (q, u0, u1, v0, v1, c) => add(boxLocal(q, u0, u1, v0, v1), c);
   const across = (q, len, th, c) => patch(q, -th/2, th/2, -len/2, len/2, c);
-  // Nền sáng ở các khu bài thi và chỗ đỗ
-  const inside = ([x,y]) => L.zones.some(z => x >= z.x0 && x <= z.x1 && y >= z.y0 && y <= z.y1);
-  for (let i = 1; i < L.route.length; i++) {
-    const a = L.route[i-1].p, b = L.route[i].p, len = Math.hypot(b[0]-a[0], b[1]-a[1]);
-    if (len > 0 && len < 0.6 && inside(a) && inside(b)) patch({ x:a[0], y:a[1], h:Math.atan2(b[1]-a[1], b[0]-a[0]) }, -0.05, len+0.3, -L.half, L.half, ZONE);
-  }
-  for (const b of L.bays) add(b.poly, ZONE);
-  for (const q of L.cPolys) if (q.every(inside)) add(q, ZONE);
   across(L.startLine, L.D.Bv, 0.2, W); across(L.finishLine, L.D.Bv, 0.2, W);
   for (const k in L.stops) across(L.stops[k], L.D.Bv, 0.2, W);
   // Vạch đi bộ
-  for (const z of L.zebras) for (let i = -2; i <= 2; i++) patch(z, -1, 1, i*0.75 - 0.2, i*0.75 + 0.2, W);
-  const h = L.hill, half = L.D.Bv/2;
+  for (const z of L.zebras) for (let i = 0; i < z.n; i++) { const v = (i - (z.n-1)/2)*0.78; patch(z, -1.2, 1.2, v - 0.2, v + 0.2, W); }
+  const h = L.hill, half = L.half + 0.25;   // phủ tới bó vỉa
   patch(h, 0, h.up, -half, half, "#b08d5c"); patch(h, h.up, h.up+h.top, -half, half, "#c4a878"); patch(h, h.up+h.top, 2*h.up+h.top, -half, half, "#b08d5c");
   across(L.stops.hill, L.D.Bv, 0.2, W);
   const t = L.track;
@@ -31,4 +26,4 @@ function courseDecals(L) {
   return out;
 }
 
-export { courseDecals };
+export { ZONES, courseDecals };

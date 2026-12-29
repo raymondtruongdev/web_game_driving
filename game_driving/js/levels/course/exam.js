@@ -8,8 +8,11 @@ import { beep } from "../../ui/audio.js";
 import { finish } from "../../ui/banner.js";
 import { $ } from "../../ui/dom.js";
 
-/* Chấm điểm bài thi liên tục (mức trừ theo bảng tổng hợp Phụ lục IV, Thông tư 12/2025/TT-BCA) */
-const TOTAL_TIME = 18*60, SPEED_LIMIT = 24, STOP_TOL = 0.5;
+/* Chấm điểm bài thi liên tục theo Phụ lục III, mục B.I, Thông tư 108/2026/TT-BCA (áp dụng từ 01/03/2027).
+   Không mô phỏng: chết máy, vòng tua trên 4000 vòng/phút, dừng xe sai chỗ và xi nhan ngoài ngã tư. */
+const TOTAL_TIME = 18*60, SPEED_LIMIT = 24, PART_TIME = 2*60;
+// Khoảng cách dừng tới vạch (m). Ở ngã tư thông tư ghi cả 500 mm (các bước) lẫn 1000 mm (yêu cầu đạt được): lấy mức yêu cầu
+const STOP_TOL = 0.5, CROSS_TOL = 1;
 // Vị trí trên đường chạy (mét) gần một điểm, tìm trong khoảng [from, to]
 function sAt(route, x, y, from = 0, to = Infinity) {
   let best = Infinity, s = from;
@@ -21,16 +24,18 @@ function initCourse() {
   const K = L.spots, t = L.track, B = L.bays;
   const ped = at(T.ped), hill = at(T.hill, ped), track = sAt(R, t.x, K.trackY, hill), trackEnd = sAt(R, t.x - t.len - 4, K.trackY, track),
         x1 = at(T.x1, trackEnd), sIn = sAt(R, ...K.sEntry, x1), x2 = at(T.x2, sIn), dock = sAt(R, ...B[0].at, x2), x3 = at(T.x3, dock),
-        rail = at(T.rail, x3), gear = sAt(R, ...K.gear, rail), park = sAt(R, ...B[1].at, gear), x4 = at(T.x4, park),
+        rail = at(T.rail, x3), gear = L.gearMarks.map(q => at(q, rail)), park = sAt(R, ...B[1].at, gear[2]), x4 = at(T.x4, park),
         fin = sAt(R, L.finishLine.x, L.finishLine.y, x4);
   L.marks = [  // [bài, bắt đầu tại s]
-    [1, 0], [2, ped-7], [3, hill-10], [4, track-16], [5, x1-18], [6, x1+13], [5, x2-18], [7, x2+13], [5, x3-18],
-    [8, x3+13], [9, rail+10], [10, park-18], [5, x4-18], [11, x4+13] ];
-  L.pts = { track, trackEnd, ped, hill, x1, x2, x3, x4, rail, dock, park, fin, end:R[R.length-1].s };
+    [1, 0], [2, ped-7], [3, hill-10], [4, track-16], [5, x1-18], [6, x1+17], [5, x2-18], [7, x2+17], [5, x3-18],
+    [9, x3+17], [10, rail+10], [8, park-18], [5, x4-18], [11, x4+17] ];
+  // Khu vực các bài phải xong trong 2 phút: [bài, từ s, đến s]
+  L.timed = [[4, track, sAt(R, ...K.zExit, trackEnd)], [6, sIn, sAt(R, ...K.sExit, sIn)], [7, dock-7, dock+9], [8, park-8, park+9], [10, gear[0], gear[2]]];
+  L.pts = { gear, track, trackEnd, ped, hill, x1, x2, x3, x4, rail, dock, park, fin, end:R[R.length-1].s };
 }
 function newExam() {
   return { s:0, ex:1, cmd:-1, belt:false, signal:0, hazard:false, log:[], msg:"", msgT:0, stopT:0, done:{}, wheel:{}, lineT:0,
-    kerb:false, speedT:0, overT:0, light:0, lastStop:{}, parked:{}, hold:0, rollFrom:null, hillStop:-1, greenAt:-1,
+    kerb:false, speedT:0, overT:0, light:0, lastStop:{}, parked:{}, wasIn:{}, partT:{}, topV:0, hold:0, rollFrom:null, hillStop:-1, greenAt:-1,
     danger:{ i:Math.floor(Math.random()*3), state:0, t:0 } };
 }
 function note(msg, t = 4) { G.x.msg = msg; G.x.msgT = t; }
@@ -57,6 +62,8 @@ function courseStep(dt) {
   let best = Infinity, s = x.s;
   for (const r of R) if (r.s > x.s - 3 && r.s < x.s + 8) { const d = Math.hypot(r.p[0]-cx, r.p[1]-cy); if (d < best) { best = d; s = r.s; } }
   if (best < 9) x.s = s;
+  else once("route", () => disqualify("không thực hiện đúng trình tự các bài"));
+  if (G.done) return;
   const mark = [...L.marks].reverse().find(m => x.s >= m[1]);
   if (mark[0] !== x.ex) { x.ex = mark[0]; note(`Bài ${x.ex}: ${EX[x.ex]}`); beep(660); }
   const stopped = Math.abs(G.v) < 0.03, moving = !stopped;
@@ -65,9 +72,14 @@ function courseStep(dt) {
 
   // Lỗi chung
   if (x.cmd < 0 && moving) once("nocmd", () => { x.cmd = G.t; });
-  const over = Math.abs(G.v)*3.6 > SPEED_LIMIT + 0.3;
+  const kmh = Math.abs(G.v)*3.6, inGear = x.s > P.gear[0] && x.s < P.gear[2];
+  const over = kmh > SPEED_LIMIT + 0.3 && !inGear;       // bài thay đổi số không giới hạn 24 km/h
   x.speedT = over ? x.speedT + dt : 0;
   if (x.speedT > 3) { penalize(1, "chạy quá 24 km/h"); x.speedT = 0; }
+  for (const [ex, from, to] of L.timed) if (x.cmd >= 0 && x.s > from && x.s < to) {
+    const before = x.partT[ex] || 0, now = x.partT[ex] = before + dt;
+    if (Math.floor(now/PART_TIME) > Math.floor(before/PART_TIME)) penalize(5, `quá ${2*Math.floor(now/PART_TIME)} phút chưa xong bài ${ex}`);
+  }
   if (G.t > TOTAL_TIME) { x.overT += dt; if (x.overT > 3) { penalize(1, "quá tổng thời gian 18 phút"); x.overT = 0; } }
   const out = wheelOut(L, car, G.p, steerAngle(car, G.sw));
   if (out > L.margin) { if (!x.kerb) { x.kerb = true; G.hits++; disqualify("bánh xe leo lên vỉa hè"); } }
@@ -78,10 +90,10 @@ function courseStep(dt) {
     else if ((x.lineT += dt) > 5) { x.lineT = 0; penalize(5, "đè vạch quá 5 giây"); }
   } else G.onLine = false;
 
-  // Đi nhầm vào phần sân của hạng C: tim xe đã ra khỏi làn hạng B mà vẫn ở trên đường
+  // Đi nhầm vào phần sân của hạng C1, C: tim xe đã ra khỏi làn hạng B mà vẫn ở trên đường
   const stray = outDist(L.bRegion, cx, cy);
   if (stray > 1.2 && outDist(L.region, cx, cy) === 0) {
-    if (!x.wrong) { x.wrong = true; disqualify("đi nhầm sang bài thi hạng C"); if (G.done) return; }
+    if (!x.wrong) { x.wrong = true; disqualify("đi không đúng hình của hạng xe (vào phần hạng C1/C)"); if (G.done) return; }
   } else if (stray === 0) x.wrong = false;
   // Bài 1: xuất phát
   const past = -gapTo(L.startLine);
@@ -95,7 +107,7 @@ function courseStep(dt) {
     }
     if (past > 7 && x.signal === -1) once("sigoff", () => penalize(5, "không tắt xi nhan sau khi xuất phát"));
   }
-  // Vạch dừng: bài 2, 8 (mỗi lỗi −5), bài 3 (dốc)
+  // Vạch dừng: bài 2, 9 (mỗi lỗi −5), bài 3 (dốc)
   const stopCheck = (key, line, s0, hill) => {
     if (x.done[key] || x.s < s0 - 20 || x.s > s0 + 8) return;
     const gap = gapTo(line);
@@ -121,7 +133,7 @@ function courseStep(dt) {
   // Ngã tư
   ["x1","x2","x3","x4"].forEach(key => {
     const line = L.stops[key], s0 = P[key], axis = line.axis;
-    if (x.s < s0 - 12 || x.s > s0 + 18) return;
+    if (x.s < s0 - 12 || x.s > s0 + 22) return;
     const gap = gapTo(line), ph = lightPhase(x.light, axis);
     if (!x.done[key]) {
       if (halted && ph === "r" && gap >= -0.02 && gap < 6) x.lastStop[key] = gap;
@@ -131,11 +143,11 @@ function courseStep(dt) {
         x.done[key] = true; if (x.greenAt < 0) x.greenAt = G.t;
         if (line.turn && x.signal !== line.turn) penalize(5, `không bật xi nhan ${line.turn < 0 ? "trái" : "phải"} khi rẽ ở ngã tư`);
         if (ph === "r") penalize(10, "vượt đèn đỏ");
-        else if (x.lastStop[key] > STOP_TOL) penalize(5, "dừng đèn đỏ cách vạch quá 0,5 m");
+        else if (x.lastStop[key] > CROSS_TOL) penalize(5, "dừng đèn đỏ cách vạch quá 1 m");
       }
     }
     if (x.greenAt >= 0 && !x.done[key+"e"]) {
-      const cleared = x.s > s0 + 13;           // đuôi xe đã qua khỏi ngã tư
+      const cleared = x.s > s0 + 17;           // đuôi xe đã qua khỏi ngã tư
       if (cleared) { x.done[key+"e"] = true; x.greenAt = -1; }
       else if (G.t - x.greenAt > 30) { x.done[key+"e"] = true; x.greenAt = -1; disqualify("quá 30 giây chưa qua ngã tư"); }
       else if (G.t - x.greenAt > 20) once(key+"20", () => penalize(5, "quá 20 giây mới qua ngã tư"));
@@ -161,16 +173,22 @@ function courseStep(dt) {
       if (x.wheel["sau"] === undefined || x.wheel["trước"] === undefined) disqualify("không đi qua vệt bánh xe");
     });
   }
+  // Thay đổi số trên đường bằng: xe số tự động chỉ chấm phần tốc độ
+  const [g0, g1, g2] = P.gear;
+  if (x.s > g0 && x.s < g1) x.topV = Math.max(x.topV, kmh);
+  if (x.s >= g1 && x.s < g2) once("gearUp", () => { if (x.topV <= SPEED_LIMIT) penalize(5, "không tăng tốc lên trên 24 km/h"); else { note("✓ Đủ tốc độ, giảm xuống dưới 24 km/h"); beep(990); } });
+  if (x.s >= g2 && x.s < g2 + 8) once("gearDown", () => { if (kmh > SPEED_LIMIT) penalize(5, "không giảm tốc xuống dưới 24 km/h"); });
   // Ghép xe: toàn bộ thân xe trong ô và dừng 1 giây
   L.bays.forEach((bay, i) => {
-    const ex = i ? 10 : 7, s0 = i ? P.park : P.dock;
+    const ex = i ? 8 : 7, s0 = i ? P.park : P.dock;
     if (x.parked[i]) return;
     const inside = bodyPoly(car, G.p).every(([px,py]) => inPoly(px, py, bay.poly));
+    if (x.ex === ex && inside) x.wasIn[i] = true;
     if (x.ex === ex && inside && halted) {
       x.hold += dt;
       if (x.hold > 0.6) { x.parked[i] = true; x.hold = 0; note("🔔 Đã ghép đúng, đi ra khỏi ô"); beep(1200, 0.5); }
     }
-    if (x.s > s0 + 16) once("bay"+i, () => { const keep = x.ex; x.ex = ex; disqualify("chưa đưa toàn bộ xe vào nơi đỗ"); x.ex = G.done ? ex : keep; });
+    if (x.s > s0 + 16) once("bay"+i, () => { const keep = x.ex; x.ex = ex; if (x.wasIn[i]) penalize(5, "ghép xe chưa có tín hiệu báo kết thúc"); else disqualify("chưa đưa toàn bộ xe vào nơi đỗ"); x.ex = G.done ? ex : keep; });
   });
   // Tình huống nguy hiểm
   const dg = x.danger, [qx, qy] = L.danger[dg.i];
@@ -201,6 +219,7 @@ function jumpTo(ex) {
   const i = L.route.findIndex(r => r.s >= m[1]), a = L.route[i].p, b = L.route[i+2].p;
   G.p = { x:a[0], y:a[1], h:Math.atan2(b[1]-a[1], b[0]-a[0]) };
   Object.assign(G.x, { s:m[1], ex, cmd:0, belt:true });
+  if (L.pts.gear[1] < m[1]) G.x.done.gearUp = G.x.done.gearDown = true;
   // Các vạch dừng và chỗ đỗ nằm trước điểm bắt đầu coi như đã qua
   for (const k of ["ped","hill","x1","x2","x3","x4","rail"]) if (L.pts[k] < m[1] + 5) G.x.done[k] = G.x.done[k+"e"] = true;
   [L.pts.dock, L.pts.park].forEach((s, i) => { if (s < m[1]) G.x.parked[i] = G.x.done["bay"+i] = true; });
@@ -214,7 +233,7 @@ function drawTask() {
   el.style.display = "block";
   const m = Math.floor(G.t/60), sec = String(Math.floor(G.t%60)).padStart(2,"0");
   let extra = "";
-  const lines = { 2:["ped"], 3:["hill"], 8:["rail"], 5:["x1","x2","x3","x4"] }[x.ex];
+  const lines = { 2:["ped"], 3:["hill"], 9:["rail"], 5:["x1","x2","x3","x4"] }[x.ex];
   if (lines && !exam) {
     const k = lines.find(k => !x.done[k] && Math.abs(x.s - P[k]) < 30);
     if (k) extra = ` · đầu xe cách vạch <b>${gapTo(level.stops[k]).toFixed(2)} m</b>`;
@@ -243,7 +262,7 @@ const courseRules = {
   action:examAction,
   jumpTo,
   drawTask,
-  stages:[1,2,3,4,5,6,7,8,10,11].map(n => ({ value:n, label:n === 1 ? "Từ đầu (bài 1)" : `Luyện từ bài ${n}: ${EX[n]}` })),
+  stages:[1,2,3,4,5,6,7,9,10,8,11].map(n => ({ value:n, label:n === 1 ? "Từ đầu (bài 1)" : `Luyện từ bài ${n}: ${EX[n]}` })),
 };
 
 export { TOTAL_TIME, SPEED_LIMIT, STOP_TOL, sAt, initCourse, newExam, note, penalize, disqualify, once, gapTo, courseStep, jumpTo, drawTask, examAction, courseRules };

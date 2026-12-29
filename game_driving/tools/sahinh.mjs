@@ -15,8 +15,10 @@ const text = (x, y, t, size = 2.2, extra = 'text-anchor="middle"') => o.push(`<t
 const upright = (x, y, t, size, extra, dy = 0) => o.push(`<text transform="translate(${n(x)} ${n(y)}) rotate(90)" y="${dy}" font-size="${size}" text-anchor="middle" ${extra}>${t}</text>`);
 
 o.push(`<rect width="${L.w}" height="${L.h}" fill="#4b4f56"/>`);
-o.push(`<path d="${L.islands.polys.map(p => "M" + pts(p).replaceAll(" ", "L") + "Z").join("")}" fill="#3f9b4f"/>`);
-lines(L.islands.edges, "#c9c6bb", 0.4);
+const shape = (rings, fill) => o.push(`<path d="${rings.map(p => "M" + pts(p).replaceAll(" ", "L") + "Z").join("")}" fill="${fill}" fill-rule="evenodd"/>`);
+shape(L.grass, "#3f9b4f");
+for (const z of L.shape.zones) shape(z.rings, z.cls === "B" ? "#747a84" : "#6b6259");
+lines(L.kerbs, "#c9c6bb", 0.3);
 for (const b of L.buildings) { o.push(`<rect x="${b.x0}" y="${b.y0}" width="${b.x1-b.x0}" height="${b.y1-b.y0}" fill="#e8d9c3"/>`); upright((b.x0+b.x1)/2, (b.y0+b.y1)/2, "Nhà điều hành", 1.6, "", 0.6); }
 for (const c of L.cars) poly(bodyPoly(CARS.sedan, startPose({ start:c }, CARS.sedan)), "#d7dce2");
 for (const d of L.decals) poly(d.pts, d.c, `stroke="${d.c}" stroke-width=".08"`);
@@ -53,7 +55,7 @@ const W = MW + side, H = MH + head + 2;
 writeFileSync(new URL("../sa_hinh_hang_B.svg", import.meta.url),
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 ${-head} ${W+2} ${H}" width="${(W+2)*7}" height="${H*7}" font-family="Arial, Helvetica, sans-serif">
 <rect x="-2" y="${-head}" width="${W+2}" height="${H}" fill="#fff"/>
-<text x="${W/2}" y="-3.5" font-size="5.6" font-weight="700" text-anchor="middle">11 BÀI THI HẠNG B (sân có cả bài hạng C)</text>
+<text x="${W/2}" y="-3.5" font-size="5.6" font-weight="700" text-anchor="middle">11 BÀI THI HẠNG B (sân có cả bài hạng C1, C)</text>
 <g transform="translate(0 ${L.w}) rotate(-90)">
 ${o.join("\n")}
 </g>

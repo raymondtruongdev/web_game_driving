@@ -1,5 +1,4 @@
-import { buildIslands } from "./islands.js";
-import { outDist, outline, overlap } from "./geometry.js";
+import { box2, outDist, outline, overlap, ringEdges, segDist } from "./geometry.js";
 import { CARS, D2R, ackermann, bodyPoly, mirrorPolys, rect, toLocal, toWorld } from "./vehicle.js";
 import { courseDecals } from "../levels/course/decals.js";
 import { G, car, level } from "../state.js";
@@ -31,19 +30,22 @@ function bayLines(cx, cy, a, len, wid, openSide) {
   const [A,B,C,D] = rect(cx, cy, a, len, wid);  // A: đuôi-trái, B: đầu-trái, C: đầu-phải, D: đuôi-phải
   return openSide === "left" ? [[B,C],[C,D],[D,A]] : [[A,B],[C,D],[D,A]];
 }
+const DIVIDER = 0.15;       // bề rộng vạch liền giữa hai làn ngược chiều (m)
 const PAINT = ["#eef0f2","#23262b","#b9c2cc","#2f5d8a","#eef0f2","#6b7078"];
 
 function makeLevel(o) {
   const lv = { w:20, h:14, cars:[], lines:[], curbs:[], touch:[], labels:[], ...o };
   lv.cars.forEach((c, i) => c.color = PAINT[i % PAINT.length]);
-  if (lv.region) { lv.lines = outline(lv.region, 0.05); lv.kerbs = outline(lv.region, 0.3); lv.touch = []; }
-  // Sa hình: sân trải nhựa, chỉ phần đảo cỏ mới có bó vỉa
-  // trong lòng ngã tư không kẻ vạch giới hạn
-  const c = lv.cross;
-  if (c) lv.lines = lv.lines.filter(([a, b]) => Math.max(Math.abs((a[0]+b[0])/2 - c.x), Math.abs((a[1]+b[1])/2 - c.y)) > 4.2);
-  if (lv.course) { lv.islands = buildIslands(lv.region, lv.w, lv.h, lv.margin, lv.paved); lv.kerbs = lv.islands.edges; }
+  if (lv.region && !lv.shape) { lv.lines = outline(lv.region, 0.05); lv.kerbs = outline(lv.region, 0.3); lv.touch = []; }
+  // Sa hình: đường viền có sẵn; phần tử thứ ba của mỗi vạch là bề rộng
+  if (lv.shape) {
+    lv.dividers = lv.shape.dividers.flatMap(p => p.slice(1).map((b, i) => [p[i], b, DIVIDER]));
+    lv.lines = [...ringEdges(lv.shape.lines), ...lv.dividers];
+    lv.kerbs = ringEdges(lv.shape.kerbs);
+    lv.grass = [box2(0, 0, lv.w, lv.h), ...lv.shape.kerbs];     // cỏ: cả sân trừ phần trong bó vỉa
+  }
   lv.decals = lv.course ? courseDecals(lv) : [];
-  lv.solids = [...walls(lv.w, lv.h), ...lv.curbs, ...lv.cars.flatMap(c => {
+  lv.solids = [...walls(lv.w, lv.h), ...lv.curbs, ...(lv.buildings || []).map(b => box2(b.x0, b.y0, b.x1, b.y1)), ...lv.cars.flatMap(c => {
     const p = startPose({ start:c }, CARS.sedan);
     return [bodyPoly(CARS.sedan, p), ...mirrorPolys(CARS.sedan, p)];
   })];
@@ -66,6 +68,8 @@ function wheelOut(level, car, p, d) {
   for (const [u,v,a] of [[0,-t,0],[0,t,0],[car.wb,-t,dl],[car.wb,t,dr]]) {
     const [x,y] = toWorld(p, u, v), w = { x, y, h:p.h+a };
     for (const [du,dv] of [[-0.1,-hw],[0.1,-hw],[0.1,hw],[-0.1,hw]]) m = Math.max(m, outDist(level.region, ...toWorld(w, du, dv)));
+    // vạch giữa hai làn: đè lên là lỗi đè vạch, nhưng không phải leo vỉa
+    if (m < 0.05 && level.dividers?.some(([a, b]) => segDist(x, y, a, b) < DIVIDER/2 + hw)) m = 0.05;
   }
   return m;
 }

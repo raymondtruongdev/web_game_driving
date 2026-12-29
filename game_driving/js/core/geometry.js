@@ -1,5 +1,3 @@
-import { D2R } from "./vehicle.js";
-
 // Giao nhau đa giác lồi (SAT) — dùng được cả cho đoạn thẳng
 function overlap(A, B) {
   for (const P of [A, B]) for (let i = 0; i < P.length; i++) {
@@ -11,30 +9,7 @@ function overlap(A, B) {
   }
   return true;
 }
-/* ----- Vùng được phép chạy = hợp các dải đường (đường tim + nửa rộng) và đa giác ----- */
-function newPath(x, y) {
-  return {
-    pts:[[x,y]],
-    L(x, y) { this.pts.push([x,y]); return this; },
-    arc(cx, cy, t0, t1) {                 // góc theo độ, hệ trục màn hình
-      const last = this.pts[this.pts.length-1], r = Math.hypot(last[0]-cx, last[1]-cy);
-      const n = Math.max(4, Math.ceil(Math.abs(t1-t0)*D2R*r/0.45));
-      for (let i = 1; i <= n; i++) { const t = (t0 + (t1-t0)*i/n)*D2R; this.pts.push([cx + r*Math.cos(t), cy + r*Math.sin(t)]); }
-      return this;
-    },
-    corners(r, ...v) {                    // đi qua các đỉnh vuông góc, bo bán kính r
-      v = [this.pts[this.pts.length-1], ...v];
-      for (let i = 1; i < v.length-1; i++) {
-        const p = v[i-1], q = v[i], n = v[i+1], l1 = Math.hypot(q[0]-p[0], q[1]-p[1]), l2 = Math.hypot(n[0]-q[0], n[1]-q[1]);
-        const u = [(q[0]-p[0])/l1, (q[1]-p[1])/l1], w = [(n[0]-q[0])/l2, (n[1]-q[1])/l2];
-        const st = [q[0]-u[0]*r, q[1]-u[1]*r], en = [q[0]+w[0]*r, q[1]+w[1]*r], c = [st[0]+w[0]*r, st[1]+w[1]*r];
-        const t0 = Math.atan2(st[1]-c[1], st[0]-c[0])/D2R, t1 = Math.atan2(en[1]-c[1], en[0]-c[0])/D2R;
-        this.L(...st).arc(c[0], c[1], t0, t0 + ((t1-t0+540) % 360 - 180));
-      }
-      return this.L(...v[v.length-1]);
-    },
-  };
-}
+/* ----- Vùng được phép chạy: hợp các đa giác `polys`, hoặc một hình có lỗ `rings` ----- */
 function segDist(x, y, a, b) {
   const dx = b[0]-a[0], dy = b[1]-a[1], l = dx*dx+dy*dy;
   const t = l ? Math.max(0, Math.min(1, ((x-a[0])*dx + (y-a[1])*dy)/l)) : 0;
@@ -48,13 +23,34 @@ function inPoly(x, y, pts) {
   }
   return c;
 }
+const ringEdges = rings => rings.flatMap(r => r.map((a, i) => [a, r[(i+1) % r.length]]));
+// Vùng là hình có lỗ (quy tắc chẵn-lẻ). Cạnh được chia theo dải y rộng 1 m để thử điểm trong/ngoài cho nhanh.
+function ringRegion(rings) {
+  const edges = ringEdges(rings), bands = new Map();
+  for (const e of edges) for (let k = Math.floor(Math.min(e[0][1], e[1][1])); k <= Math.max(e[0][1], e[1][1]); k++) {
+    if (!bands.has(k)) bands.set(k, []);
+    bands.get(k).push(e);
+  }
+  return { polys:[], edges, bands };
+}
+// Cắt hình có lỗ thành các hình thang (đa giác lồi) để dựng lưới 3D
+function trapezoids(rings) {
+  const edges = ringEdges(rings).filter(([a, b]) => a[1] !== b[1]), ys = [...new Set(rings.flat().map(p => p[1]))].sort((a, b) => a-b), out = [];
+  for (let i = 1; i < ys.length; i++) {
+    const y0 = ys[i-1], y1 = ys[i], X = ([a, b], y) => a[0] + (b[0]-a[0])*(y-a[1])/(b[1]-a[1]);
+    const cut = edges.filter(([a, b]) => Math.min(a[1], b[1]) <= y0 && Math.max(a[1], b[1]) >= y1).map(e => [X(e, y0), X(e, y1)]).sort((p, q) => p[0]+p[1]-q[0]-q[1]);
+    for (let k = 0; k+1 < cut.length; k += 2) out.push([[cut[k][0],y0], [cut[k+1][0],y0], [cut[k+1][1],y1], [cut[k][1],y1]]);
+  }
+  return out;
+}
 // Khoảng cách từ điểm ra ngoài vùng (0 = đang ở trong). >0: đè vạch; >0.2: leo vỉa.
 function outDist(region, x, y) {
   let best = Infinity;
-  for (const s of region.strips) for (let i = 1; i < s.pts.length; i++) {
-    const d = segDist(x, y, s.pts[i-1], s.pts[i]) - s.half;
-    if (d <= 0) return 0;
-    if (d < best) best = d;
+  if (region.edges) {
+    let c = false;
+    for (const [a, b] of region.bands.get(Math.floor(y)) || []) if ((a[1] > y) !== (b[1] > y) && x < (b[0]-a[0])*(y-a[1])/(b[1]-a[1]) + a[0]) c = !c;
+    if (c) return 0;
+    for (const [a, b] of region.edges) best = Math.min(best, segDist(x, y, a, b));
   }
   for (const p of region.polys) {
     if (inPoly(x, y, p)) return 0;
@@ -73,30 +69,6 @@ function outline(region, d) {
       if (outDist(region, (p[0]+q[0])/2, (p[1]+q[1])/2) >= d - 0.02) out.push([p,q]);
     }
   };
-  for (const s of region.strips) {
-    for (let i = 1; i < s.pts.length; i++) {
-      const a = s.pts[i-1], b = s.pts[i], l = Math.hypot(b[0]-a[0], b[1]-a[1]);
-      if (l < 1e-6) continue;
-      const n = [-(b[1]-a[1])/l, (b[0]-a[0])/l];
-      emit(a, b, n, s.half+d); emit(a, b, n, -(s.half+d));
-      // nối liền hai đoạn kế nhau: mặt ngoài khúc cua nếu không sẽ hở
-      const p = s.pts[i-2], m = p ? Math.hypot(a[0]-p[0], a[1]-p[1]) : 0;
-      if (m > 1e-6) for (const off of [s.half+d, -(s.half+d)]) {
-        const q = [a[0] - (a[1]-p[1])/m*off, a[1] + (a[0]-p[0])/m*off], r = [a[0] + n[0]*off, a[1] + n[1]*off];
-        const gap = Math.hypot(r[0]-q[0], r[1]-q[1]);
-        if (gap > 0.02 && gap < 1) emit(q, r, [0,0], 0);
-      }
-    }
-    for (const [e, f] of [[0,1],[s.pts.length-1, s.pts.length-2]]) {   // bịt đầu cụt
-      const a = s.pts[e], b = s.pts[f], t = Math.atan2(a[1]-b[1], a[0]-b[0]);
-      let prev = null;
-      for (let i = 0; i <= 8; i++) {
-        const g = t - Math.PI/2 + Math.PI*i/8, q = [a[0]+(s.half+d)*Math.cos(g), a[1]+(s.half+d)*Math.sin(g)];
-        if (prev) emit(prev, q, [0,0], 0);
-        prev = q;
-      }
-    }
-  }
   for (const p of region.polys) for (let i = 0; i < p.length; i++) {
     const a = p[i], b = p[(i+1)%p.length], l = Math.hypot(b[0]-a[0], b[1]-a[1]), u = [(b[0]-a[0])/l, (b[1]-a[1])/l];
     let n = [-u[1], u[0]];
@@ -107,4 +79,4 @@ function outline(region, d) {
 }
 const box2 = (x0, y0, x1, y1) => [[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
 
-export { overlap, newPath, segDist, inPoly, outDist, outline, box2 };
+export { overlap, ringEdges, ringRegion, trapezoids, segDist, inPoly, outDist, outline, box2 };
