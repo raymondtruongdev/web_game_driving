@@ -28,7 +28,7 @@ function reset() {
   G.x = lv.rules ? lv.rules.newState() : null;
   const stages = lv.rules?.stages || [], sel = $("selStage"), stage = +sel.value;
   sel.style.display = stages.length ? "" : "none";
-  $("hint").innerHTML = `<b>Kích thước:</b> ${level.info}<br><br><b>Gợi ý:</b> ${level.hint}<br><br><b>Chuột:</b> kéo ngang <b>trái</b> ngoài vô lăng cũng xoay được vô lăng · kéo <b>phải</b> để đổi góc nhìn<br><br><b>Phím:</b> W tiến · S lùi (hoặc ↑ ↓) · ← → xoay vô lăng · C trả thẳng lái · Space phanh · V đổi góc nhìn<br><b>Vô lăng:</b> nắm vành vô lăng (trong buồng lái, bảng bên phải hoặc góc màn hình) rồi kéo xoay tròn như thật.<br><b>Cần số:</b> kéo cần trong buồng lái hoặc bấm P R N D; bàn đạp GA chạy theo số đang cài. W / S tự gạt số D / R.<br>Giữ <b>Q / E</b> (hoặc <b>1 / 2</b>) liếc gương trái/phải · <b>A / D</b> (hoặc <b>4 / 5</b>) liếc ngang vai trái/phải · <b>Z</b> (hoặc <b>3</b>) quay đầu nhìn sau · <b>M</b> phóng to gương<br><b>,</b> / <b>.</b> xi nhan trái/phải<br><br>
+  $("hint").innerHTML = `<b>Kích thước:</b> ${level.info}<br><br><b>Gợi ý:</b> ${level.hint}<br><br><b>Chuột:</b> kéo ngang <b>trái</b> ngoài vô lăng cũng xoay được vô lăng · kéo <b>phải</b> để đổi góc nhìn<br><br><b>Phím:</b> W tiến · S lùi (hoặc ↑ ↓) · ← → xoay vô lăng · <b>Shift</b> trả lái thẳng về 0 · giữ C đánh lái chậm · Space phanh · V đổi góc nhìn<br><b>Vô lăng:</b> nắm vành vô lăng (trong buồng lái, bảng bên phải hoặc góc màn hình) rồi kéo xoay tròn như thật. Trên điện thoại, nhấc ngón tay là vô lăng tự trả về 0.<br><b>Cần số:</b> kéo cần trong buồng lái hoặc bấm P R N D; bàn đạp GA chạy theo số đang cài. W / S tự gạt số D / R.<br>Giữ <b>Q / E</b> (hoặc <b>1 / 2</b>) liếc gương trái/phải · <b>A / D</b> (hoặc <b>4 / 5</b>) liếc ngang vai trái/phải · <b>Z</b> (hoặc <b>3</b>) quay đầu nhìn sau · <b>M</b> phóng to gương<br><b>,</b> / <b>.</b> xi nhan trái/phải<br><br>
     <b>Xe:</b> dài ${car.L} m, rộng ${car.W} m, chiều dài cơ sở ${car.wb} m, vệt bánh ${car.tr} m, bán kính quay ${car.turn} m, vô lăng ±${car.lock}° (1,5 vòng mỗi bên), bánh trước tối đa ≈ ${ackermann(car,car.dmax).map(a=>Math.round(a/D2R)).reverse().join("°/")}° (trong/ngoài).`;
   $("banner").style.display = "none";
   if (lv.rules && stage > 1) lv.rules.jumpTo(stage);
@@ -55,5 +55,11 @@ function loop(now) {
   acc += Math.min(0.1, (now - prev)/1000); prev = now;
   while (acc >= 1/120) { step(1/120); acc -= 1/120; }
   renderMap(); drawTaskPanel(); renderHud(); if (gl) render3d(now); requestAnimationFrame(loop);
+}
+// Mở thẳng một bài từ đường dẫn: ?bai=<số thứ tự trong danh sách bài tập> hoặc ?chang=<bài 1..11 của sa hình>
+const query = new URLSearchParams(location.search);
+for (const [name, id] of [["bai", "selLevel"], ["chang", "selStage"]]) {
+  const el = $(id), v = query.get(name);
+  if ([...el.options].some(o => o.value === v)) el.value = v;
 }
 reset(); requestAnimationFrame(loop);

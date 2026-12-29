@@ -22,9 +22,12 @@ function step(dt) {
   const exam = $("selMode").value === "exam";
   // Vô lăng: giữ nguyên góc khi nhả phím (giống lúc de chậm)
   const turn = (keys.ArrowRight?1:0) - (keys.ArrowLeft?1:0);
-  const rate = keys.ShiftLeft || keys.ShiftRight ? 120 : 360;   // độ/giây, giữ Shift để chỉnh tinh
-  if (turn) G.sw = Math.max(-car.lock, Math.min(car.lock, G.sw + turn*rate*dt));
-  else if (keys.KeyC) G.sw -= Math.sign(G.sw) * Math.min(Math.abs(G.sw), rate*dt);
+  const rate = keys.KeyC ? 120 : 360;                           // độ/giây, giữ C để chỉnh tinh
+  if (turn) { G.sw = Math.max(-car.lock, Math.min(car.lock, G.sw + turn*rate*dt)); G.center = false; }
+  else if (G.center) {                                          // đang trả lái: tự quay về 0 rồi dừng
+    G.sw -= Math.sign(G.sw) * Math.min(Math.abs(G.sw), 540*dt);
+    if (!G.sw) G.center = false;
+  }
 
   // Ga / phanh. W, S (↑, ↓) tự gạt số D, R khi xe đã dừng; bàn đạp GA chạy theo số đang cài
   const brake = keys.Space || keys.Brake;

@@ -23,6 +23,7 @@ addEventListener("keydown", e => {
   if (e.isComposing || (e.key.length === 1 && e.key.charCodeAt(0) > 127)) { warnIME(); return; }
   keys[e.code] = true;
   if (e.repeat) return;
+  if (e.code === "ShiftLeft" || e.code === "ShiftRight") G.center = true;      // trả lái thẳng
   if (e.code === "KeyR") onReset();
   if (e.code === "KeyG") $("cbPath").click();
   if (e.code === "KeyT") $("cbTrail").click();
@@ -43,7 +44,7 @@ document.querySelectorAll("button[data-gear]").forEach(b => b.onpointerdown = e 
 /* Kéo: nắm vô lăng = xoay tròn; nắm cần số = gạt số; chuột trái chỗ khác = xoay vô lăng theo chiều ngang;
    chuột phải, hoặc ngón tay chỗ khác trên khung lái = nhìn quanh. Mỗi ngón tay là một thao tác riêng. */
 const drags = new Map();
-const steerBy = deg => { if (!G.done) { G.sw = Math.max(-car.lock, Math.min(car.lock, G.sw + deg)); G.started = true; } };
+const steerBy = deg => { if (!G.done) { G.sw = Math.max(-car.lock, Math.min(car.lock, G.sw + deg)); G.center = false; G.started = true; } };
 const spot = (el, e) => { const b = el.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top, b]; };
 // Tâm và bán trục của vô lăng trên màn hình
 function wheelOn(el) {
@@ -70,7 +71,7 @@ function dragTo(el, e, d) {
     const w = wheelOn(el); if (!w || Math.hypot((x-w.x)/w.rx, (y-w.y)/w.ry) < 0.2) return;   // sát tâm thì góc nhảy loạn
     const a = angleAt(w, x, y), step = ((a - d.a + 540) % 360) - 180;
     d.a = a; steerBy(step);
-  } else if (d.mode === "slide") { steerBy((e.clientX - d.x)*(e.shiftKey ? 0.4 : 1)); d.x = e.clientX; }   // độ vô lăng trên mỗi pixel
+  } else if (d.mode === "slide") { steerBy((e.clientX - d.x)*(keys.KeyC ? 0.4 : 1)); d.x = e.clientX; }   // độ vô lăng trên mỗi pixel
   else if (d.mode === "lever") {
     const near = GEARS.map(g => { const k = view.project(leverKnob(car, g)); return [k ? Math.abs(k[1]-y) : Infinity, g]; }).sort((p, q) => p[0]-q[0])[0][1];
     // gạt lần lượt từng nấc như cần thật
@@ -82,7 +83,9 @@ for (const el of [glCv, mapCv, wheelCv, padCv]) {
   el.style.touchAction = "none"; el.oncontextmenu = e => e.preventDefault();
   el.onpointerdown = e => {
     if (e.button !== 0 && e.button !== 2) return;
-    e.preventDefault(); el.setPointerCapture(e.pointerId); drags.set(e.pointerId, grab(el, e));
+    e.preventDefault(); el.setPointerCapture(e.pointerId);
+    const d = grab(el, e); drags.set(e.pointerId, d);
+    if (d.mode === "wheel") G.center = false;            // nắm lại vô lăng thì thôi tự trả lái
   };
   el.onpointermove = e => {
     const d = drags.get(e.pointerId); if (d) return dragTo(el, e, d);
@@ -91,7 +94,10 @@ for (const el of [glCv, mapCv, wheelCv, padCv]) {
     el.style.cursor = m === "slide" ? "ew-resize" : "grab";
   };
   el.onpointerup = el.onpointercancel = el.onlostpointercapture = e => {
-    if (drags.get(e.pointerId)?.mode === "look") dragView.yaw = dragView.pitch = 0;
+    const mode = drags.get(e.pointerId)?.mode;
+    if (mode === "look") dragView.yaw = dragView.pitch = 0;
+    // cảm ứng: nhấc ngón khỏi vô lăng thì vô lăng tự về 0. Chuột thì giữ nguyên góc, trả lái bằng Shift
+    if (e.pointerType === "touch" && (mode === "wheel" || mode === "slide")) G.center = true;
     drags.delete(e.pointerId);
   };
 }
