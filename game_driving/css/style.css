@@ -38,6 +38,7 @@ aside{width:280px;padding:10px;background:#1d2128;border-left:1px solid #2c323c;
 #banner ul{text-align:left;font-weight:400;font-size:12px;margin:6px 0 0 18px;max-height:40vh;overflow:auto}
 #task{display:none;position:absolute;right:8px;top:8px;z-index:3;width:min(440px,60%);background:#14171ce6;border:1px solid #3b4350;border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.4}
 #task .sub{color:#b9c0cb;margin-top:3px;font-size:12px}
+#task .t{display:none}
 #task .ctl{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 #task .ctl button{font-size:12px;padding:3px 7px}
 #task .ctl button.on{background:#1f7a45;border-color:#5dffb0}
@@ -62,24 +63,55 @@ aside{width:280px;padding:10px;background:#1d2128;border-left:1px solid #2c323c;
 #touch .pedals button[data-k=Brake]{height:92px;background:#5a2a28}
 #touch .pedals button[data-k=Gas]{height:126px;background:#24503a}
 #touch .pedals button.on{filter:brightness(1.6);transform:translateY(3px)}
-@media (max-width:800px){main{flex-direction:column}aside{width:100%;height:20vh;border-left:0;border-top:1px solid #2c323c}}
-/* Màn hình cảm ứng (tự bật trên điện thoại, hoặc bằng ô "Nút cảm ứng") */
-.touch #touch{display:flex}
-.touch header{flex-wrap:nowrap;overflow-x:auto;padding:6px 10px}
-.touch header>*{flex:none}
-.touch #task{font-size:12px;padding:6px 8px}
-.touch #ime{display:none!important}
-@media (max-width:800px) and (orientation:portrait){
-  /* khung lái ở trên, bảng bài thi ngay dưới, tay lái sát đáy */
-  .touch aside{height:14vh}
-  .touch aside>:not(#hint){display:none!important}
-  .touch .v-driver #task{left:8px;right:8px;width:auto;top:calc(100vw/1.3 + 8px)}
+#quick{display:none;position:absolute;z-index:6;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));gap:6px}
+#quick button{width:42px;height:38px;padding:0;display:grid;place-items:center;background:#14171ccc}
+
+/* ---------- Màn hình cảm ứng (tự bật trên điện thoại, hoặc bằng ô "Nút cảm ứng") ----------
+   Mặt đường và ba gương phải luôn trống: thông tin thu thành một dòng, nút chỉ còn biểu tượng, tay lái nằm sát đáy. */
+.touch{--l:max(8px,env(safe-area-inset-left));--r:max(8px,env(safe-area-inset-right));--b:max(8px,env(safe-area-inset-bottom));--map:112px;--pad:150px;touch-action:manipulation}
+.touch #ime,.touch aside{display:none!important}
+.touch #quick,.touch #touch{display:flex}
+/* Thanh công cụ và hướng dẫn mở bằng nút ☰ */
+.touch header{display:none;position:fixed;inset:0 0 auto;z-index:20;max-height:56%;overflow:auto;padding:10px 60px 12px var(--l)}
+.touch.menu header{display:flex}
+.touch.menu #quick{position:fixed;z-index:21}.touch.menu #btnFull{display:none!important}
+.touch.menu aside{display:block!important;position:fixed;inset:56% 0 0;z-index:20;width:auto;height:auto;border:0;border-top:1px solid #2c323c}
+.touch.menu aside>:not(#hint){display:none!important}
+.touch #stage.v-driver #topPane{left:var(--l);top:max(8px,env(safe-area-inset-top));width:var(--map);height:var(--map);aspect-ratio:auto;border-width:1px;transition:width .2s,height .2s}
+.touch.bigmap #stage.v-driver #topPane{width:min(62vw,300px);height:min(78vh,300px);z-index:7;opacity:1}
+.touch #touch{bottom:var(--b);gap:8px;padding:0 var(--r) 0 var(--l)}
+.touch #pad{width:var(--pad);height:var(--pad)}
+.touch #touch .gears{gap:4px}
+/* Bảng bài thi */
+.touch #task{inset:0;width:auto;max-width:none;padding:0;background:none;border:0;border-radius:0;pointer-events:none;font-size:13px}
+.touch #task .info,.touch #task .ctl{position:absolute;pointer-events:auto}
+.touch #task .k,.touch #task .sub{display:none}.touch #task .t{display:inline}
+.touch.help #task .sub{display:block}
+.touch #task .info{top:max(8px,env(safe-area-inset-top))}
+.touch #task .head{padding:5px 9px;background:#14171cc4;border-radius:7px;width:fit-content;max-width:100%;cursor:pointer}
+.touch #task .sub{margin-top:4px;padding:6px 9px;background:#14171ce6;border-radius:7px}
+.touch #task .msg{margin-top:4px;padding:4px 9px;font-size:12px;width:fit-content}
+.touch #task .ctl{margin:0;gap:6px;flex-wrap:nowrap}
+.touch #task .ctl button{min-width:42px;height:38px;padding:0 6px;font-size:15px;line-height:1;background:#2a303ae0}
+.touch #task .ctl button.on{background:#1f7a45}
+.touch #task .t{font-size:12px;font-weight:700}
+
+@media (orientation:landscape){
+  .touch #task .info{left:calc(var(--l) + var(--map) + 8px);max-width:calc(60% - var(--map) - 24px)}
+  .touch #task .nm{display:none}
+  .touch #task .ctl{left:calc(var(--l) + var(--pad) + 12px);bottom:var(--b)}
+  .touch #touch .gears{flex-direction:row}
+  .touch #touch .gears button{width:36px;height:38px}
+  .touch #touch .pedals button[data-k=Brake]{height:66px}
+  .touch #touch .pedals button[data-k=Gas]{height:88px}
 }
-@media (max-height:500px){
-  .touch aside{display:none}
-  .touch #task .sub{display:none}
-  .touch #task{width:auto;max-width:33%;font-size:11px}
-  .touch .v-driver #task{left:28%;right:auto}       /* giữa bản đồ nhỏ và gương chiếu hậu */
-  .touch #task .ctl button{font-size:11px;padding:3px 5px}
-  .touch #pad{width:150px;height:150px}
+@media (orientation:portrait){
+  .touch{--pad:min(170px,42vw);--map:min(112px,28vw)}
+  .touch .v-driver #task .info{top:calc(100vw/1.3 + 8px);left:var(--l);right:var(--r)}
+  .touch :not(.v-driver)>#task .info{left:var(--l);right:110px}
+  .touch #task .ctl{left:var(--l);right:var(--r);bottom:calc(var(--b) + 176px)}
+  .touch #task .ctl button{flex:1;height:42px}
+  /* màn hình đủ cao thì hiện sẵn hướng dẫn, chạm dòng tên bài để ẩn */
+  @media (min-height:680px){.touch #task .sub{display:block}.touch.help #task .sub{display:none}}
 }
+@media (max-width:800px){body:not(.touch) main{flex-direction:column}body:not(.touch) aside{width:100%;height:20vh;border-left:0;border-top:1px solid #2c323c}}

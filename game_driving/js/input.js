@@ -59,6 +59,8 @@ function leverHit(x, y) {
 const angleAt = (w, x, y) => Math.atan2((y-w.y)/w.ry, (x-w.x)/w.rx)/D2R;
 function grab(el, e) {
   const [x, y] = spot(el, e);
+  // chạm bản đồ nhỏ = phóng to / thu nhỏ
+  if (el === mapCv && e.pointerType === "touch" && $("stage").classList.contains("v-driver")) return { mode:"map" };
   if (e.button === 2) return { mode:"look", x:e.clientX, y:e.clientY };
   if (el === glCv && leverHit(x, y)) return { mode:"lever" };
   const w = el !== mapCv && wheelOn(el), d = w && Math.hypot((x-w.x)/w.rx, (y-w.y)/w.ry);
@@ -77,7 +79,7 @@ function dragTo(el, e, d) {
     // gạt lần lượt từng nấc như cần thật
     const i = GEARS.indexOf(G.gear), j = GEARS.indexOf(near);
     if (i !== j) shiftTo(GEARS[i + Math.sign(j-i)]);
-  } else { dragView.yaw = Math.max(-2.6, Math.min(2.6, -(e.clientX-d.x)/220)); dragView.pitch = Math.max(-0.5, Math.min(0.5, (e.clientY-d.y)/350)); }
+  } else if (d.mode === "look") { dragView.yaw = Math.max(-2.6, Math.min(2.6, -(e.clientX-d.x)/220)); dragView.pitch = Math.max(-0.5, Math.min(0.5, (e.clientY-d.y)/350)); }
 }
 for (const el of [glCv, mapCv, wheelCv, padCv]) {
   el.style.touchAction = "none"; el.oncontextmenu = e => e.preventDefault();
@@ -95,6 +97,7 @@ for (const el of [glCv, mapCv, wheelCv, padCv]) {
   };
   el.onpointerup = el.onpointercancel = el.onlostpointercapture = e => {
     const mode = drags.get(e.pointerId)?.mode;
+    if (mode === "map" && e.type === "pointerup") document.body.classList.toggle("bigmap");
     if (mode === "look") dragView.yaw = dragView.pitch = 0;
     // cảm ứng: nhấc ngón khỏi vô lăng thì vô lăng tự về 0. Chuột thì giữ nguyên góc, trả lái bằng Shift
     if (e.pointerType === "touch" && (mode === "wheel" || mode === "slide")) G.center = true;

@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header>
+<header id="bar">
   <a href="../index.html" id="home" title="Về trang chủ">🏠 Trang chủ</a>
   <b>🚗 Tập Lái</b>
   <select id="selView" title="Góc nhìn (V)">
@@ -41,6 +41,10 @@
     <div id="banner"></div>
     <div id="task"></div>
     <div id="ime">Bộ gõ tiếng Việt đang bật nên phím chữ bị đổi. Hãy chuyển bàn phím sang tiếng Anh (ABC), hoặc dùng phím 1 / 2 / 3 để nhìn gương trái, phải, phía sau và 4 / 5 để liếc ngang vai trái, phải.</div>
+    <div id="quick">
+      <button id="btnFull" type="button" aria-label="Toàn màn hình"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button id="btnMenu" type="button" aria-label="Mở bảng chọn bài và cài đặt" aria-expanded="false" aria-controls="bar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    </div>
     <div id="touch">
       <canvas id="pad" width="340" height="340"></canvas>
       <div class="gears"><button data-gear="P">P</button><button data-gear="R">R</button><button data-gear="N">N</button><button data-gear="D">D</button></div>

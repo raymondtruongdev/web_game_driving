@@ -41,12 +41,29 @@ function drawTaskPanel() {
 setRestart(reset);
 const touchBox = $("cbTouch"), setTouch = () => document.body.classList.toggle("touch", touchBox.checked);
 touchBox.checked = matchMedia("(pointer:coarse)").matches; touchBox.onchange = setTouch; setTouch();
+// Điện thoại: thanh công cụ thu vào nút ☰, chọn xong thì tự đóng
+const setMenu = on => { document.body.classList.toggle("menu", on); $("btnMenu").setAttribute("aria-expanded", on); };
+$("btnMenu").onclick = () => setMenu(!document.body.classList.contains("menu"));
+for (const id of ["selView", "selLevel", "selStage", "selMode"]) $(id).addEventListener("change", () => setMenu(false));
+$("btnReset").addEventListener("click", () => setMenu(false));
+const root = document.documentElement;
+$("btnFull").style.display = root.requestFullscreen ? "" : "none";
+$("btnFull").onclick = async () => {
+  try {
+    if (document.fullscreenElement) return await document.exitFullscreen();
+    await root.requestFullscreen({ navigationUI:"hide" }); await screen.orientation.lock("landscape");
+  } catch (e) {}                                     // máy không cho khoá xoay thì vẫn giữ toàn màn hình
+};
 initInput(reset);
 ["selLevel","selMode","selStage"].forEach(id => $(id).onchange = e => { e.target.blur(); reset(); });
 $("btnReset").onclick = e => { e.target.blur(); reset(); };
 $("speed").oninput = e => $("speedVal").textContent = e.target.value;
 courseRules.stages.forEach(s => $("selStage").add(new Option(s.label, s.value)));
-$("task").onpointerdown = e => { const b = e.target.closest("button"); if (b) { e.preventDefault(); level.rules.action(b.dataset.act); } };
+$("task").onpointerdown = e => {
+  const b = e.target.closest("button");
+  if (b) { e.preventDefault(); level.rules.action(b.dataset.act); }
+  else if (e.target.closest(".head")) document.body.classList.toggle("help");      // cảm ứng: chạm dòng tên bài để xem hướng dẫn
+};
 $("selView").onchange = e => { e.target.blur(); $("stage").className = "v-" + e.target.value; };
 $("selView").value = gl ? "driver" : "top"; $("stage").className = "v-" + $("selView").value;
 

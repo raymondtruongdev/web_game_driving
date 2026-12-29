@@ -245,10 +245,12 @@ function drawTask() {
     const g = P.gear, v = (Math.abs(G.v)*3.6).toFixed(0);
     extra = x.s < g[0] ? ` · còn ${Math.max(0, g[0]-x.s).toFixed(0)} m tới vạch 1` : x.s < g[1] ? ` · <b class="up">▲ GIỮ GA, TĂNG TỐC: ${v} / 24 km/h</b>` : x.s < g[2] ? ` · <b class="down">▼ NHẢ GA, PHANH: ${v} / 24 km/h</b>` : "";
   }
-  const html = `<div><b>Bài ${x.ex}. ${EX[x.ex]}</b> · <b>${Math.max(0,G.score)}</b> điểm · ${m}:${sec} / 18:00${extra}</div>
+  // span.k: phần chữ chỉ hiện trên máy tính, màn hình cảm ứng chỉ còn biểu tượng
+  const btn = (act, on, icon, label, blink = true) => `<button data-act="${act}" class="${on ? (blink ? "on blink" : "on") : ""}" aria-label="${label}">${icon}</button>`;
+  const html = `<div class="info"><div class="head"><b>Bài ${x.ex}<span class="nm">. ${EX[x.ex]}</span></b> · <b>${Math.max(0,G.score)}</b> điểm · ${m}:${sec}<span class="k"> / 18:00</span>${extra}</div>
     <div class="sub">${x.cmd < 0 ? "Bấm <b>Enter</b> hoặc nhấn ga để nhận lệnh xuất phát. " : ""}${HELP[x.ex]}</div>
-    <div class="ctl"><button data-act="belt" class="${x.belt ? "on" : ""}">Dây an toàn (B)</button><button data-act="left" class="${x.signal<0 ? "on blink" : ""}">⬅ Xi nhan (,)</button><button data-act="haz" class="${x.hazard ? "on blink" : ""}">⚠ Khẩn cấp (H)</button><button data-act="right" class="${x.signal>0 ? "on blink" : ""}">Xi nhan (.) ➡</button></div>
-    ${x.msgT > 0 ? `<div class="msg">${x.msg}</div>` : ""}`;
+    ${x.msgT > 0 ? `<div class="msg">${x.msg}</div>` : ""}</div>
+    <div class="ctl">${btn("belt", x.belt, '<span class="t">Dây</span><span class="k">Dây an toàn (B)</span>', "Dây an toàn", false)}${btn("left", x.signal<0, '◀\uFE0E<span class="k"> Xi nhan (,)</span>', "Xi nhan trái")}${btn("haz", x.hazard, '⚠\uFE0E<span class="k"> Khẩn cấp (H)</span>', "Đèn khẩn cấp")}${btn("right", x.signal>0, '<span class="k">Xi nhan (.) </span>▶\uFE0E', "Xi nhan phải")}</div>`;
   if (html !== el._html) { el._html = html; el.innerHTML = html; }
 }
 function examAction(a) {
