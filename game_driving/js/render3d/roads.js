@@ -32,7 +32,7 @@ function buildRoads(m, L) {
   for (const [a,b] of L.kerbs) band(a, b, 0.2, 0, 0.15, "#d9d6cc");
   // Thân dốc: hai tường bên
   if (L.hill) for (const sd of [-1,1]) for (let u = 0; u < 2*L.hill.up + L.hill.top; u++) {
-    const a = toWorld(L.hill, u, sd*(L.half+0.4)), b = toWorld(L.hill, u+1, sd*(L.half+0.4));
+    const a = toWorld(L.hill, u, sd*(L.hill.half+0.4)), b = toWorld(L.hill, u+1, sd*(L.hill.half+0.4));
     m.quad([a[0],0,a[1]], [b[0],0,b[1]], [b[0],heightAt(L, ...toWorld(L.hill, u+1, 0)),b[1]], [a[0],heightAt(L, ...toWorld(L.hill, u, 0)),a[1]], "#b9b5aa");
   }
 }

@@ -22,13 +22,13 @@ function reset() {
   const lv = levelCache[key] || (levelCache[key] = def.build(spec));
   lv.rules = def.rules;
   if (key !== speedKey) { $("speed").value = lv.course ? 10 : 4; $("speedVal").textContent = $("speed").value; speedKey = key; }
-  setSession(lv, spec, { p:startPose(lv, spec), sw:0, v:0, dir:1, t:0, started:false, hits:0, lineHits:0, onLine:false, blocked:0,
+  setSession(lv, spec, { p:startPose(lv, spec), sw:0, v:0, dir:1, gear:"P", t:0, started:false, hits:0, lineHits:0, onLine:false, blocked:0,
     score:100, done:false, trail:[], shifts:0, x:null, kerb:false, z:0, pitch:0 });
   lv.rules?.init(lv);
   G.x = lv.rules ? lv.rules.newState() : null;
   const stages = lv.rules?.stages || [], sel = $("selStage"), stage = +sel.value;
   sel.style.display = stages.length ? "" : "none";
-  $("hint").innerHTML = `<b>Kích thước:</b> ${level.info}<br><br><b>Gợi ý:</b> ${level.hint}<br><br><b>Chuột:</b> kéo <b>trái</b> để xoay vô lăng · kéo <b>phải</b> để đổi góc nhìn<br><br><b>Phím:</b> W tiến · S lùi (hoặc ↑ ↓) · ← → xoay vô lăng · C trả thẳng lái · Space phanh · V đổi góc nhìn<br>Giữ <b>A / D</b> liếc sang gương trái/phải, <b>M</b> phóng to gương, <b>Q</b> quay đầu nhìn sau (hoặc phím <b>1 / 2 / 3</b>)<br><br>
+  $("hint").innerHTML = `<b>Kích thước:</b> ${level.info}<br><br><b>Gợi ý:</b> ${level.hint}<br><br><b>Chuột:</b> kéo ngang <b>trái</b> ngoài vô lăng cũng xoay được vô lăng · kéo <b>phải</b> để đổi góc nhìn<br><br><b>Phím:</b> W tiến · S lùi (hoặc ↑ ↓) · ← → xoay vô lăng · C trả thẳng lái · Space phanh · V đổi góc nhìn<br><b>Vô lăng:</b> nắm vành vô lăng (trong buồng lái, bảng bên phải hoặc góc màn hình) rồi kéo xoay tròn như thật.<br><b>Cần số:</b> kéo cần trong buồng lái hoặc bấm P R N D; bàn đạp GA chạy theo số đang cài. W / S tự gạt số D / R.<br>Giữ <b>A / D</b> liếc sang gương trái/phải, <b>M</b> phóng to gương, <b>Q</b> quay đầu nhìn sau (hoặc phím <b>1 / 2 / 3</b>)<br><br>
     <b>Xe:</b> dài ${car.L} m, rộng ${car.W} m, chiều dài cơ sở ${car.wb} m, vệt bánh ${car.tr} m, bán kính quay ${car.turn} m, vô lăng ±${car.lock}° (1,5 vòng mỗi bên), bánh trước tối đa ≈ ${ackermann(car,car.dmax).map(a=>Math.round(a/D2R)).reverse().join("°/")}° (trong/ngoài).`;
   $("banner").style.display = "none";
   if (lv.rules && stage > 1) lv.rules.jumpTo(stage);
@@ -39,6 +39,8 @@ function drawTaskPanel() {
 }
 
 setRestart(reset);
+const touchBox = $("cbTouch"), setTouch = () => document.body.classList.toggle("touch", touchBox.checked);
+touchBox.checked = matchMedia("(pointer:coarse)").matches; touchBox.onchange = setTouch; setTouch();
 initInput(reset);
 ["selLevel","selMode","selStage"].forEach(id => $(id).onchange = e => { e.target.blur(); reset(); });
 $("btnReset").onclick = e => { e.target.blur(); reset(); };

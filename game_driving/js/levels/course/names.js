@@ -6,13 +6,13 @@ const HELP = [ "",
   "Thắt dây (B), bật xi nhan trái (Z), đi qua vạch trong 20 giây, tắt xi nhan sau vạch khoảng 5 m.",
   "Dừng trước vạch, đầu xe cách vạch không quá 0,5 m, rồi đi tiếp.",
   "Dừng đúng vạch, giữ phanh (Space). Đi tiếp trong 30 giây, không để tụt dốc quá 0,5 m.",
-  "Rẽ TRÁI vào nhánh HẠNG B (đi thẳng là của hạng C). Hai bánh phải lọt qua vệt, không đè vạch ở đoạn vuông góc.",
+  "Rẽ TRÁI vào nhánh HẠNG B (đi thẳng là của hạng C). Hai bánh phải lọt qua vệt, rồi rẽ trái, rẽ phải trong đường vuông góc, không đè vạch.",
   "Đèn đỏ thì dừng trước vạch (nên trong 0,5 m, quá 1 m bị trừ điểm). Đèn xanh qua ngã tư trong 20 giây. Rẽ trái bật Z, rẽ phải bật X.",
-  "Rẽ PHẢI vào chữ S HẠNG B (đi thẳng là của hạng C). Giữ xe giữa hai vạch.",
-  "Vào chỗ ghép HẠNG B (ô nhỏ, gặp trước). Lùi toàn bộ xe vào ô, dừng 1 giây, rồi đi ra. Ô lớn phía sau là của hạng C1.",
-  "Vào chỗ ghép HẠNG B (ô nhỏ, gặp trước). Lùi cho toàn bộ thân xe vào ô, dừng 1 giây chờ tiếng báo, rồi đi ra. Ô dài phía sau là của hạng C.",
+  "Rẽ PHẢI vào chữ S HẠNG B (đi thẳng là của hạng C). Cua trái rồi cua phải, giữ xe giữa hai vạch.",
+  "Rẽ PHẢI vào ngách HẠNG B, tiến qua khỏi ô đỗ bên trái, lùi toàn bộ xe vào ô, dừng 1 giây. Ra khỏi ngách thì rẽ phải đi tiếp.",
+  "Bỏ qua ô dài của hạng C gặp trước, vào ô HẠNG B ngay sau đó. Lùi cho toàn bộ thân xe vào ô, dừng 1 giây chờ tiếng báo, rồi đi ra.",
   "Dừng trước vạch, đầu xe cách vạch không quá 0,5 m.",
-  "Giữa vạch xanh 1 và 2 tăng tốc lên TRÊN 24 km/h (kéo thanh tốc độ tối đa lên trước), rồi giảm xuống dưới 24 km/h trước vạch xanh 3. Xe số tự động nên chỉ chấm tốc độ.",
+  "Qua vạch xanh 1: giữ ga (W hoặc bàn đạp GA) cho xe lên TRÊN 24 km/h trước vạch 2. Qua vạch 2: nhả ga, đạp phanh xuống dưới 24 km/h trước vạch 3. Xe số tự động nên chỉ chấm tốc độ.",
   "Bật xi nhan phải (X) trước khi qua vạch kết thúc." ];
 
 export { EX, HELP };

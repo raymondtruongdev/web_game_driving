@@ -62,7 +62,7 @@ function courseStep(dt) {
   let best = Infinity, s = x.s;
   for (const r of R) if (r.s > x.s - 3 && r.s < x.s + 8) { const d = Math.hypot(r.p[0]-cx, r.p[1]-cy); if (d < best) { best = d; s = r.s; } }
   if (best < 9) x.s = s;
-  else once("route", () => disqualify("không thực hiện đúng trình tự các bài"));
+  else if (!L.bays.some(b => b.area && inPoly(cx, cy, b.area))) once("route", () => disqualify("không thực hiện đúng trình tự các bài"));
   if (G.done) return;
   const mark = [...L.marks].reverse().find(m => x.s >= m[1]);
   if (mark[0] !== x.ex) { x.ex = mark[0]; note(`Bài ${x.ex}: ${EX[x.ex]}`); beep(660); }
@@ -212,6 +212,9 @@ function courseStep(dt) {
   }
   if ($("selMode").value === "exam" && G.score < 80) finish(false, "❌ Trượt: dưới 80 điểm");
 }
+// Bài thay đổi số cần chạy trên 24 km/h: từ vạch xanh 1 đến vạch xanh 3 bỏ giới hạn của thanh "Tốc độ tối đa"
+const inSpeedTest = () => { const g = level.pts.gear; return G.x.s > g[0] && G.x.s < g[2]; };
+const speedCap = () => inSpeedTest() ? 35 : 0;
 // Bắt đầu luyện từ một bài bất kỳ
 function jumpTo(ex) {
   const L = level, m = L.marks.find(m => m[0] === ex);
@@ -238,8 +241,12 @@ function drawTask() {
     const k = lines.find(k => !x.done[k] && Math.abs(x.s - P[k]) < 30);
     if (k) extra = ` · đầu xe cách vạch <b>${gapTo(level.stops[k]).toFixed(2)} m</b>`;
   }
+  if (x.ex === 10) {
+    const g = P.gear, v = (Math.abs(G.v)*3.6).toFixed(0);
+    extra = x.s < g[0] ? ` · còn ${Math.max(0, g[0]-x.s).toFixed(0)} m tới vạch 1` : x.s < g[1] ? ` · <b class="up">▲ GIỮ GA, TĂNG TỐC: ${v} / 24 km/h</b>` : x.s < g[2] ? ` · <b class="down">▼ NHẢ GA, PHANH: ${v} / 24 km/h</b>` : "";
+  }
   const html = `<div><b>Bài ${x.ex}. ${EX[x.ex]}</b> · <b>${Math.max(0,G.score)}</b> điểm · ${m}:${sec} / 18:00${extra}</div>
-    <div class="sub">${x.cmd < 0 ? "Bấm <b>Enter</b> để nhận lệnh xuất phát. " : ""}${HELP[x.ex]}</div>
+    <div class="sub">${x.cmd < 0 ? "Bấm <b>Enter</b> hoặc nhấn ga để nhận lệnh xuất phát. " : ""}${HELP[x.ex]}</div>
     <div class="ctl"><button data-act="belt" class="${x.belt ? "on" : ""}">Dây an toàn (B)</button><button data-act="left" class="${x.signal<0 ? "on blink" : ""}">⬅ Xi nhan (Z)</button><button data-act="haz" class="${x.hazard ? "on blink" : ""}">⚠ Khẩn cấp (H)</button><button data-act="right" class="${x.signal>0 ? "on blink" : ""}">Xi nhan (X) ➡</button></div>
     ${x.msgT > 0 ? `<div class="msg">${x.msg}</div>` : ""}`;
   if (html !== el._html) { el._html = html; el.innerHTML = html; }
@@ -261,6 +268,7 @@ const courseRules = {
   step:courseStep,
   action:examAction,
   jumpTo,
+  speedCap,
   drawTask,
   stages:[1,2,3,4,5,6,7,9,10,8,11].map(n => ({ value:n, label:n === 1 ? "Từ đầu (bài 1)" : `Luyện từ bài ${n}: ${EX[n]}` })),
 };

@@ -3,6 +3,7 @@ import { writeFileSync } from "node:fs";
 import { CARS, toWorld, D2R, bodyPoly } from "../js/core/vehicle.js";
 import { startPose } from "../js/core/level.js";
 import { courseLevel } from "../js/levels/course/layout.js";
+import { ZONES_2D } from "../js/levels/course/decals.js";
 import { courseLights } from "../js/levels/course/lights.js";
 import { EX } from "../js/levels/course/names.js";
 
@@ -17,9 +18,9 @@ const upright = (x, y, t, size, extra, dy = 0) => o.push(`<text transform="trans
 o.push(`<rect width="${L.w}" height="${L.h}" fill="#4b4f56"/>`);
 const shape = (rings, fill) => o.push(`<path d="${rings.map(p => "M" + pts(p).replaceAll(" ", "L") + "Z").join("")}" fill="${fill}" fill-rule="evenodd"/>`);
 shape(L.grass, "#3f9b4f");
-for (const z of L.shape.zones) shape(z.rings, z.cls === "B" ? "#747a84" : "#6b6259");
+for (const z of L.shape.zones) shape(z.rings, ZONES_2D[z.cls]);
 lines(L.kerbs, "#c9c6bb", 0.3);
-for (const b of L.buildings) { o.push(`<rect x="${b.x0}" y="${b.y0}" width="${b.x1-b.x0}" height="${b.y1-b.y0}" fill="#e8d9c3"/>`); upright((b.x0+b.x1)/2, (b.y0+b.y1)/2, "Nhà điều hành", 1.6, "", 0.6); }
+for (const b of L.buildings) { o.push(`<rect x="${b.x0}" y="${b.y0}" width="${b.x1-b.x0}" height="${b.y1-b.y0}" fill="#e8d9c3"/>`); upright((b.x0+b.x1)/2, (b.y0+b.y1)/2, "Nhà điều hành", 1.2, "", 0.6); }
 for (const c of L.cars) poly(bodyPoly(CARS.sedan, startPose({ start:c }, CARS.sedan)), "#d7dce2");
 for (const d of L.decals) poly(d.pts, d.c, `stroke="${d.c}" stroke-width=".08"`);
 lines(L.lines, "#fff", 0.22);
@@ -34,8 +35,8 @@ for (let i = 1; i < L.route.length - 1; i++) {
   o.push(`<path d="M1.1 0L-.8 .8L-.3 0L-.8 -.8Z" fill="#fff" transform="translate(${n(r.p[0])} ${n(r.p[1])}) rotate(${n(deg)})"/>`);
 }
 for (const l of courseLights(L)) o.push(`<circle cx="${n(l.x)}" cy="${n(l.y)}" r=".8" fill="#111"/><circle cx="${n(l.x)}" cy="${n(l.y)}" r=".45" fill="#ff3b30"/>`);
-for (const [id, x, y, h] of L.boards) {
-  const [bx, by] = toWorld({ x, y, h:h*D2R }, 0, L.half + 2);
+for (const [id, x, y, h, off] of L.boards) {
+  const [bx, by] = toWorld({ x, y, h:h*D2R }, 0, off || L.half + 2);
   o.push(`<circle cx="${n(bx)}" cy="${n(by)}" r="2" fill="#fff" stroke="#111" stroke-width=".25"/>`);
   upright(bx, by, id, 2.4, 'font-weight="700"', 0.9);
 }

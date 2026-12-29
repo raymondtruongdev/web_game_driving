@@ -2,6 +2,7 @@
 let level, car, G;
 function setSession(l, c, g) { level = l; car = c; G = g; }
 const keys = {};
-const view = { overview:false };
+// project: đổi điểm trong hệ xe ra toạ độ trên khung lái (do renderer cung cấp)
+const view = { overview:false, project:null };
 
 export { level, car, G, setSession, keys, view };

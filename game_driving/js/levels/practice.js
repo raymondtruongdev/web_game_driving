@@ -14,15 +14,16 @@ function perpRow(wid, len, top, occupied) {
   return { lines, cars, labels, touch:bayLines(tx, top + len/2, -90, len, wid), tx };
 }
 
+// Hình 13 QCVN 15:2026: ngách cụt, xe chạy vào từ bên phải bản vẽ, ô đỗ nằm bên TRÁI xe
 function level1(car) {
-  const D = dims(car), top = 1.2, bx = 10.5, y1 = top + D.Ed, endX = bx + D.Rd/2 + D.Ed;
+  const D = dims(car), top = 1.2, end = 1.2, bx = end + D.Ed + D.Rd/2, y1 = top + D.Ed, w = Math.ceil(bx + D.Rd/2 + D.Ed + 3);
   return makeLevel({
-    w:Math.ceil(endX + 1.2), h:Math.ceil(y1 + D.Ld + 1),
-    region:{ polys:[box2(-1, top, endX, y1), box2(bx - D.Rd/2, y1 - 0.01, bx + D.Rd/2, y1 + D.Ld)] },
-    start:{ cx:car.L/2 + 0.4, cy:top + D.Ed/2, a:0 },
+    w, h:Math.ceil(y1 + D.Ld + 1),
+    region:{ polys:[box2(end, top, w+1, y1), box2(bx - D.Rd/2, y1 - 0.01, bx + D.Rd/2, y1 + D.Ld)] },
+    start:{ cx:w - car.L/2 - 0.4, cy:top + D.Ed/2, a:180 },
     target:{ x:bx, y:y1 + D.Ld/2, a:-90, len:D.Ld, wid:D.Rd, tol:10 },
-    info:`Ô đỗ ${D.Ld.toFixed(2)} × ${D.Rd.toFixed(2)} m, đường lùi rộng ${D.Ed.toFixed(2)} m, mỗi bên ô dài ${D.Ed.toFixed(2)} m.`,
-    hint:"Áp sát mép trên, đi thẳng qua ô đến khi đuôi xe qua ô khoảng nửa mét đến một mét, đánh hết lái <b>trái</b> và tiến cho đầu xe chếch lên. Dừng, đánh hết lái <b>phải</b> rồi lùi; thân song song với ô thì trả lái.",
+    info:`Ô đỗ ${D.Ld.toFixed(2)} × ${D.Rd.toFixed(2)} m, ngách rộng ${D.Ed.toFixed(2)} m, mỗi bên ô dài ${D.Ed.toFixed(2)} m.`,
+    hint:"Áp sát mép bên phải, đi thẳng qua ô đến khi đuôi xe qua ô khoảng nửa mét đến một mét, đánh hết lái <b>phải</b> và tiến cho đầu xe chếch ra. Dừng, đánh hết lái <b>trái</b> rồi lùi; thân song song với ô thì trả lái.",
   });
 }
 function level2(car) {
@@ -32,7 +33,7 @@ function level2(car) {
     target:{ x:r.tx, y:top + D.Ld/2, a:-90, len:D.Ld, wid:D.Rd, tol:8 },
     cars:[...r.cars], curbs:[rect(10, top - D.Ed - 0.2, 0, 22, 0.4)],
     info:`Ô ${D.Ld.toFixed(2)} × ${D.Rd.toFixed(2)} m, đường rộng ${D.Ed.toFixed(2)} m (bằng kích thước bài ghép dọc), hai bên có xe.`,
-    hint:"Kỹ thuật như bài 1 nhưng hai bên đã có xe. Canh đuôi xe bằng gương phía trong cua, đồng thời để ý đầu xe phía ngoài." });
+    hint:"Như bài 1 nhưng ô nằm bên phải nên đánh lái ngược lại (<b>trái</b> khi tiến, <b>phải</b> khi lùi), và hai bên đã có xe. Canh đuôi xe bằng gương phía trong cua, đồng thời để ý đầu xe phía ngoài." });
 }
 function level3(car) {
   const D = dims(car), top = 2, road = 7, y1 = top + road, cx = 12;

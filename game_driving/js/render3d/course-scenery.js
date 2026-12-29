@@ -16,16 +16,16 @@ function buildCourseScenery(m, L) {
   for (const b of L.buildings) { m.use("facade").box(b.x0,b.x1,0,b.h,b.y0,b.y1,"#efe3c8"); m.use("concrete").box(b.x0-0.4,b.x1+0.4,b.h,b.h+0.4,b.y0-0.4,b.y1+0.4,"#8f8a84"); }
   for (let i = 0; i < 14; i++) { const x = -20 + i*17, h = 5 + rnd(i*5)*7; for (const y of [-26, L.h+24]) m.use("facade").box(x,x+11,0,h,y,y+7,["#efe3c8","#cfdbe6","#e6cfc8"][i%3]); }
   // Biển tên bài: bên phải đường, quay mặt về xe đang tới
-  for (const [n,x,y,h] of L.boards) {
-    const p = { x, y, h:h*D2R }, [px,py] = toWorld(p, 0, L.half+1.1), dir = [Math.cos(p.h), Math.sin(p.h)], rt = [-dir[1], dir[0]];
+  for (const [n,x,y,h,off] of L.boards) {
+    const p = { x, y, h:h*D2R }, [px,py] = toWorld(p, 0, off || L.half+1.1), dir = [Math.cos(p.h), Math.sin(p.h)], rt = [-dir[1], dir[0]];
     const P = (u, z) => [px + rt[0]*u, z, py + rt[1]*u];
     m.use("white", 0.3).tube([[px,0,py],[px,1.3,py]], 0.05, "#70757d", 6);
     m.use("boards", -1).quad(P(-1,1.3), P(1,1.3), P(1,2), P(-1,2), "#ffffff", [[0,n/12],[1,n/12],[1,(n-1)/12],[0,(n-1)/12]]);
   }
   // Biển chỉ hạng ở ngã rẽ
-  for (const { x, y, h, row } of L.signs) {
+  for (const { x, y, h, row, off } of L.signs) {
     const rt = [-Math.sin(h*D2R), Math.cos(h*D2R)];
-    const at = toWorld({ x, y, h:h*D2R }, 0, L.half+1.1), P = (u, z) => [at[0] + rt[0]*u, z, at[1] + rt[1]*u];
+    const at = toWorld({ x, y, h:h*D2R }, 0, off || L.half+1.1), P = (u, z) => [at[0] + rt[0]*u, z, at[1] + rt[1]*u];
     m.use("white", 0.3).tube([[at[0],0,at[1]],[at[0],1.2,at[1]]], 0.06, "#70757d", 6);
     m.use("classes", -1).quad(P(-1.3,1.2), P(1.3,1.2), P(1.3,2.2), P(-1.3,2.2), "#ffffff", [[0,(row+1)/5],[1,(row+1)/5],[1,row/5],[0,row/5]]);
   }

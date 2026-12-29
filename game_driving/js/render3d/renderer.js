@@ -8,8 +8,8 @@ import { gl, glCv, tex } from "./gl.js";
 import { Mesh, SUN, V3 } from "./mesh.js";
 import { buildMirror, mirrorCamera, mirrorDefs } from "./mirrors.js";
 import { buildStatic } from "./scenery.js";
-import { drawCluster, liveTex, makeTextures } from "./textures.js";
-import { G, car, keys, level } from "../state.js";
+import { drawCluster, drawGearSelector, drawScreen, makeTextures } from "./textures.js";
+import { G, car, keys, level, view as shared } from "../state.js";
 import { $ } from "../ui/dom.js";
 
 let prog, depthProg, loc = {}, dloc = {}, staticBufs = [], staticKey = "", screenKey = "", shadow = null, lightVP;
@@ -142,9 +142,9 @@ function render3d(now) {
   if (key !== staticKey) { staticKey = key; staticBufs = upload(render3d.sp || (render3d.sp = {}), buildStatic(), gl.STATIC_DRAW); }
   if (lastPose) roll += ((G.p.x-lastPose.x)*Math.cos(G.p.h) + (G.p.y-lastPose.y)*Math.sin(G.p.h)) / 0.31;
   lastPose = G.p;
-  drawCluster();
-  const sk = Math.round(G.sw) + "|" + key;
-  if (sk !== screenKey) { screenKey = sk; liveTex("screen", $("chassis")); }
+  drawCluster(); drawGearSelector();
+  const sk = [Math.round(G.sw), key, G.gear, Math.round(Math.abs(G.v)*3.6), G.x?.ex].join("|");
+  if (sk !== screenKey) { screenKey = sk; drawScreen($("chassis")); }
 
   // Ô đích
   const mark = new Mesh(), t = level.target || { x:-999, y:-999, a:0, len:0.1, wid:0.1 }, q = rect(t.x,t.y,t.a,t.len,t.wid), inside = inTarget(level,car,G.p);
@@ -164,7 +164,7 @@ function render3d(now) {
   // Xe người chơi
   const C = cabin(car), me = new Mesh(), d = steerAngle(car, G.sw), [dl,dr] = ackermann(car,d), tr = car.tr/2;
   buildBody(me, car, "#d8432d");
-  buildCockpit(me, car, G.sw);
+  buildCockpit(me, car, G.sw, G.gear);
   [[0,-tr,0],[0,tr,0],[car.wb,-tr,dl],[car.wb,tr,dr]].forEach(([u,v,a]) => buildWheel(me,u,v,a,roll));
   const mirrors = mirrorDefs();
   mirrors.forEach(md => buildMirror(me, md, car));
@@ -209,20 +209,22 @@ function render3d(now) {
 
   // Mắt tài xế. A/D liếc sang gương, S quay đầu nhìn sau, kéo chuột nhìn quanh
   const dt = Math.min(0.1, (now - lookT)/1000 || 0); lookT = now;
-  let yawT = 6*D2R + dragView.yaw, hT = 57*D2R, pitch = -10*D2R + dragView.pitch, eye = C.eye;
+  let yawT = 6*D2R + dragView.yaw, hT = 57*D2R, pitch = -11.5*D2R + dragView.pitch, eye = C.eye;
   const glance = keys.KeyA||keys.Digit1 ? mirrors[0] : keys.KeyD||keys.Digit2 ? mirrors[1] : null;
   if (glance) { const to = V3.sub(glance.c, C.eye); yawT = Math.atan2(to[2], to[0]); hT = 25*D2R; }
   if (keys.KeyQ||keys.Digit3) { yawT = 165*D2R; eye = [C.eye[0]-0.3, C.eye[1]+0.02, 0]; }
   const ease = 1 - Math.exp(-dt*14); look.yaw += (yawT-look.yaw)*ease; look.h += (hT-look.h)*ease;
   if (glance) pitch = -9*D2R;
   const f = [Math.cos(pitch)*Math.cos(look.yaw), Math.sin(pitch), Math.cos(pitch)*Math.sin(look.yaw)];
-  // Khung hình tối thiểu 16:9 để cả hai gương nằm trong tầm nhìn
-  const vh = Math.min(H, Math.round(W/1.75)), vy = Math.round((H-vh)/2), asp = W/vh;
+  // Khung hình không cao quá để cả hai gương nằm trong tầm nhìn; khi dùng cảm ứng thì dồn lên trên, chừa chỗ cho tay lái
+  const vh = Math.min(H, Math.round(W/1.3)), vy = document.body.classList.contains("touch") ? H-vh : Math.round((H-vh)/2), asp = W/vh;
   const tanV = Math.max(Math.tan(27*D2R*Math.min(1, look.h/(57*D2R))), Math.min(Math.tan(41*D2R), Math.tan(look.h)/asp));
   const near = 0.05, ty = near*tanV, tx = ty*asp;
   gl.viewport(0,0,W,H); gl.clearColor(0,0,0,1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.enable(gl.SCISSOR_TEST); gl.viewport(0,vy,W,vh); gl.scissor(0,vy,W,vh);
-  scene(matMul(frustum(-tx,tx,-ty,ty,near,400), viewMat(eye,f,[0,1,0])), eye);
+  const cam = matMul(frustum(-tx,tx,-ty,ty,near,400), viewMat(eye,f,[0,1,0]));
+  scene(cam, eye);
+  shared.project = p => { const [x, y, , q] = [0,1,2,3].map(r => cam[r]*p[0] + cam[4+r]*p[1] + cam[8+r]*p[2] + cam[12+r]); return q > 0 ? [(x/q+1)/2*W/dpr, (H - vy - (y/q+1)/2*vh)/dpr] : null; };
 
   // Gương phóng to (tuỳ chọn): dán lại texture gương lên góc màn hình
   const base = pane.getBoundingClientRect();

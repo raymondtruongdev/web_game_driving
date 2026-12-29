@@ -5,6 +5,16 @@ import { G, car, keys, level } from "./state.js";
 import { finish } from "./ui/banner.js";
 import { $ } from "./ui/dom.js";
 
+// Gạt cần số. Chỉ đổi được P hoặc đảo chiều tiến/lùi khi xe đã dừng
+function shiftTo(gear) {
+  if (gear === G.gear || G.done) return gear === G.gear;
+  const stopped = Math.abs(G.v) < 0.1, dir = gear === "R" ? -1 : gear === "D" ? 1 : G.dir;
+  if (!stopped && (gear === "P" || dir !== G.dir)) return false;
+  if (dir !== G.dir && G.started) G.shifts++;
+  G.gear = gear; G.dir = dir;
+  return true;
+}
+
 // Một bước vật lý: lái, ga/phanh, va chạm, chấm điểm bài lẻ
 function step(dt) {
   if (G.done) return;
@@ -16,19 +26,21 @@ function step(dt) {
   if (turn) G.sw = Math.max(-car.lock, Math.min(car.lock, G.sw + turn*rate*dt));
   else if (keys.KeyC) G.sw -= Math.sign(G.sw) * Math.min(Math.abs(G.sw), rate*dt);
 
-  // Ga / phanh
-  const vmax = +$("speed").value / 3.6;
-  const want = keys.Space ? 0 : (keys.KeyW||keys.ArrowUp?1:0) - (keys.KeyS||keys.ArrowDown?1:0);
-  let goal = want * vmax, acc = 1.0;
-  if (!want || want*G.v < 0) { goal = 0; acc = 3.0; }
-  if (G.pitch && !want && !keys.Space && Math.abs(G.v) < 0.5) goal = G.v;
+  // Ga / phanh. W, S (↑, ↓) tự gạt số D, R khi xe đã dừng; bàn đạp GA chạy theo số đang cài
+  const brake = keys.Space || keys.Brake;
+  const way = (keys.KeyW||keys.ArrowUp?1:0) - (keys.KeyS||keys.ArrowDown?1:0);
+  if (way && !brake && (Math.abs(G.v) < 0.05 || way*G.v > 0)) shiftTo(way > 0 ? "D" : "R");
+  const want = brake ? 0 : way || (keys.Gas && (G.gear === "D" || G.gear === "R") ? G.dir : 0);
+  const vmax = Math.max(+$("speed").value, level.rules?.speedCap?.() || 0) / 3.6, speed = Math.abs(G.v);
+  let goal = want * vmax, acc = 1.5;
+  if (!want || want*G.v < 0) { goal = 0; acc = brake || G.gear === "P" ? 4 : speed > 3.5 ? 1.2 : 3; }     // chạy nhanh mà nhả ga thì trôi, chậm thì dừng gọn
+  if (G.pitch && !want && !brake && G.gear !== "P" && speed < 0.5) goal = G.v;
   G.v += Math.max(-acc*dt, Math.min(acc*dt, goal - G.v));
-  if (want && want*G.v >= 0 && want !== G.dir) { G.dir = want; if (G.started) G.shifts++; }
   if (want && level.rules) level.rules.action("cmd");
   if (want || turn) G.started = true;
   if (level.course ? G.x.cmd >= 0 : G.started) G.t += dt;
   // Dốc: nhả phanh mà không ga thì xe tụt
-  if (G.pitch && !want && !keys.Space) G.v -= 9.8*Math.sin(G.pitch)*0.5*dt + Math.sign(G.v)*Math.min(Math.abs(G.v), 0);
+  if (G.pitch && !want && !brake && G.gear !== "P") G.v -= 9.8*Math.sin(G.pitch)*0.5*dt + Math.sign(G.v)*Math.min(Math.abs(G.v), 0);
 
   const d = steerAngle(car, G.sw);
   G.blocked = Math.max(0, G.blocked - dt);
@@ -64,4 +76,4 @@ function step(dt) {
   if (Math.abs(G.v) < 0.02 && !want && inTarget(level, car, G.p)) finish(true, "✅ Đạt! Xe đã vào đúng vị trí");
 }
 
-export { step };
+export { step, shiftTo };

@@ -40,7 +40,7 @@ function makeLevel(o) {
   // Sa hình: đường viền có sẵn; phần tử thứ ba của mỗi vạch là bề rộng
   if (lv.shape) {
     lv.dividers = lv.shape.dividers.flatMap(p => p.slice(1).map((b, i) => [p[i], b, DIVIDER]));
-    lv.lines = [...ringEdges(lv.shape.lines), ...lv.dividers];
+    lv.lines = [...ringEdges(lv.shape.lines), ...lv.dividers, ...lv.shape.dashes.map(([a, b]) => [a, b, DIVIDER])];   // vạch đứt được phép đè
     lv.kerbs = ringEdges(lv.shape.kerbs);
     lv.grass = [box2(0, 0, lv.w, lv.h), ...lv.shape.kerbs];     // cỏ: cả sân trừ phần trong bó vỉa
   }
@@ -78,7 +78,7 @@ function heightAt(L, x, y) {
   const h = L.hill;
   if (!h) return 0;
   const [u, v] = toLocal(h, x, y), len = 2*h.up + h.top;
-  if (Math.abs(v) > L.half + 0.5) return 0;
+  if (Math.abs(v) > h.half + 0.5) return 0;
   return u <= 0 || u >= len ? 0 : h.rise * Math.min(1, u/h.up, (len-u)/h.up);
 }
 function updateAttitude() {

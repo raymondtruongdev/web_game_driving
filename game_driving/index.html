@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tập Lái: Lùi Chuồng & Đỗ Xe</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -27,6 +27,7 @@
   <label><input type="checkbox" id="cbXray" checked>Nhìn xuyên thấy bánh</label>
   <label><input type="checkbox" id="cbTilt">Gương cụp xuống khi lùi</label>
   <label><input type="checkbox" id="cbInset">Gương phóng to (M)</label>
+  <label><input type="checkbox" id="cbTouch">Nút cảm ứng</label>
   <button id="btnReset">Làm lại (R)</button>
 </header>
 <main>
@@ -41,15 +42,16 @@
     <div id="task"></div>
     <div id="ime">Bộ gõ tiếng Việt đang bật nên phím chữ bị đổi. Hãy chuyển bàn phím sang tiếng Anh (ABC), hoặc dùng phím 1 / 2 / 3 để nhìn gương trái, phải, phía sau.</div>
     <div id="touch">
-      <div><button data-k="ArrowLeft">⟲</button><button data-k="ArrowRight">⟳</button><button data-k="KeyC">┃</button></div>
-      <div><button data-k="ArrowDown">▼</button><button data-k="ArrowUp">▲</button></div>
+      <canvas id="pad" width="340" height="340"></canvas>
+      <div class="gears"><button data-gear="P">P</button><button data-gear="R">R</button><button data-gear="N">N</button><button data-gear="D">D</button></div>
+      <div class="pedals"><button data-k="Brake">PHANH</button><button data-k="Gas">GA</button></div>
     </div>
   </div>
   <aside>
     <canvas id="wheel" width="340" height="340"></canvas>
     <div id="wheelText"></div>
+    <div class="gears" title="Cần số"><button data-gear="P">P</button><button data-gear="R">R</button><button data-gear="N">N</button><button data-gear="D">D</button></div>
     <div class="stats">
-      <div class="stat"><small>Số</small><span id="sGear">D</span></div>
       <div class="stat"><small>Tốc độ</small><span id="sSpeed">0.0</span> km/h</div>
       <div class="stat"><small>Bán kính quay (tâm cầu sau)</small><span id="sRadius">∞</span></div>
       <div class="stat"><small>Góc bánh trước T / P</small><span id="sAngles">0° / 0°</span></div>
@@ -64,7 +66,7 @@
 <script>
 // Module ES không chạy khi mở thẳng file từ máy
 if (location.protocol === "file:") document.getElementById("hint").innerHTML =
-  "<b>Cần chạy qua web server.</b><br>Trong thư mục gốc của dự án, chạy <code>python3 -m http.server</code> rồi mở <code>http://localhost:8000/game_driving/</code>.";
+  "<b>Cần chạy qua web server.</b><br>Trong thư mục gốc của dự án, chạy một web server (ví dụ <code>python3 -m http.server</code>) rồi mở <code>http://localhost:8000/game_driving/</code>.";
 </script>
 <script type="module" src="js/main.js"></script>
 </body>

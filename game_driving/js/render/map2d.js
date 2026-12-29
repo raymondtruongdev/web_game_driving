@@ -1,5 +1,6 @@
 import { collides, inTarget, startPose } from "../core/level.js";
 import { CARS, D2R, ackermann, advance, bodyPoly, rect, steerAngle, toWorld } from "../core/vehicle.js";
+import { ZONES_2D } from "../levels/course/decals.js";
 import { courseLights, lightPhase } from "../levels/course/lights.js";
 import { G, car, level, view } from "../state.js";
 import { $ } from "../ui/dom.js";
@@ -64,14 +65,14 @@ function drawWorld(c, overlays) {
   } else if (L.course) {
     const fill = (rings, col) => { c.beginPath(); for (const q of rings) { q.forEach(([x,y],i) => i ? c.lineTo(x,y) : c.moveTo(x,y)); c.closePath(); } c.fillStyle = col; c.fill("evenodd"); };
     fill(L.grass, "#3f9b4f");
-    for (const z of L.shape.zones) fill(z.rings, z.cls === "B" ? "#747a84" : "#6b6259");
+    for (const z of L.shape.zones) fill(z.rings, ZONES_2D[z.cls]);
   } else {
     for (const q of L.region.polys) { poly(c, q, "#62666e"); }
   }
   for (const q of L.decals) poly(c, q.pts, q.c);
   for (const b of L.buildings || []) {
     poly(c, [[b.x0,b.y0],[b.x1,b.y0],[b.x1,b.y1],[b.x0,b.y1]], "#e8d9c3");
-    c.save(); c.translate((b.x0+b.x1)/2, (b.y0+b.y1)/2); c.rotate(Math.PI/2); c.scale(0.01,0.01); c.fillStyle = "#333"; c.font = "160px system-ui"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("Nhà điều hành", 0, 0); c.restore();
+    c.save(); c.translate((b.x0+b.x1)/2, (b.y0+b.y1)/2); c.rotate(Math.PI/2); c.scale(0.01,0.01); c.fillStyle = "#333"; c.font = "120px system-ui"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("Nhà điều hành", 0, 0); c.restore();
   }
   // Ô đích
   const t = L.target;
@@ -87,7 +88,7 @@ function drawWorld(c, overlays) {
   if (L.kerbs) segs(L.kerbs, "#c9c6bb", 0.2);
   if (G.onLine) segs(L.touch, "#ffb020", 0.1);
   if (L.course) {
-    for (const [n,bx,by0,h] of L.boards) { const [x,by] = toWorld({ x:bx, y:by0, h:h*D2R }, 0, L.half + 1.8);
+    for (const [n,bx,by0,h,off] of L.boards) { const [x,by] = toWorld({ x:bx, y:by0, h:h*D2R }, 0, off || L.half + 1.8);
       c.fillStyle = "#d93025"; c.beginPath(); c.arc(x, by, 1.3, 0, 7); c.fill();
       c.save(); c.translate(x, by); c.rotate(Math.PI/2); c.scale(0.01,0.01); c.fillStyle = "#fff"; c.font = "bold 150px system-ui"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(n,0,8); c.restore(); }
     for (const t of L.tags) { c.save(); c.translate(t.x, t.y); c.rotate(Math.PI/2);    // chữ đứng thẳng trên bản đồ đã xoay

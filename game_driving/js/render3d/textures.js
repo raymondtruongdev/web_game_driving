@@ -54,25 +54,47 @@ function speckle2(c, w, h, count, r, a) {   // mảng loang lớn
     c.fillStyle = g; c.fillRect(x-r,y-r,2*r,2*r); }
 }
 // Bảng đồng hồ: tốc độ, số, vô lăng
-const clusterCv = document.createElement("canvas"); clusterCv.width = 640; clusterCv.height = 244;
-let clusterKey = "";
+const mkCanvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+const clusterCv = mkCanvas(640, 244), screenCv = mkCanvas(640, 300), gearCv = mkCanvas(64, 256);
+let clusterKey = "", gearKey = "";
 function drawCluster() {
   const sp = Math.abs(G.v)*3.6, blink = Math.floor(performance.now()/400)%2, sig = G.x ? (G.x.hazard ? 2 : G.x.signal) : 0;
-  const key = [sp.toFixed(1), G.dir, Math.round(G.sw), Math.floor(G.t), sig, sig && blink].join();
+  const key = [sp.toFixed(1), G.gear, Math.round(G.sw), Math.floor(G.t), sig, sig && blink].join();
   if (key === clusterKey) return; clusterKey = key;
-  const c = clusterCv.getContext("2d"), bg = c.createLinearGradient(0,0,0,244);
-  bg.addColorStop(0,"#050a14"); bg.addColorStop(1,"#10213c"); c.fillStyle = bg; c.fillRect(0,0,640,244);
+  const c = clusterCv.getContext("2d");
+  c.fillStyle = "#06080d"; c.fillRect(0,0,640,244);
   c.textAlign = "center"; c.textBaseline = "middle"; c.lineCap = "round";
-  const dial = (x, frac, color) => { c.lineWidth = 12; c.strokeStyle = "#23324d"; c.beginPath(); c.arc(x,128,92,0.75*Math.PI,2.25*Math.PI); c.stroke();
-    c.strokeStyle = color; c.beginPath(); c.arc(x,128,92,0.75*Math.PI,(0.75+1.5*Math.max(0.005,frac))*Math.PI); c.stroke(); };
-  dial(130, sp/10, "#35b6ff"); c.fillStyle = "#fff"; c.font = "bold 70px system-ui"; c.fillText(sp.toFixed(0),130,120);
-  c.fillStyle = "#8fa4c4"; c.font = "24px system-ui"; c.fillText("km/h",130,172);
-  dial(510, Math.abs(G.sw)/car.lock, "#ffb020"); c.fillStyle = "#fff"; c.font = "bold 54px system-ui"; c.fillText(Math.round(Math.abs(G.sw))+"°",510,120);
-  c.fillStyle = "#8fa4c4"; c.font = "24px system-ui"; c.fillText(Math.abs(G.sw) < 1 ? "thẳng lái" : G.sw > 0 ? "lái phải ▶" : "◀ lái trái",510,172);
-  c.fillStyle = G.dir > 0 ? "#5dffb0" : "#ff6a5a"; c.font = "bold 110px system-ui"; c.fillText(G.dir > 0 ? "D" : "R",320,108);
-  c.fillStyle = "#cdd8ea"; c.font = "28px system-ui"; c.fillText(Math.floor(G.t)+" s",320,200);
+  const dial = (x, frac, color) => { c.lineWidth = 10; c.strokeStyle = "#1d2636"; c.beginPath(); c.arc(x,132,92,0.75*Math.PI,2.25*Math.PI); c.stroke();
+    c.strokeStyle = color; c.beginPath(); c.arc(x,132,92,0.75*Math.PI,(0.75+1.5*Math.max(0.005,Math.min(1,frac)))*Math.PI); c.stroke(); };
+  dial(120, sp/40, "#6fa8ff"); c.fillStyle = "#fff"; c.font = "300 84px system-ui"; c.fillText(sp.toFixed(0),120,126);
+  c.fillStyle = "#8fa4c4"; c.font = "22px system-ui"; c.fillText("km/h",120,182);
+  dial(520, Math.abs(G.sw)/car.lock, "#ffb020"); c.fillStyle = "#fff"; c.font = "300 56px system-ui"; c.fillText(Math.round(Math.abs(G.sw))+"°",520,124);
+  c.fillStyle = "#8fa4c4"; c.font = "22px system-ui"; c.fillText(Math.abs(G.sw) < 1 ? "thẳng lái" : G.sw > 0 ? "lái phải ▶" : "◀ lái trái",520,182);
+  ["P","R","N","D"].forEach((g,i) => { const on = g === G.gear; c.fillStyle = on ? (g === "R" ? "#ff6a5a" : "#5dffb0") : "#46536b"; c.font = on ? "bold 62px system-ui" : "34px system-ui"; c.fillText(g, 248+i*48, 128); });
+  c.fillStyle = "#cdd8ea"; c.font = "26px system-ui"; c.fillText(Math.floor(G.t)+" s",320,206);
   if (sig && blink) { c.fillStyle = "#35e06a"; c.font = "bold 46px system-ui"; if (sig === -1 || sig === 2) c.fillText("◀", 255, 40); if (sig === 1 || sig === 2) c.fillText("▶", 385, 40); }
   liveTex("cluster", clusterCv);
 }
+// Màn hình giữa: sơ đồ góc bánh xe và bài đang thi
+function drawScreen(chassis) {
+  const c = screenCv.getContext("2d"), bg = c.createLinearGradient(0,0,640,300);
+  bg.addColorStop(0,"#0d1a33"); bg.addColorStop(1,"#23406e"); c.fillStyle = bg; c.fillRect(0,0,640,300);
+  c.drawImage(chassis, 10, 12, 299, 276);
+  c.textAlign = "left"; c.textBaseline = "middle"; c.fillStyle = "#9fb6da"; c.font = "24px system-ui"; c.fillText(G.x ? "Bài " + G.x.ex : "Tập lái", 336, 52);
+  c.fillStyle = "#fff"; c.font = "bold 32px system-ui";
+  const words = (G.x ? EX[G.x.ex] : "Góc bánh xe").split(" "), rows = [""];
+  for (const w of words) { if (c.measureText(rows[rows.length-1] + w).width > 270) rows.push(""); rows[rows.length-1] += w + " "; }
+  rows.forEach((r,i) => c.fillText(r, 336, 98 + i*40));
+  c.font = "300 60px system-ui"; c.fillText(Math.round(Math.abs(G.v)*3.6) + " km/h", 336, 250);
+  liveTex("screen", screenCv);
+}
+// Bảng nấc số cạnh cần số
+function drawGearSelector() {
+  if (G.gear === gearKey) return; gearKey = G.gear;
+  const c = gearCv.getContext("2d"); c.fillStyle = "#0b0c0f"; c.fillRect(0,0,64,256); c.textAlign = "center"; c.textBaseline = "middle";
+  ["P","R","N","D"].forEach((g,i) => { const on = g === G.gear; if (on) { c.fillStyle = g === "R" ? "#c2281f" : "#1f7a45"; c.fillRect(4, i*64+4, 56, 56); }
+    c.fillStyle = on ? "#fff" : "#9aa3b0"; c.font = "bold 44px system-ui"; c.fillText(g, 32, i*64+34); });
+  liveTex("gearsel", gearCv);
+}
 
-export { canvasTex, liveTex, speckle, makeTextures, speckle2, clusterCv, clusterKey, drawCluster };
+export { canvasTex, liveTex, speckle, makeTextures, speckle2, drawCluster, drawScreen, drawGearSelector };
