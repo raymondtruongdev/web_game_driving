@@ -3,7 +3,7 @@ import { D2R, ackermann, rect, steerAngle } from "../core/vehicle.js";
 import { dragView } from "../input.js";
 import { courseLights, lightPhase } from "../levels/course/lights.js";
 import { buildBody, buildWheel, cabin } from "./car.js";
-import { buildCockpit } from "./cockpit.js";
+import { buildCabin, buildControls } from "./cockpit.js";
 import { gl, glCv, tex } from "./gl.js";
 import { Mesh, SUN, V3 } from "./mesh.js";
 import { buildMirror, mirrorCamera, mirrorDefs } from "./mirrors.js";
@@ -132,6 +132,7 @@ function invModel(p) {
   return [a[0],b[0],d[0],0, a[1],b[1],d[1],0, a[2],b[2],d[2],0, -V3.dot(a,t),-V3.dot(b,t),-V3.dot(d,t),1];
 }
 const toWorld3 = (p, l) => { const m = modelMat(p); return [0,1,2].map(r => m[r]*l[0] + m[4+r]*l[1] + m[8+r]*l[2] + m[12+r]); };
+let cabinBufs = [], cabinOf = null;
 let roll = 0, lastPose = null, look = { yaw:6*D2R, h:57*D2R }, lookT = 0;
 function render3d(now) {
   updateAttitude();
@@ -163,12 +164,15 @@ function render3d(now) {
 
   // Xe người chơi
   const C = cabin(car), me = new Mesh(), d = steerAngle(car, G.sw), [dl,dr] = ackermann(car,d), tr = car.tr/2;
-  buildBody(me, car, "#d8432d");
-  buildCockpit(me, car, G.sw, G.gear);
+  if (cabinOf !== car) {                                 // vỏ xe và nội thất không đổi: dựng một lần, giữ trên GPU
+    const fixed = new Mesh(); buildBody(fixed, car, "#d8432d"); buildCabin(fixed, car);
+    cabinBufs = upload({}, fixed, gl.STATIC_DRAW); cabinOf = car;
+  }
+  buildControls(me, car, G.sw, G.gear);
   [[0,-tr,0],[0,tr,0],[car.wb,-tr,dl],[car.wb,tr,dr]].forEach(([u,v,a]) => buildWheel(me,u,v,a,roll));
   const mirrors = mirrorDefs();
   mirrors.forEach(md => buildMirror(me, md, car));
-  const meList = upload(dynPool, me, gl.DYNAMIC_DRAW);
+  const meList = [...cabinBufs, ...upload(dynPool, me, gl.DYNAMIC_DRAW)];
   const mm = modelMat(G.p), isMirror = k => k.startsWith("mir");
 
   // Bản đồ bóng đổ
