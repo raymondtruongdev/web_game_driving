@@ -247,7 +247,7 @@ function drawTask() {
   }
   const html = `<div><b>Bài ${x.ex}. ${EX[x.ex]}</b> · <b>${Math.max(0,G.score)}</b> điểm · ${m}:${sec} / 18:00${extra}</div>
     <div class="sub">${x.cmd < 0 ? "Bấm <b>Enter</b> hoặc nhấn ga để nhận lệnh xuất phát. " : ""}${HELP[x.ex]}</div>
-    <div class="ctl"><button data-act="belt" class="${x.belt ? "on" : ""}">Dây an toàn (B)</button><button data-act="left" class="${x.signal<0 ? "on blink" : ""}">⬅ Xi nhan (Z)</button><button data-act="haz" class="${x.hazard ? "on blink" : ""}">⚠ Khẩn cấp (H)</button><button data-act="right" class="${x.signal>0 ? "on blink" : ""}">Xi nhan (X) ➡</button></div>
+    <div class="ctl"><button data-act="belt" class="${x.belt ? "on" : ""}">Dây an toàn (B)</button><button data-act="left" class="${x.signal<0 ? "on blink" : ""}">⬅ Xi nhan (,)</button><button data-act="haz" class="${x.hazard ? "on blink" : ""}">⚠ Khẩn cấp (H)</button><button data-act="right" class="${x.signal>0 ? "on blink" : ""}">Xi nhan (.) ➡</button></div>
     ${x.msgT > 0 ? `<div class="msg">${x.msg}</div>` : ""}`;
   if (html !== el._html) { el._html = html; el.innerHTML = html; }
 }

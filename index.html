@@ -3,52 +3,212 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mini Game</title>
+<title>Mini Game | Raymond Truong</title>
+<meta name="description" content="Mini game chạy ngay trên trình duyệt: tập lùi chuồng, ghép xe, đỗ xe với góc nhìn tài xế.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%2334d399'/><text x='16' y='22' font-family='sans-serif' font-size='18' font-weight='700' text-anchor='middle' fill='%23052e22'>R</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script>
+/* Chốt giao diện trước khi vẽ trang để không bị nháy màu. */
+(function(){
+  let t;
+  try{t=localStorage.getItem("theme")}catch(e){}
+  if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";
+  document.documentElement.dataset.theme=t;
+})();
+</script>
 <style>
+  :root{
+    color-scheme:dark;
+    --bg:#0b0d12;--surface:#11141b;--border:#ffffff12;--border-strong:#ffffff1f;
+    --text:#e6e8ee;--text-2:#c3c8d4;--muted:#8b93a7;
+    --accent:#34d399;--accent-soft:#34d39914;--accent-line:#34d39973;
+    --btn:#34d399;--btn-hover:#6ee7b7;--btn-text:#052e22;--header:#0b0d12b8;--grid:#ffffff07;
+    --glow:radial-gradient(900px 440px at 62% -140px,#34d39924,transparent 70%),radial-gradient(600px 300px at 10% -100px,#38bdf812,transparent 70%);
+    --shadow:0 24px 48px -20px #000000bf;
+  }
+  :root[data-theme="light"]{
+    color-scheme:light;
+    --bg:#fbfbfa;--surface:#fff;--border:#ebebe8;--border-strong:#dcdcd7;
+    --text:#14161c;--text-2:#3d424e;--muted:#646b7a;
+    --accent:#047857;--accent-soft:#05966914;--accent-line:#05966959;
+    --btn:#047857;--btn-hover:#065f46;--btn-text:#fff;--header:#fbfbfac7;--grid:#14161c0b;
+    --glow:radial-gradient(900px 420px at 62% -120px,#10b9811f,transparent 70%);
+    --shadow:0 24px 48px -20px #14161c2e;
+  }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#14171c;color:#e8eaed;min-height:100vh;padding:40px 20px}
-  .wrap{max-width:1000px;margin:0 auto}
-  h1{font-size:32px}
-  .sub{color:#9aa3b0;margin:6px 0 28px}
-  #games{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
-  .card{display:flex;flex-direction:column;background:#1d2128;border:1px solid #2c323c;border-radius:14px;overflow:hidden;color:inherit;text-decoration:none;transition:transform .15s,border-color .15s}
-  .card:hover,.card:focus-visible{transform:translateY(-4px);border-color:#5dffb0;outline:none}
-  .thumb{display:block;width:100%;aspect-ratio:16/9}
-  .body{padding:14px 16px 16px}
-  .body h2{font-size:18px;margin-bottom:6px}
-  .body p{color:#b9c0cb;font-size:14px;line-height:1.5}
-  .play{display:inline-block;margin-top:12px;background:#1f7a45;border-radius:8px;padding:7px 14px;font-weight:600;font-size:14px}
+  body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;min-height:100vh;display:flex;flex-direction:column;position:relative;overflow-x:clip;-webkit-font-smoothing:antialiased}
+  body::before{content:"";position:absolute;inset:0 0 auto;height:640px;z-index:-1;pointer-events:none;
+    background:var(--glow),linear-gradient(var(--grid) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/48px 48px;
+    -webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+  body{isolation:isolate}
+  h1,h2,h3,.brand{font-family:"Be Vietnam Pro",Inter,sans-serif;letter-spacing:-.02em}
+  a{color:inherit;text-decoration:none}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .wrap{width:100%;max-width:1200px;margin:0 auto;padding-left:32px;padding-right:32px}
+
+  header{position:sticky;top:0;z-index:10;background:var(--header);border-bottom:1px solid var(--border);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  header .wrap{height:64px;display:flex;align-items:center;gap:12px}
+  .brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700}
+  .mark{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#6ee7b7,#14b8a6);color:#052e22;font-size:18px}
+  .spacer{margin-left:auto}
+  .icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);cursor:pointer;display:grid;place-items:center}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:10px;font-weight:600;font-size:15px;white-space:nowrap;transition:background-color .2s,border-color .2s}
+  .btn-primary{background:var(--btn);color:var(--btn-text);box-shadow:0 8px 22px -10px var(--accent)}
+  .btn-ghost{border:1px solid var(--border-strong);background:var(--surface)}
+  .btn-ghost:hover{border-color:var(--accent-line)}
+  .btn-sm{height:38px;padding:0 14px;font-size:14px}
+
+  main{flex:1}
+  .hero{padding:56px 0 32px}
+  .eyebrow{display:flex;align-items:center;gap:10px;color:var(--muted);font:500 13px "JetBrains Mono",monospace;margin-bottom:14px}
+  .eyebrow::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+  h1{font-size:clamp(32px,5.4vw,54px);font-weight:800;line-height:1.18}
+  h1 span{color:var(--accent)}
+  .lead{color:var(--text-2);font-size:17px;max-width:560px;margin-top:14px}
+
+  #games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
+  .game{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:20px;overflow:hidden;transition:transform .25s cubic-bezier(.2,.7,.2,1),border-color .25s,box-shadow .25s}
+  .game:hover{transform:translateY(-4px);border-color:var(--accent-line);box-shadow:var(--shadow)}
+  .art{position:relative;background:#4b515a;aspect-ratio:16/9}
+  .art svg{display:block;width:100%;height:100%;position:absolute;inset:0}
+  .info{padding:24px 26px 28px;display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+  .info h2{font-size:24px;line-height:1.3}
+  .info p{color:var(--text-2);font-size:15px}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;list-style:none}
+  .tags li{font:500 12px/1 "JetBrains Mono",monospace;padding:7px 10px;border-radius:999px;background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent)}
+  .info .btn{margin-top:6px}
+  .btn svg{transition:transform .2s}
+  .game:hover .btn-primary{background:var(--btn-hover)}
+  .game:hover .btn svg{transform:translateX(3px)}
+  /* Chỉ có một game: trình bày thành thẻ lớn nằm ngang. */
+  @media (min-width:900px){
+    .game:only-child{flex-direction:row;align-items:stretch}
+    .game:only-child .art{flex:1.4;aspect-ratio:auto;min-height:380px}
+    .game:only-child .info{flex:1;justify-content:center;padding:40px}
+    .game:only-child h2{font-size:30px}
+  }
+  .car{transform:translate(188px,70px) rotate(-38deg);animation:park 7s ease-in-out infinite}
+  .route{animation:dash 1.2s linear infinite}
+  @keyframes dash{to{stroke-dashoffset:-28}}
+  @keyframes park{
+    0%{transform:translate(236px,58px) rotate(0deg);opacity:0}
+    8%{transform:translate(236px,58px) rotate(0deg);opacity:1}
+    40%{transform:translate(188px,70px) rotate(-38deg)}
+    70%,92%{transform:translate(160px,136px) rotate(-90deg);opacity:1}
+    100%{transform:translate(160px,136px) rotate(-90deg);opacity:0}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  .features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:20px 0 64px}
+  .feature{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px}
+  .ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;margin-bottom:16px;color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line)}
+  .feature h3{font-size:17px;margin-bottom:6px}
+  .feature p{font-size:14.5px;color:var(--text-2);line-height:1.6}
+
+  footer{border-top:1px solid var(--border);color:var(--muted);font-size:14px}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;padding-top:24px;padding-bottom:24px}
+  footer a:hover{color:var(--accent)}
+
+  @media (max-width:760px){
+    .wrap{padding-left:18px;padding-right:18px}
+    .hero{padding:36px 0 24px}
+    .features{grid-template-columns:1fr;padding-bottom:40px}
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>🎮 Mini Game</h1>
-  <p class="sub">Chọn một trò chơi để bắt đầu.</p>
+<header>
+  <div class="wrap">
+    <a class="brand" href="https://www.raymondtruong.io.vn/"><span class="mark">R</span>Raymond</a>
+    <span class="spacer"></span>
+    <button class="icon-btn" id="theme" type="button" aria-label="Đổi giao diện sáng hoặc tối" title="Sáng / Tối">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+    </button>
+    <a class="btn btn-ghost btn-sm" href="https://www.raymondtruong.io.vn/#lien-he">Liên hệ</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">Mini Game</div>
+    <h1>Chơi mà học,<br><span>ngay trên trình duyệt.</span></h1>
+    <p class="lead">Những trò chơi nhỏ tự làm, không cần cài đặt. Chọn một trò và bắt đầu.</p>
+  </section>
+
   <div id="games"></div>
-</div>
+
+  <section class="features" aria-label="Điểm nổi bật của game Tập Lái Xe">
+    <div class="feature">
+      <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
+      <h3>Góc nhìn tài xế</h3>
+      <p>Ngồi trong xe, canh bằng gương, kèm bản đồ nhìn từ trên xuống.</p>
+    </div>
+    <div class="feature">
+      <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20c0-9 5-14 14-15" stroke-dasharray="3 4"/><circle cx="5" cy="20" r="2"/><path d="M15 3l4 2-2 4"/></svg></div>
+      <h3>Quỹ đạo dự đoán</h3>
+      <p>Đường đi của xe tính theo thông số thật, thấy trước xe sẽ đi tới đâu.</p>
+    </div>
+    <div class="feature">
+      <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg></div>
+      <h3>Luyện tập hoặc thi</h3>
+      <p>Tập thoải mái, hoặc bật chế độ thi để được chấm điểm và tính giờ.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="year"></span> Raymond Truong</span>
+    <a href="https://www.raymondtruong.io.vn/">raymondtruong.io.vn</a>
+  </div>
+</footer>
+
 <script>
 /* Thêm game mới: tạo thư mục riêng có index.html, rồi thêm một mục vào danh sách này.
    thumb là hình SVG khung 320×180. */
 const GAMES = [
   {
     folder: "game_driving",
-    title: "🚗 Tập Lái Xe",
-    desc: "Lùi chuồng, ghép ngang, ô chéo. Góc nhìn tài xế có gương, quỹ đạo xe tính theo thông số thật.",
-    thumb: `<rect width="320" height="180" fill="#565b63"/>
-      <g stroke="#eef0ee" stroke-width="3" fill="none"><path d="M20 180V88M85 180V88M150 180V88M215 180V88M280 180V88"/></g>
-      <rect x="152" y="90" width="61" height="90" fill="#1f8f6a" opacity=".7"/>
-      <g><rect x="33" y="98" width="39" height="78" rx="11" fill="#eef0f2"/><rect x="38" y="118" width="29" height="14" fill="#17222e"/>
-         <rect x="228" y="98" width="39" height="78" rx="11" fill="#2f5d8a"/><rect x="233" y="118" width="29" height="14" fill="#17222e"/></g>
-      <g transform="translate(170 52) rotate(-35)"><rect x="-42" y="-21" width="84" height="42" rx="12" fill="#e2492f"/><rect x="-18" y="-16" width="34" height="32" rx="5" fill="#f1f2f3"/><rect x="18" y="-16" width="11" height="32" fill="#17222e"/></g>
-      <path d="M135 78C152 92 180 100 182 140" fill="none" stroke="#ffe14d" stroke-width="3" stroke-dasharray="8 6"/>`
+    title: "Tập Lái Xe",
+    desc: "Lùi chuồng, ghép ngang, lùi vào ô chéo và ra khỏi chỗ đỗ hẹp. Tập cho quen tay trước khi ngồi vào xe thật.",
+    tags: ["Góc nhìn tài xế", "Gương chiếu hậu", "Chấm điểm"],
+    thumb: `<rect x="-200" y="-100" width="720" height="380" fill="#4b515a"/>
+      <rect x="-200" y="-100" width="720" height="116" fill="#2f6b4a"/><rect x="-200" y="16" width="720" height="4" fill="#d9ddd8"/>
+      <g stroke="#eef0ee" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M72 180V100M134 180V100M186 180V100M248 180V100"/></g>
+      <rect x="136" y="100" width="48" height="80" fill="#34d399" opacity=".28"/>
+      <g><rect x="86" y="107" width="34" height="68" rx="10" fill="#3b6ea5"/><rect x="90" y="124" width="26" height="13" rx="3" fill="#17222e"/><rect x="90" y="156" width="26" height="8" rx="3" fill="#17222e"/></g>
+      <g><rect x="200" y="107" width="34" height="68" rx="10" fill="#e8ebef"/><rect x="204" y="124" width="26" height="13" rx="3" fill="#17222e"/><rect x="204" y="156" width="26" height="8" rx="3" fill="#17222e"/></g>
+      <path class="route" d="M236 58C190 52 160 80 160 150" fill="none" stroke="#ffe14d" stroke-width="2.5" stroke-dasharray="8 6"/>
+      <g class="car">
+        <rect x="-33" y="-18" width="66" height="36" rx="11" fill="#ef5138"/>
+        <rect x="-15" y="-14" width="28" height="28" rx="5" fill="#f4f5f6"/>
+        <rect x="13" y="-14" width="10" height="28" rx="3" fill="#17222e"/><rect x="-23" y="-13" width="7" height="26" rx="2" fill="#17222e"/>
+        <rect x="9" y="-23" width="7" height="6" rx="2" fill="#ef5138"/><rect x="9" y="17" width="7" height="6" rx="2" fill="#ef5138"/>
+        <rect x="29" y="-14" width="4" height="8" rx="2" fill="#fff3a8"/><rect x="29" y="6" width="4" height="8" rx="2" fill="#fff3a8"/>
+      </g>`
   },
 ];
 
 document.getElementById("games").innerHTML = GAMES.map(g => `
-  <a class="card" href="${g.folder}/index.html">
-    <svg class="thumb" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${g.thumb}</svg>
-    <div class="body"><h2>${g.title}</h2><p>${g.desc}</p><span class="play">Chơi ngay →</span></div>
+  <a class="game" href="${g.folder}/index.html">
+    <div class="art"><svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet" overflow="hidden" aria-hidden="true">${g.thumb}</svg></div>
+    <div class="info">
+      <h2>${g.title}</h2>
+      <p>${g.desc}</p>
+      <ul class="tags">${g.tags.map(t => `<li>${t}</li>`).join("")}</ul>
+      <span class="btn btn-primary">Chơi ngay <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
   </a>`).join("");
+
+document.getElementById("year").textContent = new Date().getFullYear();
+
+document.getElementById("theme").addEventListener("click", () => {
+  const root = document.documentElement;
+  root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+  try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+});
 </script>
 </body>
 </html>

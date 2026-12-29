@@ -63,7 +63,7 @@ function courseLevel(car) {
     spots:{ trackY:A.z, sEntry:A.sIn, sExit:A.sOut, zExit:A.zExit },
     start:{ cx:startX - 0.35 - car.L/2, cy:A.start, a:0 },
     info:`Đường vuông góc làn ${D.Bv.toFixed(2)} m · chữ S bán kính ${D.Rn.toFixed(2)}/${D.Rtr.toFixed(2)} m · ghép dọc ${D.Ld.toFixed(2)}×${D.Rd.toFixed(2)} m · ghép ngang ${D.Lg.toFixed(2)}×${D.Rg.toFixed(2)} m.`,
-    hint:"Bấm <b>Enter</b> để nhận lệnh xuất phát. Thắt dây (<b>B</b>), bật xi nhan trái (<b>Z</b>) rồi đi, tắt xi nhan sau vạch. Dừng ở vạch: đầu xe cách vạch không quá 0,5 m.<br><br><b>Sân có cả bài hạng C:</b> đường vuông góc, chữ S và các chỗ ghép to hơn là của xe tải (ghép dọc hạng C1, ghép ngang hạng C). Đọc biển và vào phần <b>HẠNG B</b>; đi nhầm là bị đình chỉ.",
+    hint:"Bấm <b>Enter</b> để nhận lệnh xuất phát. Thắt dây (<b>B</b>), bật xi nhan trái (phím <b>,</b>) rồi đi, tắt xi nhan sau vạch. Dừng ở vạch: đầu xe cách vạch không quá 0,5 m.<br><br><b>Sân có cả bài hạng C:</b> đường vuông góc, chữ S và các chỗ ghép to hơn là của xe tải (ghép dọc hạng C1, ghép ngang hạng C). Đọc biển và vào phần <b>HẠNG B</b>; đi nhầm là bị đình chỉ.",
   });
 }
 

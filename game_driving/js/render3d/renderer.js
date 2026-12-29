@@ -207,12 +207,14 @@ function render3d(now) {
   }
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 
-  // Mắt tài xế. A/D liếc sang gương, S quay đầu nhìn sau, kéo chuột nhìn quanh
+  // Mắt tài xế. Q/E liếc sang gương, A/D liếc ngang vai, Z quay đầu nhìn sau, kéo chuột nhìn quanh
   const dt = Math.min(0.1, (now - lookT)/1000 || 0); lookT = now;
   let yawT = 6*D2R + dragView.yaw, hT = 57*D2R, pitch = -11.5*D2R + dragView.pitch, eye = C.eye;
-  const glance = keys.KeyA||keys.Digit1 ? mirrors[0] : keys.KeyD||keys.Digit2 ? mirrors[1] : null;
+  const glance = keys.KeyQ||keys.Digit1 ? mirrors[0] : keys.KeyE||keys.Digit2 ? mirrors[1] : null;
   if (glance) { const to = V3.sub(glance.c, C.eye); yawT = Math.atan2(to[2], to[0]); hT = 25*D2R; }
-  if (keys.KeyQ||keys.Digit3) { yawT = 165*D2R; eye = [C.eye[0]-0.3, C.eye[1]+0.02, 0]; }
+  // A/D: liếc ngang vai ra cửa sổ bên trái, bên phải
+  if (keys.KeyA||keys.Digit4) yawT = -75*D2R; else if (keys.KeyD||keys.Digit5) yawT = 72*D2R;
+  if (keys.KeyZ||keys.Digit3) { yawT = 165*D2R; eye = [C.eye[0]-0.3, C.eye[1]+0.02, 0]; }
   const ease = 1 - Math.exp(-dt*14); look.yaw += (yawT-look.yaw)*ease; look.h += (hT-look.h)*ease;
   if (glance) pitch = -9*D2R;
   const f = [Math.cos(pitch)*Math.cos(look.yaw), Math.sin(pitch), Math.cos(pitch)*Math.sin(look.yaw)];
@@ -229,7 +231,7 @@ function render3d(now) {
   // Gương phóng to (tuỳ chọn): dán lại texture gương lên góc màn hình
   const base = pane.getBoundingClientRect();
   for (const md of mirrors) {
-    const el = $(md.id), show = $("cbInset").checked && !(keys.KeyQ||keys.Digit3);
+    const el = $(md.id), show = $("cbInset").checked && !(keys.KeyZ||keys.Digit3);
     el.style.display = show ? "" : "none";
     if (!show) continue;
     const b = el.getBoundingClientRect();
