@@ -281,18 +281,37 @@ Vệt bánh, bán kính lốp, phần gương thò ra và hình khối (`shape`)
 | Miệng ô tới vạch đứt | 2,6 m | |
 | Hai xe bên lệch về phía mình | 0,2 m (trái), 0,3 m (phải) | |
 
-Để ra một lần cần 3,14 m, chỉ có 3,05 m nên phải lùi một lần. Đường ra:
+Hai xe đứng ở làn bên kia quay đầu sang trái, đúng chiều làn đó (trong ảnh chúng quay ngược; chủ repo yêu cầu xoay lại).
+
+Bài có ba vị trí bắt đầu (`STARTS6`; mở thẳng bằng `?bai=6&tu=ra`, `phai` hoặc `trai`). Xe luôn xuất phát ở làn đúng chiều và đỗ quay đầu ra. Tính từng vị trí: `node tools/tam-nhin.mjs 6 --tu=phai`.
+
+**Từ trong ô đi ra.** Ra một lần cần 3,14 m, chỉ có 3,05 m nên phải lùi một lần:
 
 | Chặng | Quãng | Lệch so với lúc đầu | Chỗ hẹp nhất |
 | :--- | :--- | :--- | :--- |
-| 1. Tiến thẳng | 1,5 m | 0° | 0,45 m |
-| 2. Tiến, hết lái trái | 1,85 m | 29° | 0,16 m (góc trước phải với SUV) |
-| 3. Lùi, hết lái phải rồi thẳng | 0,35 m | 32° | 0,28 m |
-| 4. Tiến, hết lái trái | 2,4 m | 69° | 0,13 m |
-| 5. Tiến thẳng, sang làn bên kia | 6,7 m | 69° | 0,14 m |
-| 6. Hết lái trái rồi thẳng | 1,05 + 4,4 m | 86° | 0,19 m |
+| 1. Tiến thẳng, gương ngang mũi xe bên | 1,74 m | 0° | 0,45 m |
+| 2. Tiến, hết lái trái | 1,46 m | 23° | 0,15 m (góc trước phải) |
+| 3. Lùi, hết lái phải rồi thẳng | 0,44 m | 29° | 0,27 m |
+| 4. Tiến, hết lái trái | 2,52 m | 68° | 0,14 m |
+| 5. Tiến thẳng, sang làn bên kia | 6,27 m | 68° | 0,14 m |
+| 6. Hết lái trái rồi thẳng | 1,17 + 5,03 m | 86° | 0,18 m |
 
-Tư thế cuối chặng 2 gần giống xe trong ảnh (lệch khoảng 25°). Lái thử bằng `simulation.js`: đạt 100 điểm, không va chạm. Bài này hẹp: chặng 3 lùi thiếu 5 cm mà không chỉnh lại ở các chặng sau là quẹt.
+Cuối chặng 2 gần giống tư thế xe trong ảnh (lệch khoảng 25°).
+
+**Đi từ phải vào, đi từ trái vào.** Cả hai phải đổi số 3 lần. Vị trí tính từ tim ô, dọc theo lối đi:
+
+| | Từ phải | Từ trái |
+| :--- | :--- | :--- |
+| Dừng để bắt đầu lùi: đuôi xe qua tim ô | 2,5 m | 2,1 m |
+| Lúc đó sườn xe cách miệng ô | 0,14 m | 0,20 m |
+| Lùi lần một | hết lái trái 4,5 m, thẳng 0,8 m | hết lái phải 4,05 m, thẳng 0,2 m |
+| Nhích lên | hết lái phải 1,35 m | hết lái trái 0,5 m |
+| Lùi lần hai | hết lái trái 0,2 m, thẳng 2,85 m | hết lái phải 1,6 m, thẳng 1,4 m, hết lái trái 0,3 m |
+| Chỗ hẹp nhất cả đường | 0,14 m | 0,19 m |
+
+Lái thử bằng `simulation.js`: cả ba đạt 100 điểm, không va chạm. Bài hẹp nên ở vài chặng lệch 5 cm mà không chỉnh lại là quẹt.
+
+**Dò đường vào ô:** dò xuôi từ ngoài vào ô chật rất khó tìm ra. Xe chạy theo cung tròn nên đi được chiều này thì đi được chiều ngược lại với cùng góc lái. `planIn()` dò từ tư thế đã đỗ (`level.parkIn`) ra tới làn xuất phát, lật ngược lại, rồi nối với chỗ xuất phát bằng một đoạn thẳng và hai cung ngược chiều.
 
 ## 11. Camera lùi
 

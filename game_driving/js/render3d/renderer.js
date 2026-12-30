@@ -141,7 +141,7 @@ function render3d(now) {
   const pane = $("drvPane"); if (!pane.clientHeight) return;
   const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(pane.clientWidth*dpr), H = Math.round(pane.clientHeight*dpr);
   if (glCv.width !== W || glCv.height !== H) { glCv.width = W; glCv.height = H; }
-  const key = $("selLevel").value;
+  const key = $("selLevel").value + "|" + (level.from || "");
   if (key !== staticKey) { staticKey = key; staticBufs = upload(render3d.sp || (render3d.sp = {}), buildStatic(), gl.STATIC_DRAW); }
   if (lastPose) roll += ((G.p.x-lastPose.x)*Math.cos(G.p.h) + (G.p.y-lastPose.y)*Math.sin(G.p.h)) / 0.31;
   lastPose = G.p;

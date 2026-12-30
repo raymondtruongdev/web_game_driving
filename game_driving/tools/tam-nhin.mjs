@@ -1,5 +1,5 @@
 // Tính một bài tập như ngoài thực tế: tầm nhìn từ ghế lái, mép gương so với đầu xe, đường chạy tốt nhất,
-// và ở mỗi điểm dừng thì người lái thấy gì qua kính lái, cửa sổ, hai gương.   node tools/tam-nhin.mjs <số bài> [--day-du]
+// và ở mỗi điểm dừng thì người lái thấy gì qua kính lái, cửa sổ, hai gương.   node tools/tam-nhin.mjs <số bài> [--tu=<vị trí bắt đầu>] [--day-du]
 // Dùng đúng các hàm dựng hình của game nên số in ra là số người chơi nhìn thấy. Giải thích: doc/tinh-toan.md mục 10.
 import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -11,7 +11,7 @@ await imp("render3d/renderer.js");
 const B = await imp("render3d/backcam.js");
 const [C, M] = await Promise.all(["render3d/car.js", "render3d/mirrors.js"].map(imp));
 const { D2R, advance, bodyPoly, mirrorPolys, toWorld, toLocal } = V, f2 = x => +x.toFixed(2), deg = a => Math.round(a/D2R);
-const car = V.CARS.sedan, n = +(process.argv[2] || 6), level = I.LEVELS[n].build(car), start = L0.startPose(level, car);
+const car = V.CARS.sedan, n = +(process.argv[2] || 6), from = process.argv.find(a => a.startsWith("--tu=")), level = I.LEVELS[n].build(car, from?.slice(5)), start = L0.startPose(level, car);
 S.setSession(level, car, { p:start, sw:0, v:0, dir:1, x:null });
 const F = car.wb + car.fo, hw = car.W/2, cab = C.cabin(car), E = cab.eye, [mL, mR] = M.mirrorDefs();
 
@@ -46,15 +46,18 @@ const clear = (p, margin) => { const own = [bodyPoly(car, p), ...mirrorPolys(car
 const gap = (p, cap = 20) => { let m = cap; for (const a of [bodyPoly(car, p), ...mirrorPolys(car, p)].map(round)) for (const o of solids)
   if (Math.hypot(a.x-o.x, a.y-o.y) - a.r - o.r < m) { m = Math.min(m, gapPoly(a.q, o.q)); if (!m) return 0; } return m; };
 // Tìm đường chỉ dùng ba thế vô lăng (hết trái, thẳng, hết phải), ưu tiên ít lần đổi số, luôn cách vật cản ít nhất `margin`
-function plan(margin) {
+// Bài đỗ vào ô (level.parkIn): dò ngược từ tư thế đã đỗ ra tới làn xuất phát, rồi lật lại (xem planIn)
+function plan(margin, from = start, back = false) {
   const step = 0.15, key = (p, d, s) => [Math.round(p.x/0.1), Math.round(p.y/0.1), Math.round(Math.atan2(Math.sin(p.h), Math.cos(p.h))/(3*D2R)), d, s].join();
-  const T = level.target, off = car.L/2 - car.ro, h = p => Math.hypot(p.x + off*Math.cos(p.h) - T.x, p.y + off*Math.sin(p.h) - T.y);
+  const T = level.target, off = car.L/2 - car.ro, hTo = p => Math.hypot(p.x + off*Math.cos(p.h) - T.x, p.y + off*Math.sin(p.h) - T.y), at = p => { const [u, v] = toLocal(start, p.x, p.y); return [u, v, Math.atan2(Math.sin(p.h-start.h), Math.cos(p.h-start.h))]; };
+  const h = back ? p => { const [u, v, a] = at(p); return Math.hypot(Math.max(0, u - 6), v) + 2*Math.max(0, Math.abs(a) - 0.3); } : hTo;
+  const done = back ? p => { const [u, v, a] = at(p); return u > 3 && u < 8 && Math.abs(v) < 0.5 && Math.abs(a) < 0.3; } : p => L0.inTarget(level, car, p);
   const heap = [], push = q => { let i = heap.push(q) - 1; while (i) { const j = (i-1) >> 1; if (heap[j].f <= q.f) break; heap[i] = heap[j]; i = j; } heap[i] = q; };
   const pop = () => { const t = heap[0], l = heap.pop(); if (heap.length) { let i = 0; for (;;) { let c = 2*i+1; if (c >= heap.length) break; if (c+1 < heap.length && heap[c+1].f < heap[c].f) c++; if (heap[c].f >= l.f) break; heap[i] = heap[c]; i = c; } heap[i] = l; } return t; };
-  const seen = new Set(), free = new Map(); push({ p:start, g:0, f:h(start), d:1, s:0 });
-  for (let k = 0; heap.length && k < 250000; k++) {
+  const seen = new Set(), free = new Map(); push({ p:from, g:0, f:h(from), d:1, s:0 });
+  for (let k = 0; heap.length && k < (back ? 500000 : 250000); k++) {
     const c = pop(), id = key(c.p, c.d, c.s); if (seen.has(id)) continue; seen.add(id);
-    if (L0.inTarget(level, car, c.p)) { const out = []; for (let q = c; q.prev; q = q.prev) out.unshift(q); return out; }
+    if (done(c.p)) { const out = []; for (let q = c; q.prev; q = q.prev) out.unshift(q); return out; }
     for (const d of [1, -1]) for (const s of [-1, 0, 1]) {
       const p = advance(car, c.p, s*car.dmax, d*step), g = c.g + step + (d !== c.d ? 4 : 0) + (s !== c.s ? 0.4 : 0);
       if (seen.has(key(p, d, s))) continue;
@@ -63,6 +66,17 @@ function plan(margin) {
     }
   }
   return null;
+}
+// Đường vào ô = đoạn đi từ chỗ xuất phát tới đầu đường dò (thẳng, rồi hai cung ngược chiều cho khớp vị trí và hướng) + đường dò lật ngược
+function planIn(margin) {
+  const path = plan(margin, level.parkIn, true); if (!path) return null;
+  const out = []; for (const q of [...path].reverse()) { const l = out.at(-1); if (l && l.d === -q.d && l.s === q.s) l.len += 0.15; else out.push({ d:-q.d, s:q.s, len:0.15 }); }
+  const e = path.at(-1).p, [u, v] = toLocal(start, e.x, e.y), a = Math.atan2(Math.sin(e.h-start.h), Math.cos(e.h-start.h)), k = Math.tan(car.dmax)/car.wb;
+  let best = null;
+  for (const s of [1, -1]) for (let x = 0; x < 3; x += 0.005) { const y = x - s*a/k; if (y < 0) continue;
+    const m = advance(car, advance(car, { x:0, y:0, h:0 }, s*car.dmax, x), -s*car.dmax, y), err = Math.abs(m.y - v); if (u - m.x > 0 && (!best || err < best.err)) best = { err, s, x, y, go:u - m.x }; }
+  if (!best || best.err > 0.02) return null;
+  return [{ d:1, s:0, len:best.go }, { d:1, s:best.s, len:best.x }, { d:1, s:-best.s, len:best.y }, ...out].filter(l => l.len > 0.01).reduce((o, l) => { const q = o.at(-1); if (q && q.d === l.d && q.s === l.s) q.len += l.len; else o.push(l); return o; }, []);
 }
 const legs = path => { const out = []; for (const q of path) { const l = out.at(-1); if (l && l.d === q.d && l.s === q.s) { l.len += 0.15; l.end = q.p; l.min = Math.min(l.min, gap(q.p)); } else out.push({ d:q.d, s:q.s, len:0.15, end:q.p, min:gap(q.p) }); } return out; };
 
@@ -120,13 +134,13 @@ if (level.exit) R.raMotLan = { loiDiCanCo:f2(oneGo(level.exit.side, level.exit.n
 const shifts = ls => ls.filter((l, i) => i && l.d !== ls[i-1].d).length;
 const only = process.argv.find(a => a.startsWith("--cach="));
 if (only) {        // tiến trình con: tìm đường với một mức khoảng cách
-  const path = plan(+only.slice(7)); console.log(JSON.stringify(path && legs(path))); process.exit(0);
+  const m = +only.slice(7), path = level.parkIn ? planIn(m) : plan(m); console.log(JSON.stringify(path && (level.parkIn ? path : legs(path)))); process.exit(0);
 }
 const tune = process.argv.find(a => a.startsWith("--chinh="));
 if (tune) { const [seed, ...t] = tune.slice(8).split("/"); console.log(JSON.stringify(widen(JSON.parse(t.join("/")), +seed))); process.exit(0); }
 if (level.target) {
   // Thử nhiều mức khoảng cách cùng lúc; chọn đường ít đổi số nhất, bằng nhau thì lấy đường cách vật cản xa hơn
-  const child = arg => new Promise(ok => execFile(process.execPath, [fileURLToPath(import.meta.url), String(n), arg], { maxBuffer:1e8 }, (e, out) => ok(e ? null : JSON.parse(out))));
+  const child = arg => new Promise(ok => execFile(process.execPath, [fileURLToPath(import.meta.url), String(n), arg, ...(from ? [from] : [])], { maxBuffer:1e8 }, (e, out) => ok(e ? null : JSON.parse(out))));
   const run = async m => ({ m, ls:await child("--cach=" + m) });
   const all = (await Promise.all([0.3, 0.25, 0.2, 0.15, 0.1].map(run))).filter(a => a.ls);
   R.cacCach = all.map(a => `cách ${a.m} m: đổi số ${shifts(a.ls)} lần`);
