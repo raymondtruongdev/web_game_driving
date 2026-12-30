@@ -2,7 +2,7 @@ import { D2R } from "./core/vehicle.js";
 import { padCv, wheelCv } from "./render/hud.js";
 import { mapCv } from "./render/map2d.js";
 import { glCv } from "./render3d/gl.js";
-import { GEARS, RIM, leverKnob, wheelPoint } from "./render3d/cockpit.js";
+import { GEARS, RIM, centerScreen, leverKnob, wheelPoint } from "./render3d/cockpit.js";
 import { mirrorDefs } from "./render3d/mirrors.js";
 import { shiftTo } from "./simulation.js";
 import { G, car, keys, level, view } from "./state.js";
@@ -32,6 +32,7 @@ addEventListener("keydown", e => {
   if (act) { e.preventDefault(); if (document.activeElement !== document.body) document.activeElement.blur(); level.rules?.action(act); }
   if (e.code === "KeyO") view.overview = !view.overview;
   if (e.code === "KeyM") $("cbInset").click();
+  if (e.code === "KeyK") $("cbCam").click();
   if (e.code === "KeyV") { const v = $("selView"); v.selectedIndex = (v.selectedIndex+1) % 3; v.onchange({ target:v }); }
 });
 addEventListener("keyup", e => keys[e.code] = false);
@@ -59,6 +60,12 @@ function leverHit(x, y) {
 }
 // Chạm vào gương hông trên xe
 const mirrorHit = (x, y) => mirrorDefs().some(d => { const p = d.s && view.project?.(d.c); return p && Math.hypot(x-p[0], y-p[1]) < 44; });
+// Chạm vào màn hình giữa khi đang hiện camera lùi
+function screenHit(x, y) {
+  if (G.gear !== "R" || !$("cbCam").checked) return false;
+  const S = centerScreen(car), p = view.project?.(S.c), q = view.project?.([S.c[0], S.c[1] + S.hh, S.c[2] + S.hw]);
+  return p && q && Math.abs(x-p[0]) < Math.max(24, Math.abs(q[0]-p[0])) && Math.abs(y-p[1]) < Math.max(18, Math.abs(q[1]-p[1]));
+}
 const angleAt = (w, x, y) => Math.atan2((y-w.y)/w.ry, (x-w.x)/w.rx)/D2R;
 function grab(el, e) {
   const [x, y] = spot(el, e);
@@ -67,6 +74,7 @@ function grab(el, e) {
   if (e.button === 2) return { mode:"look", x:e.clientX, y:e.clientY };
   if (el === glCv && leverHit(x, y)) return { mode:"lever" };
   if (el === glCv && e.pointerType === "touch" && mirrorHit(x, y)) return { mode:"mirror" };
+  if (el === glCv && screenHit(x, y)) return { mode:"screen" };
   const w = el !== mapCv && wheelOn(el), d = w && Math.hypot((x-w.x)/w.rx, (y-w.y)/w.ry);
   if (w && d < 1.3) return { mode:"wheel", a:angleAt(w, x, y) };
   return e.pointerType === "touch" && el === glCv ? { mode:"look", x:e.clientX, y:e.clientY } : { mode:"slide", x:e.clientX };
@@ -86,6 +94,7 @@ function dragTo(el, e, d) {
   } else if (d.mode === "look") { dragView.yaw = Math.max(-2.6, Math.min(2.6, -(e.clientX-d.x)/220)); dragView.pitch = Math.max(-0.5, Math.min(0.5, (e.clientY-d.y)/350)); }
 }
 for (const id of ["mL", "mR"]) $(id).onpointerdown = e => { e.preventDefault(); $("cbInset").click(); };   // cảm ứng: chạm gương phóng to để thu lại
+$("cam").onpointerdown = e => { e.preventDefault(); view.camBig = false; };      // chạm hình camera để thu về màn hình giữa
 for (const el of [glCv, mapCv, wheelCv, padCv]) {
   el.style.touchAction = "none"; el.oncontextmenu = e => e.preventDefault();
   el.onpointerdown = e => {
@@ -98,12 +107,13 @@ for (const el of [glCv, mapCv, wheelCv, padCv]) {
     const d = drags.get(e.pointerId); if (d) return dragTo(el, e, d);
     if (e.pointerType === "touch") return;
     const m = grab(el, { clientX:e.clientX, clientY:e.clientY, button:0 }).mode;
-    el.style.cursor = m === "slide" ? "ew-resize" : "grab";
+    el.style.cursor = m === "slide" ? "ew-resize" : m === "screen" ? "pointer" : "grab";
   };
   el.onpointerup = el.onpointercancel = el.onlostpointercapture = e => {
     const mode = drags.get(e.pointerId)?.mode;
     if (mode === "map" && e.type === "pointerup") document.body.classList.toggle("bigmap");
     if (mode === "mirror" && e.type === "pointerup") $("cbInset").click();      // phóng to gương
+    if (mode === "screen" && e.type === "pointerup") view.camBig = !view.camBig;
     if (mode === "look") dragView.yaw = dragView.pitch = 0;
     // cảm ứng: nhấc ngón khỏi vô lăng thì vô lăng tự về 0. Chuột thì giữ nguyên góc, trả lái bằng Shift
     if (e.pointerType === "touch" && (mode === "wheel" || mode === "slide")) G.center = true;

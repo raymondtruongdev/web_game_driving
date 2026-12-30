@@ -1,5 +1,5 @@
 import { collides, inTarget, startPose } from "../core/level.js";
-import { CARS, D2R, ackermann, advance, bodyPoly, rect, steerAngle, toWorld } from "../core/vehicle.js";
+import { D2R, MIRROR_BACK, ackermann, advance, bodyPoly, rect, steerAngle, toWorld } from "../core/vehicle.js";
 import { ZONES_2D } from "../levels/course/decals.js";
 import { courseLights, lightPhase } from "../levels/course/lights.js";
 import { G, car, level, view } from "../state.js";
@@ -24,8 +24,9 @@ function drawCar(c, spec, p, d, color, trainee) {
   for (const [u,v,a] of [[0,-t,0],[0,t,0],[spec.wb,-t,dl],[spec.wb,t,dr]]) {
     c.save(); c.translate(u,v); c.rotate(a); box(c, -0.32, -0.11, 0.64, 0.22, 0.07, "#0b0c0e"); c.restore();
   }
-  box(c, spec.wb-0.55, -w-0.2, 0.18, 0.22, 0.05, color);
-  box(c, spec.wb-0.55, w-0.02, 0.18, 0.22, 0.05, color);
+  const mu = spec.wb - MIRROR_BACK - 0.05, mo = spec.mirrorOut ?? 0.2;      // cùng chỗ với mirrorPolys
+  box(c, mu, -w-mo, 0.18, mo+0.02, 0.05, color);
+  box(c, mu, w-0.02, 0.18, mo+0.02, 0.05, color);
   const xray = trainee && $("cbXray").checked;
   c.globalAlpha = xray ? 0.45 : 1;
   c.beginPath(); c.roundRect(r, -w, spec.L, spec.W, [0.25,0.5,0.5,0.25]);
@@ -84,7 +85,7 @@ function drawWorld(c, overlays) {
     poly(c, [[1.4,0],[0.6,-0.55],[0.6,-0.18],[-0.8,-0.18],[-0.8,0.18],[0.6,0.18],[0.6,0.55]], "#ffffff55"); c.restore();
   }
   const segs = (list, col, w) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = "round"; c.beginPath(); for (const [a,b] of list) { c.moveTo(...a); c.lineTo(...b); } c.stroke(); c.lineCap = "butt"; };
-  segs(L.lines, L.course ? "#ffffff" : "#eef0ee", L.course ? 0.18 : 0.1);
+  segs(L.lines, L.course ? "#ffffff" : L.lineColor || "#eef0ee", L.course ? 0.18 : 0.1);
   if (L.kerbs) segs(L.kerbs, "#c9c6bb", 0.2);
   if (G.onLine) segs(L.touch, "#ffb020", 0.1);
   if (L.course) {
@@ -106,7 +107,7 @@ function drawWorld(c, overlays) {
       G.trail.forEach((s,j) => j ? c.lineTo(...s.w[i]) : c.moveTo(...s.w[i])); c.stroke();
     });
   }
-  for (const o of L.cars) drawCar(c, CARS.sedan, startPose({start:o}, CARS.sedan), 0, o.color, false);
+  for (const o of L.cars) drawCar(c, o.spec, startPose({start:o}, o.spec), 0, o.color, false);
   drawCar(c, car, G.p, steerAngle(car,G.sw), "#e2492f", true);
 
   if ($("cbPath").checked) drawPrediction(c);

@@ -35,7 +35,7 @@ const PAINT = ["#eef0f2","#23262b","#b9c2cc","#2f5d8a","#eef0f2","#6b7078"];
 
 function makeLevel(o) {
   const lv = { w:20, h:14, cars:[], lines:[], curbs:[], touch:[], labels:[], ...o };
-  lv.cars.forEach((c, i) => c.color = PAINT[i % PAINT.length]);
+  lv.cars.forEach((c, i) => { c.color ||= PAINT[i % PAINT.length]; c.spec ||= CARS.sedan; });
   if (lv.region && !lv.shape) { lv.lines = outline(lv.region, 0.05); lv.kerbs = outline(lv.region, 0.3); lv.touch = []; }
   // Sa hình: đường viền có sẵn; phần tử thứ ba của mỗi vạch là bề rộng
   if (lv.shape) {
@@ -44,10 +44,10 @@ function makeLevel(o) {
     lv.kerbs = ringEdges(lv.shape.kerbs);
     lv.grass = [box2(0, 0, lv.w, lv.h), ...lv.shape.kerbs];     // cỏ: cả sân trừ phần trong bó vỉa
   }
-  lv.decals = lv.course ? courseDecals(lv) : [];
+  lv.decals = lv.course ? courseDecals(lv) : lv.decals || [];
   lv.solids = [...walls(lv.w, lv.h), ...lv.curbs, ...(lv.buildings || []).map(b => box2(b.x0, b.y0, b.x1, b.y1)), ...lv.cars.flatMap(c => {
-    const p = startPose({ start:c }, CARS.sedan);
-    return [bodyPoly(CARS.sedan, p), ...mirrorPolys(CARS.sedan, p)];
+    const p = startPose({ start:c }, c.spec);
+    return [bodyPoly(c.spec, p), ...mirrorPolys(c.spec, p)];
   })];
   return lv;
 }

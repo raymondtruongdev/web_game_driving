@@ -2,13 +2,14 @@ import { inTarget, updateAttitude } from "../core/level.js";
 import { D2R, ackermann, rect, steerAngle } from "../core/vehicle.js";
 import { dragView } from "../input.js";
 import { courseLights, lightPhase } from "../levels/course/lights.js";
+import { CAM, DIR, TX, TY, UP, camEye, guides, warpInto } from "./backcam.js";
 import { buildBody, buildWheel, cabin } from "./car.js";
 import { buildCabin, buildControls } from "./cockpit.js";
 import { gl, glCv, tex } from "./gl.js";
 import { Mesh, SUN, V3 } from "./mesh.js";
 import { buildMirror, mirrorCamera, mirrorDefs } from "./mirrors.js";
 import { buildStatic } from "./scenery.js";
-import { drawCluster, drawGearSelector, drawScreen, makeTextures } from "./textures.js";
+import { drawCluster, drawCamSide, drawGearSelector, drawScreen, makeTextures } from "./textures.js";
 import { G, car, keys, level, view as shared } from "../state.js";
 import { $ } from "../ui/dom.js";
 
@@ -96,6 +97,7 @@ function initGL() {
     for (const u of ["vp","md"]) dloc[u] = gl.getUniformLocation(depthProg, u);
   }
   fbo.mirL = makeTarget(640, 480); fbo.mirR = makeTarget(640, 480); fbo.mirC = makeTarget(768, 252);
+  fbo.camSrc = makeTarget(1536, 1002); fbo.camScreen = makeTarget(1280, 600);      // camera lùi: ảnh phẳng, rồi màn hình giữa
   for (const k in fbo) tex[k] = fbo[k].t;
 }
 // Đưa lưới lên GPU: mỗi vân một bộ đệm
@@ -145,7 +147,9 @@ function render3d(now) {
   lastPose = G.p;
   drawCluster(); drawGearSelector();
   const sk = [Math.round(G.sw), key, G.gear, Math.round(Math.abs(G.v)*3.6), G.x?.ex].join("|");
-  if (sk !== screenKey) { screenKey = sk; drawScreen($("chassis")); }
+  if (sk !== screenKey) { screenKey = sk; drawScreen($("chassis")); if (G.gear === "R") drawCamSide(); }
+  const camOn = G.gear === "R" && $("cbCam").checked;      // như xe thật: vào số lùi thì màn hình giữa chuyển sang camera
+  tex.screen = camOn ? fbo.camScreen.t : tex.screenUi;
 
   // Ô đích
   const mark = new Mesh(), t = level.target || { x:-999, y:-999, a:0, len:0.1, wid:0.1 }, q = rect(t.x,t.y,t.a,t.len,t.wid), inside = inTarget(level,car,G.p);
@@ -209,6 +213,7 @@ function render3d(now) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, t2.f); gl.viewport(0,0,t2.w,t2.h);
     scene(cam.vp, cam.eye, isMirror);
   }
+  if (camOn) drawBackCam(scene);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 
   // Mắt tài xế. Q/E liếc sang gương, A/D liếc ngang vai, Z quay đầu nhìn sau, kéo chuột nhìn quanh
@@ -254,7 +259,38 @@ function render3d(now) {
     gl.uniformMatrix4fv(loc.vp, false, IDENT);
     draw(upload(render3d.quad || (render3d.quad = {}), quad, gl.DYNAMIC_DRAW), IDENT);
   }
+  // Hình camera phóng to: cùng hình đang hiện trên màn hình giữa
+  const camEl = $("cam"), camBig = camOn && shared.camBig; camEl.style.display = camBig ? "" : "none";
+  if (camBig) {
+    const b = camEl.getBoundingClientRect(), u = CAM_PART;
+    const x = Math.round((b.left-base.left)*dpr), y = Math.round((base.bottom-b.bottom)*dpr), w = Math.round(b.width*dpr), h = Math.round(b.height*dpr), e = Math.round(3*dpr);
+    gl.viewport(x-e,y-e,w+2*e,h+2*e); gl.scissor(x-e,y-e,w+2*e,h+2*e); gl.clearColor(0.04,0.04,0.05,1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    gl.viewport(x,y,w,h); gl.scissor(x,y,w,h);
+    const quad = new Mesh(); quad.use("camScreen", -1).quad([-1,-1,0],[1,-1,0],[1,1,0],[-1,1,0],"#ffffff",[[0,1],[u,1],[u,0],[0,0]]);
+    gl.uniformMatrix4fv(loc.vp, false, IDENT);
+    draw(upload(render3d.camQuad || (render3d.camQuad = {}), quad, gl.DYNAMIC_DRAW), IDENT);
+  }
   gl.disable(gl.SCISSOR_TEST);
+}
+// Camera lùi: dựng cảnh từ chỗ gắn camera, bẻ cong thành ảnh góc rộng rồi vẽ vạch dẫn, tất cả vào texture của màn hình giữa
+const CAM_PART = 460/640;                   // phần bề ngang màn hình dành cho hình camera
+let warpBufs = null;
+function drawBackCam(scene) {
+  const E = camEye(car), n = 0.02, S = fbo.camSrc, D = fbo.camScreen, x1 = CAM_PART*2 - 1;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, S.f); gl.viewport(0,0,S.w,S.h);
+  scene(matMul(frustum(-TX*n,TX*n,-TY*n,TY*n,n,300), viewMat(E, DIR, UP)), E);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, D.f); gl.viewport(0,0,D.w,D.h); gl.disable(gl.DEPTH_TEST);
+  gl.uniformMatrix4fv(loc.vp, false, IDENT);
+  if (!warpBufs) { const m = new Mesh(); warpInto(m.use("camSrc", -1), -1, x1); warpBufs = upload({}, m, gl.STATIC_DRAW); }
+  draw(warpBufs, IDENT);
+  const m = new Mesh(), asp = CAM.asp, at = ([X, Y]) => [-1 + (X+1)/2*(x1+1), -Y, 0]; m.use("white", -1);
+  for (const { a, b, col, wd } of guides(car, G.sw)) {
+    const dx = (b[0]-a[0])*asp, dy = b[1]-a[1], l = Math.hypot(dx, dy) || 1, ox = -dy/l*wd/asp, oy = dx/l*wd, ex = dx/l*wd/2/asp, ey = dy/l*wd/2;
+    m.quad(...[[a[0]-ex+ox,a[1]-ey+oy],[b[0]+ex+ox,b[1]+ey+oy],[b[0]+ex-ox,b[1]+ey-oy],[a[0]-ex-ox,a[1]-ey-oy]].map(at), col);
+  }
+  m.use("camSide", -1).quad([x1,1,0],[1,1,0],[1,-1,0],[x1,-1,0],"#ffffff",[[0,1],[1,1],[1,0],[0,0]]);     // vẽ sau cùng, che phần vạch lố ra
+  draw(upload(render3d.camLines || (render3d.camLines = {}), m, gl.DYNAMIC_DRAW), IDENT);
+  gl.enable(gl.DEPTH_TEST);
 }
 if (gl) initGL();
 

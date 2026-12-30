@@ -86,7 +86,17 @@ function drawScreen(chassis) {
   for (const w of words) { if (c.measureText(rows[rows.length-1] + w).width > 270) rows.push(""); rows[rows.length-1] += w + " "; }
   rows.forEach((r,i) => c.fillText(r, 336, 98 + i*40));
   c.font = "300 60px system-ui"; c.fillText(Math.round(Math.abs(G.v)*3.6) + " km/h", 336, 250);
-  liveTex("screen", screenCv);
+  liveTex("screenUi", screenCv);
+}
+// Cột bên cạnh hình camera lùi trên màn hình giữa
+const camSideCv = mkCanvas(180, 300);
+function drawCamSide() {
+  const c = camSideCv.getContext("2d"), s = Math.round(G.sw); c.fillStyle = "#0b1220"; c.fillRect(0,0,180,300);
+  c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#ff6a5a"; c.font = "bold 72px system-ui"; c.fillText("R", 90, 62);
+  c.fillStyle = "#fff"; c.font = "bold 34px system-ui"; c.fillText(Math.abs(s) + "°", 90, 142);
+  c.fillStyle = "#9fb6da"; c.font = "20px system-ui"; c.fillText(!s ? "thẳng lái" : s > 0 ? "lái phải ▶" : "◀ lái trái", 90, 176);
+  c.fillStyle = "#ffd21f"; c.fillText("Quan sát", 90, 236); c.fillText("xung quanh xe", 90, 262);
+  liveTex("camSide", camSideCv);
 }
 // Bảng nấc số cạnh cần số
 function drawGearSelector() {
@@ -97,4 +107,4 @@ function drawGearSelector() {
   liveTex("gearsel", gearCv);
 }
 
-export { canvasTex, liveTex, speckle, makeTextures, speckle2, drawCluster, drawScreen, drawGearSelector };
+export { canvasTex, liveTex, speckle, makeTextures, speckle2, drawCluster, drawScreen, drawCamSide, drawGearSelector };

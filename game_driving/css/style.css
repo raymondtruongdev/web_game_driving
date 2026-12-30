@@ -19,6 +19,7 @@ main{flex:1;display:flex;min-height:0}
 #mL,#mR{width:24%;max-width:340px;aspect-ratio:4/3;bottom:10px}
 #mL{left:10px}#mR{right:10px}
 #mC{width:21%;max-width:270px;aspect-ratio:260/85;top:8px;right:10px}
+#cam{width:26%;max-width:350px;aspect-ratio:460/300;top:10px;left:calc(46% - 13%);pointer-events:auto;cursor:pointer}
 #stage.v-top #drvPane{display:none}
 #stage.v-driver #topPane{position:absolute;left:8px;top:8px;width:27%;max-width:340px;aspect-ratio:20/14;z-index:2;border:2px solid #000a;border-radius:8px;overflow:hidden;background:#14171c;opacity:.94}
 #stage.v-driver #drvPane{border-top:0}
@@ -105,6 +106,7 @@ aside{width:280px;padding:10px;background:#1d2128;border-left:1px solid #2c323c;
 @media (orientation:landscape){
   .touch{--mir:min(19vw,170px);--mirtop:max(62px,calc(52vh - 11vw))}
   .touch #mR{right:var(--r)}
+  .touch #cam{width:22vw;left:calc(var(--l) + var(--map) + var(--mir) + 14px);top:44px}      /* giữa hai gương, dưới dòng tên bài */
   .touch #task .info{left:calc(var(--l) + var(--map) + 8px);max-width:calc(60% - var(--map) - 24px)}
   .touch #task .nm{display:none}
   .touch #task .ctl{left:calc(var(--l) + var(--pad) + 12px);bottom:var(--b)}
@@ -121,6 +123,7 @@ aside{width:280px;padding:10px;background:#1d2128;border-left:1px solid #2c323c;
   .touch #task .ctl{left:var(--l);right:var(--r);bottom:calc(var(--b) + 176px)}
   .touch #task .ctl button{flex:1;height:42px}
   /* màn hình đủ cao thì hiện sẵn hướng dẫn, chạm dòng tên bài để ẩn */
-  @media (min-height:680px){.touch #task .sub{display:block}.touch.help #task .sub{display:none}}
+  /* camera lùi: khoảng trống giữa hướng dẫn và hàng nút */
+  @media (min-height:680px){.touch .v-driver #cam{position:fixed;width:62vw;max-width:none;left:19vw;top:auto;bottom:calc(var(--b) + 228px)}.touch #task .sub{display:block}.touch.help #task .sub{display:none}}
 }
 @media (max-width:800px){body:not(.touch) main{flex-direction:column}body:not(.touch) aside{width:100%;height:20vh;border-left:0;border-top:1px solid #2c323c}}

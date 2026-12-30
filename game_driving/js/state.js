@@ -3,6 +3,7 @@ let level, car, G;
 function setSession(l, c, g) { level = l; car = c; G = g; }
 const keys = {};
 // project: đổi điểm trong hệ xe ra toạ độ trên khung lái (do renderer cung cấp)
-const view = { overview:false, project:null };
+// camBig: hình camera lùi đang phóng to
+const view = { overview:false, project:null, camBig:true };
 
 export { level, car, G, setSession, keys, view };

@@ -1,5 +1,4 @@
 import { startPose } from "../core/level.js";
-import { CARS } from "../core/vehicle.js";
 import { buildParked } from "./car.js";
 import { buildCourseScenery } from "./course-scenery.js";
 import { Mesh, V3 } from "./mesh.js";
@@ -18,7 +17,9 @@ function buildStatic() {
   if (L.region) buildRoads(m, L);
   else {
   m.use("asphalt", 0.1);
-  for (const [a,b] of L.lines) seg(a,b,0.11,0.004,"#ffffff");
+  for (const q of L.decals) m.use(q.tex || "concrete").flat(q.pts, 0.001, q.c);
+  m.use("asphalt", 0.1); if (L.lineColor) m.use("concrete");
+  for (const [a,b,wd] of L.lines) seg(a,b,wd || 0.11,0.004,L.lineColor || "#ffffff");
   // Gờ đỏ trắng quanh sân, tường bê tông
   m.use("concrete");
   for (let x = 0; x < W; x += 0.8) for (const y of [-0.62, H+0.62]) m.box(x,x+0.8,0,0.06,y-0.14,y+0.14, Math.round(x/0.8)%2 ? "#d0342a" : "#f1f1ee");
@@ -33,7 +34,7 @@ function buildStatic() {
     for (const z of [1.4,1.9,2.4]) m.use("white",0.3).tube([[-6,z,y+(y<0?-0.48:0.48)],[W+8,z,y+(y<0?-0.48:0.48)]], 0.012, "#8b929b", 4);
   }
   }
-  for (const o of L.cars) { const cm = new Mesh(), p = startPose({ start:o }, CARS.sedan); buildParked(cm, CARS.sedan, o.color); m.append(cm, p); }
+  for (const o of L.cars) { const cm = new Mesh(), p = startPose({ start:o }, o.spec); buildParked(cm, o.spec, o.color, o.roof); m.append(cm, p); }
   if (L.course) buildCourseScenery(m, L);
   else {
   // Cổng đèn đầu sân

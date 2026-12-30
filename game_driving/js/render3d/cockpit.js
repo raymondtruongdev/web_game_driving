@@ -13,6 +13,8 @@ const wheelPoint = (spec, x, y) => { const c = wheelCenter(spec); return [c[0] +
 // Núm cần số ở từng nấc: P xa người lái nhất, D gần nhất
 const leverKnob = (spec, gear) => [cabin(spec).cowl - 0.52 - GEARS.indexOf(gear)*0.05, 0.855, MID];
 
+// Màn hình giữa: tâm, nửa bề ngang, nửa chiều cao
+const centerScreen = spec => { const C = cabin(spec); return { c:[C.cowl-0.464, C.belt-0.028, 0.075], hw:0.152, hh:0.071 }; };
 const PLATE = 0.665;                                     // độ cao mặt bệ giữa
 const plateCenter = spec => (leverKnob(spec, "P")[0] + leverKnob(spec, "D")[0])/2 - 0.03;
 const flat = (u, v, hu, hv, z, n = 32) => Array.from({length:n}, (_,i) => { const a = i/n*2*Math.PI, x = Math.cos(a), y = Math.sin(a); return [u + Math.sign(y)*Math.pow(Math.abs(y),0.4)*hu, z, v + Math.sign(x)*Math.pow(Math.abs(x),0.4)*hv]; });
@@ -36,7 +38,7 @@ function buildCabin(m, spec) {
   // Cụm màn hình đôi liền khối
   plate(face-0.03, B-0.028, -0.18, 0.425, 0.086, GLOSS, 0.4, 0.06); frame(face-0.031, B-0.028, -0.18, 0.425, 0.086, "#7d828b");
   panel("cluster", face-0.034, B-0.028, -0.405, 0.18, 0.069);
-  panel("screen", face-0.034, B-0.028, 0.075, 0.152, 0.071);
+  const S = centerScreen(spec); panel("screen", ...S.c, S.hw, S.hh);
   // Nẹp bạc và ốp đen bóng phía ghế phụ
   m.use("white", 0.6).box(face-0.012, face+0.05, B-0.13, B-0.095, 0.26, w-0.27, SILVER);
   m.use("white", 0.4).box(face-0.006, face+0.05, B-0.175, B-0.13, 0.24, w-0.27, GLOSS);
@@ -232,4 +234,4 @@ function buildWheelRim(m, spec, sw) {
   for (const k of [-1,1]) m.tube([[cen[0]+0.06,cen[1]+0.02,cen[2]+k*0.04],[cen[0]+0.055,cen[1]+0.045,cen[2]+k*0.2]], [0.009,0.012], "#1b1c20", 8);
 }
 
-export { GEARS, RIM, wheelCenter, wheelPoint, leverKnob, buildCabin, buildControls };
+export { centerScreen, GEARS, RIM, wheelCenter, wheelPoint, leverKnob, buildCabin, buildControls };

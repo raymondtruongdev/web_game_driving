@@ -7,6 +7,16 @@ const D2R = Math.PI / 180;
 const CARS = {
   sedan: { name:"Sedan hạng B (kiểu Vios)", L:4.43, W:1.73, wb:2.55, tr:1.48, fo:0.89, turn:5.1, lock:540, tyre:0.185 },
 };
+/* Xe đỗ xung quanh: số đo thật của nhà sản xuất (m). H: cao, r: bán kính lốp, mirrorOut: gương thò ra mỗi bên.
+   shape: hình khối thân xe để dựng 3D (xem cabin() trong render3d/car.js). Số nào là ước lượng thì ghi ở doc/tinh-toan.md mục 10. */
+const PARKED = {
+  gle:    { name:"SUV cỡ lớn (Mercedes GLE)", L:4.924, W:1.947, H:1.797, wb:2.995, tr:1.65, fo:0.925, r:0.38, mirrorOut:0.105,
+            shape:{ belt:1.14, cowl:2.62, roofF:1.75, roofR:-0.5, tail:-0.88 } },
+  eclass: { name:"Sedan cỡ lớn (Mercedes E)", L:4.94, W:1.872, H:1.481, wb:2.939, tr:1.6, fo:0.84, r:0.34, mirrorOut:0.1 },
+  miniev: { name:"Xe điện mini (Wuling Mini EV)", L:2.917, W:1.493, H:1.621, wb:1.94, tr:1.29, fo:0.44, r:0.27, mirrorOut:0.1,
+            shape:{ belt:0.98, cowl:1.86, roofF:1.3, roofR:-0.3, tail:-0.46 } },
+};
+for (const c of Object.values(PARKED)) c.ro = c.L - c.wb - c.fo;
 for (const c of Object.values(CARS)) {
   c.ro = c.L - c.wb - c.fo;                                   // nhô đuôi
   c.Rmin = Math.sqrt(c.turn*c.turn - c.wb*c.wb) - c.tr/2;     // bán kính tâm cầu sau
@@ -49,8 +59,8 @@ function bodyPoly(car, p) {
 }
 const MIRROR_BACK = 0.87;      // gương hông nằm sau cầu trước chừng này (m)
 function mirrorPolys(car, p) {
-  const u = car.wb - MIRROR_BACK - 0.05, w = car.W/2;
-  return [boxLocal(p, u, u+0.18, -w-0.2, -w), boxLocal(p, u, u+0.18, w, w+0.2)];
+  const u = car.wb - MIRROR_BACK - 0.05, w = car.W/2, o = car.mirrorOut ?? 0.2;
+  return [boxLocal(p, u, u+0.18, -w-o, -w), boxLocal(p, u, u+0.18, w, w+o)];
 }
 function wheelPolys(car, p, d) {
   const [dl, dr] = ackermann(car, d), t = car.tr/2;
@@ -62,4 +72,4 @@ function wheelPolys(car, p, d) {
 // Hình chữ nhật xoay: tâm, hướng trục dài a (độ), dài, rộng
 const rect = (cx, cy, a, len, wid) => boxLocal({ x:cx, y:cy, h:a*D2R }, -len/2, len/2, -wid/2, wid/2);
 
-export { D2R, CARS, steerAngle, ackermann, advance, toWorld, toLocal, boxLocal, bodyPoly, MIRROR_BACK, mirrorPolys, wheelPolys, rect };
+export { D2R, CARS, PARKED, steerAngle, ackermann, advance, toWorld, toLocal, boxLocal, bodyPoly, MIRROR_BACK, mirrorPolys, wheelPolys, rect };
