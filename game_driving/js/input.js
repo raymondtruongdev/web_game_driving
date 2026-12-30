@@ -3,6 +3,7 @@ import { padCv, wheelCv } from "./render/hud.js";
 import { mapCv } from "./render/map2d.js";
 import { glCv } from "./render3d/gl.js";
 import { GEARS, RIM, leverKnob, wheelPoint } from "./render3d/cockpit.js";
+import { mirrorDefs } from "./render3d/mirrors.js";
 import { shiftTo } from "./simulation.js";
 import { G, car, keys, level, view } from "./state.js";
 import { $ } from "./ui/dom.js";
@@ -56,6 +57,8 @@ function leverHit(x, y) {
   const k = view.project?.(leverKnob(car, G.gear)), c = wheelOn(glCv);
   return k && c && Math.hypot(x-k[0], y-k[1]) < Math.max(26, c.rx*0.42);
 }
+// Chạm vào gương hông trên xe
+const mirrorHit = (x, y) => mirrorDefs().some(d => { const p = d.s && view.project?.(d.c); return p && Math.hypot(x-p[0], y-p[1]) < 44; });
 const angleAt = (w, x, y) => Math.atan2((y-w.y)/w.ry, (x-w.x)/w.rx)/D2R;
 function grab(el, e) {
   const [x, y] = spot(el, e);
@@ -63,6 +66,7 @@ function grab(el, e) {
   if (el === mapCv && e.pointerType === "touch" && $("stage").classList.contains("v-driver")) return { mode:"map" };
   if (e.button === 2) return { mode:"look", x:e.clientX, y:e.clientY };
   if (el === glCv && leverHit(x, y)) return { mode:"lever" };
+  if (el === glCv && e.pointerType === "touch" && mirrorHit(x, y)) return { mode:"mirror" };
   const w = el !== mapCv && wheelOn(el), d = w && Math.hypot((x-w.x)/w.rx, (y-w.y)/w.ry);
   if (w && d < 1.3) return { mode:"wheel", a:angleAt(w, x, y) };
   return e.pointerType === "touch" && el === glCv ? { mode:"look", x:e.clientX, y:e.clientY } : { mode:"slide", x:e.clientX };
@@ -81,6 +85,7 @@ function dragTo(el, e, d) {
     if (i !== j) shiftTo(GEARS[i + Math.sign(j-i)]);
   } else if (d.mode === "look") { dragView.yaw = Math.max(-2.6, Math.min(2.6, -(e.clientX-d.x)/220)); dragView.pitch = Math.max(-0.5, Math.min(0.5, (e.clientY-d.y)/350)); }
 }
+for (const id of ["mL", "mR"]) $(id).onpointerdown = e => { e.preventDefault(); $("cbInset").click(); };   // cảm ứng: chạm gương phóng to để thu lại
 for (const el of [glCv, mapCv, wheelCv, padCv]) {
   el.style.touchAction = "none"; el.oncontextmenu = e => e.preventDefault();
   el.onpointerdown = e => {
@@ -98,6 +103,7 @@ for (const el of [glCv, mapCv, wheelCv, padCv]) {
   el.onpointerup = el.onpointercancel = el.onlostpointercapture = e => {
     const mode = drags.get(e.pointerId)?.mode;
     if (mode === "map" && e.type === "pointerup") document.body.classList.toggle("bigmap");
+    if (mode === "mirror" && e.type === "pointerup") $("cbInset").click();      // phóng to gương
     if (mode === "look") dragView.yaw = dragView.pitch = 0;
     // cảm ứng: nhấc ngón khỏi vô lăng thì vô lăng tự về 0. Chuột thì giữ nguyên góc, trả lái bằng Shift
     if (e.pointerType === "touch" && (mode === "wheel" || mode === "slide")) G.center = true;

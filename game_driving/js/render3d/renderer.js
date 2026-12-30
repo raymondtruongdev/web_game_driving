@@ -95,7 +95,7 @@ function initGL() {
     depthProg = link(`attribute vec3 p; uniform mat4 vp,md; void main(){ gl_Position=vp*md*vec4(p,1.); }`, `void main(){ gl_FragColor=vec4(1.); }`);
     for (const u of ["vp","md"]) dloc[u] = gl.getUniformLocation(depthProg, u);
   }
-  fbo.mirL = makeTarget(512, 342); fbo.mirR = makeTarget(512, 342); fbo.mirC = makeTarget(768, 252);
+  fbo.mirL = makeTarget(640, 480); fbo.mirR = makeTarget(640, 480); fbo.mirC = makeTarget(768, 252);
   for (const k in fbo) tex[k] = fbo[k].t;
 }
 // Đưa lưới lên GPU: mỗi vân một bộ đệm
@@ -238,7 +238,7 @@ function render3d(now) {
     const el = $(md.id), show = $("cbInset").checked && !(keys.KeyZ||keys.Digit3);
     el.style.display = show ? "" : "none";
     if (!show) continue;
-    const b = el.getBoundingClientRect();
+    const b = el.getBoundingClientRect(); if (!b.width) continue;      // cảm ứng: gương giữa không phóng to
     const x = Math.round((b.left-base.left)*dpr), y = Math.round((base.bottom-b.bottom)*dpr), w = Math.round(b.width*dpr), h = Math.round(b.height*dpr), e = Math.round(3*dpr);
     gl.viewport(x-e,y-e,w+2*e,h+2*e); gl.scissor(x-e,y-e,w+2*e,h+2*e); gl.clearColor(0.04,0.04,0.05,1); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.viewport(x,y,w,h); gl.scissor(x,y,w,h); gl.clear(gl.DEPTH_BUFFER_BIT);

@@ -5,29 +5,42 @@ import { G, car } from "../state.js";
 import { $ } from "../ui/dom.js";
 
 /* --- Gương --- */
+/* Hai gương hông canh như khi chỉnh trên xe thật để căn bánh với vạch và bó vỉa:
+   - ngang: sườn xe mình chiếm khoảng 1/5 phía trong, còn lại là phần đường bên cạnh;
+   - dọc: chỗ bánh sau chạm đất nằm gần mép dưới, chân trời gần mép trên.
+   Toạ độ trên gương: ngang 0 = giữa, 1 = mép trong; dọc -1 = mép dưới, 1 = mép trên. */
+const MIRROR_FLANK = 0.6, MIRROR_WHEEL = -0.72, MIRROR_WHEEL_REVERSE = -0.3;   // số cuối: khi bật "Gương cụp xuống khi lùi"
+const MIRROR_VIEW = 25*Math.PI/180;      // nửa góc nhìn ngang, bằng nhau ở hai gương (gương lồi)
+let sideCache = null, sideKey = "";
 function mirrorDefs() {
-  const C = cabin(car), w = car.W/2, mu = C.cowl-0.25, tilt = $("cbTilt").checked && G.dir < 0 ? -0.34 : -0.11;
-  return [
-    { id:"mL", tex:"mirL", s:-1, c:[mu, C.belt+0.085, -w-0.14], dir:[-1, tilt, 0], w:0.21, h:0.14, k:2.2 },
-    { id:"mR", tex:"mirR", s:1,  c:[mu, C.belt+0.085,  w+0.14], dir:[-1, tilt, 0], w:0.21, h:0.14, k:3.1 },
-    { id:"mC", tex:"mirC", s:0,  c:[C.roofF+0.04, C.roof-0.13, 0], dir:[-1, -0.06, 0], w:0.25, h:0.082, k:1.2 },
-  ].map(d => {
-    if (d.s) {
-      /* Canh gương như khi chỉnh trên xe thật: sườn xe mình (chỗ bánh sau) nằm ở khoảng 1/5 phía trong,
-         để thấy được khe hở giữa thân xe và vật bên cạnh. Tìm góc xoay ngang bằng chia đôi. */
-      const flank = [0, C.belt-0.3, d.s*w];
-      let lo = -0.45, hi = 0.45;
-      for (let i = 0; i < 18; i++) {
-        const out = (lo+hi)/2;
-        d.dir[2] = d.s*out; aimMirror(C.eye, d);
-        const m = mirrorCamera(C.eye, d).vp, x = m[0]*flank[0]+m[4]*flank[1]+m[8]*flank[2]+m[12], q = m[3]*flank[0]+m[7]*flank[1]+m[11]*flank[2]+m[15];
-        if (-d.s*x/q > MIRROR_FLANK) hi = out; else lo = out;
-      }
-    }
-    return aimMirror(C.eye, d);
-  });
+  const C = cabin(car), w = car.W/2, mu = C.cowl-0.25, wheelY = $("cbTilt").checked && G.dir < 0 ? MIRROR_WHEEL_REVERSE : MIRROR_WHEEL;
+  const key = [car.name, wheelY].join("|");
+  if (key !== sideKey) {                  // gương gắn cứng trên xe: chỉ canh lại khi đổi xe hoặc cụp gương
+    sideKey = key;
+    sideCache = [
+      { id:"mL", tex:"mirL", s:-1, c:[mu, C.belt+0.095, -w-0.14], w:0.22, h:0.165 },
+      { id:"mR", tex:"mirR", s:1,  c:[mu, C.belt+0.095,  w+0.14], w:0.22, h:0.165 },
+    ].map(d => aimSide(C, d, w, wheelY));
+  }
+  return [...sideCache, aimMirror(C.eye, { id:"mC", tex:"mirC", s:0, c:[C.roofF+0.04, C.roof-0.13, 0], dir:[-1, -0.06, 0], w:0.25, h:0.082, k:1.2 })];
 }
-const MIRROR_FLANK = 0.4;   // vị trí sườn xe trên gương: 0 = giữa, 1 = mép trong
+// Vị trí của một điểm (hệ xe) trên mặt gương
+function onMirror(E, d, p) {
+  const m = mirrorCamera(E, d).vp, [x, y, q] = [0,1,3].map(r => m[r]*p[0] + m[4+r]*p[1] + m[8+r]*p[2] + m[12+r]);
+  return [-d.s*x/q, y/q];
+}
+function aimSide(C, d, w, wheelY) {
+  const flank = [0, C.belt-0.3, d.s*w], wheel = [0, 0, d.s*w];
+  const bisect = (lo, hi, set, over) => { for (let i = 0; i < 18; i++) { const v = (lo+hi)/2; set(v); aimMirror(C.eye, d); if (over()) hi = v; else lo = v; } };
+  d.dir = [-1, -0.2, 0];
+  for (let i = 0; i < 6; i++) {           // xoay ngang, cụp dọc và độ lồi ảnh hưởng lẫn nhau nên lặp vài lượt
+    aimMirror(C.eye, d);
+    d.k = Math.tan(MIRROR_VIEW)*V3.dot(V3.sub(C.eye, d.c), d.n)/(d.w/2);
+    bisect(-0.6, 0.8, v => d.dir[2] = d.s*v, () => onMirror(C.eye, d, flank)[0] > MIRROR_FLANK);
+    bisect(-0.9, 0.2, v => d.dir[1] = v, () => onMirror(C.eye, d, wheel)[1] < wheelY);
+  }
+  return aimMirror(C.eye, d);
+}
 function aimMirror(eye, d) {
   d.n = V3.norm(V3.add(V3.norm(V3.sub(eye,d.c)), V3.norm(d.dir)));
   d.up = V3.norm(V3.sub([0,1,0], V3.mul(d.n, d.n[1]))); d.right = V3.cross(d.n, d.up);
@@ -65,4 +78,4 @@ function buildMirror(m, d, spec) {
   }
 }
 
-export { mirrorDefs, MIRROR_FLANK, aimMirror, mirrorCamera, buildMirror };
+export { mirrorDefs, onMirror, aimMirror, mirrorCamera, buildMirror };
