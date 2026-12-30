@@ -47,8 +47,9 @@ function bodyPoly(car, p) {
   const f = car.wb + car.fo, r = -car.ro, w = car.W/2, a = 0.35, b = 0.18;
   return [[r,-w+b],[r+b,-w],[f-a,-w],[f,-w+a],[f,w-a],[f-a,w],[r+b,w],[r,w-b]].map(q => toWorld(p, q[0], q[1]));
 }
+const MIRROR_BACK = 0.87;      // gương hông nằm sau cầu trước chừng này (m)
 function mirrorPolys(car, p) {
-  const u = car.wb - 0.55, w = car.W/2;
+  const u = car.wb - MIRROR_BACK - 0.05, w = car.W/2;
   return [boxLocal(p, u, u+0.18, -w-0.2, -w), boxLocal(p, u, u+0.18, w, w+0.2)];
 }
 function wheelPolys(car, p, d) {
@@ -61,4 +62,4 @@ function wheelPolys(car, p, d) {
 // Hình chữ nhật xoay: tâm, hướng trục dài a (độ), dài, rộng
 const rect = (cx, cy, a, len, wid) => boxLocal({ x:cx, y:cy, h:a*D2R }, -len/2, len/2, -wid/2, wid/2);
 
-export { D2R, CARS, steerAngle, ackermann, advance, toWorld, toLocal, boxLocal, bodyPoly, mirrorPolys, wheelPolys, rect };
+export { D2R, CARS, steerAngle, ackermann, advance, toWorld, toLocal, boxLocal, bodyPoly, MIRROR_BACK, mirrorPolys, wheelPolys, rect };

@@ -133,7 +133,7 @@ function invModel(p) {
 }
 const toWorld3 = (p, l) => { const m = modelMat(p); return [0,1,2].map(r => m[r]*l[0] + m[4+r]*l[1] + m[8+r]*l[2] + m[12+r]); };
 let cabinBufs = [], cabinOf = null;
-let roll = 0, lastPose = null, look = { yaw:6*D2R, h:57*D2R }, lookT = 0;
+let roll = 0, lastPose = null, look = { yaw:3*D2R, h:57*D2R }, lookT = 0;
 function render3d(now) {
   updateAttitude();
   const pane = $("drvPane"); if (!pane.clientHeight) return;
@@ -213,7 +213,7 @@ function render3d(now) {
 
   // Mắt tài xế. Q/E liếc sang gương, A/D liếc ngang vai, Z quay đầu nhìn sau, kéo chuột nhìn quanh
   const dt = Math.min(0.1, (now - lookT)/1000 || 0); lookT = now;
-  let yawT = 6*D2R + dragView.yaw, hT = 57*D2R, pitch = -11.5*D2R + dragView.pitch, eye = C.eye;
+  let yawT = 3*D2R + dragView.yaw, hT = 57*D2R, pitch = -11.5*D2R + dragView.pitch, eye = C.eye;
   const glance = keys.KeyQ||keys.Digit1 ? mirrors[0] : keys.KeyE||keys.Digit2 ? mirrors[1] : null;
   if (glance) { const to = V3.sub(glance.c, C.eye); yawT = Math.atan2(to[2], to[0]); hT = 25*D2R; }
   // A/D: liếc ngang vai ra cửa sổ bên trái, bên phải
@@ -233,11 +233,19 @@ function render3d(now) {
   shared.project = p => { const [x, y, , q] = [0,1,2,3].map(r => cam[r]*p[0] + cam[4+r]*p[1] + cam[8+r]*p[2] + cam[12+r]); return q > 0 ? [(x/q+1)/2*W/dpr, (H - vy - (y/q+1)/2*vh)/dpr] : null; };
 
   // Gương phóng to (tuỳ chọn): dán lại texture gương lên góc màn hình
-  const base = pane.getBoundingClientRect();
+  const base = pane.getBoundingClientRect(), touch = document.body.classList.contains("touch");
   for (const md of mirrors) {
-    const el = $(md.id), show = $("cbInset").checked && !(keys.KeyZ||keys.Digit3);
+    const el = $(md.id), turned = ["KeyZ","Digit3","KeyA","Digit4","KeyD","Digit5"].some(k => keys[k]) || glance, at = shared.project(md.c);
+    // Gương phải nằm ngoài tầm nhìn thẳng (xe thật cũng phải liếc sang): tự hiện ô gương phải
+    const off = md.s > 0 && !turned && !(at && at[0] < pane.clientWidth - 30);
+    const show = off || ($("cbInset").checked && !(keys.KeyZ||keys.Digit3));
     el.style.display = show ? "" : "none";
     if (!show) continue;
+    /* Cảm ứng, màn hình ngang: đặt ô gương trái chồng khít lên mặt kính, chừa mép dưới vỏ gương để canh vạch dừng */
+    if (md.s < 0) {
+      const low = touch && W > H && !turned && shared.project(V3.sub(md.c, V3.mul(md.up, md.h/2)));
+      el.style.top = low ? Math.max(8, Math.round(low[1] - el.offsetHeight - 3)) + "px" : "";
+    }
     const b = el.getBoundingClientRect(); if (!b.width) continue;      // cảm ứng: gương giữa không phóng to
     const x = Math.round((b.left-base.left)*dpr), y = Math.round((base.bottom-b.bottom)*dpr), w = Math.round(b.width*dpr), h = Math.round(b.height*dpr), e = Math.round(3*dpr);
     gl.viewport(x-e,y-e,w+2*e,h+2*e); gl.scissor(x-e,y-e,w+2*e,h+2*e); gl.clearColor(0.04,0.04,0.05,1); gl.clear(gl.COLOR_BUFFER_BIT);

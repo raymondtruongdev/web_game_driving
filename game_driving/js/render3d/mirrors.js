@@ -13,13 +13,13 @@ const MIRROR_FLANK = 0.6, MIRROR_WHEEL = -0.72, MIRROR_WHEEL_REVERSE = -0.3;   /
 const MIRROR_VIEW = 25*Math.PI/180;      // nửa góc nhìn ngang, bằng nhau ở hai gương (gương lồi)
 let sideCache = null, sideKey = "";
 function mirrorDefs() {
-  const C = cabin(car), w = car.W/2, mu = C.cowl-0.25, wheelY = $("cbTilt").checked && G.dir < 0 ? MIRROR_WHEEL_REVERSE : MIRROR_WHEEL;
+  const C = cabin(car), w = car.W/2, [mu, mh, mv] = C.mirror, wheelY = $("cbTilt").checked && G.dir < 0 ? MIRROR_WHEEL_REVERSE : MIRROR_WHEEL;
   const key = [car.name, wheelY].join("|");
   if (key !== sideKey) {                  // gương gắn cứng trên xe: chỉ canh lại khi đổi xe hoặc cụp gương
     sideKey = key;
     sideCache = [
-      { id:"mL", tex:"mirL", s:-1, c:[mu, C.belt+0.095, -w-0.14], w:0.22, h:0.165 },
-      { id:"mR", tex:"mirR", s:1,  c:[mu, C.belt+0.095,  w+0.14], w:0.22, h:0.165 },
+      { id:"mL", tex:"mirL", s:-1, c:[mu, mh, -mv], w:0.22, h:0.165 },
+      { id:"mR", tex:"mirR", s:1,  c:[mu, mh, mv], w:0.22, h:0.165 },
     ].map(d => aimSide(C, d, w, wheelY));
   }
   return [...sideCache, aimMirror(C.eye, { id:"mC", tex:"mirC", s:0, c:[C.roofF+0.04, C.roof-0.13, 0], dir:[-1, -0.06, 0], w:0.25, h:0.082, k:1.2 })];

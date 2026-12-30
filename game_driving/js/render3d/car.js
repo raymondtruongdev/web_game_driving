@@ -1,9 +1,12 @@
+import { MIRROR_BACK } from "../core/vehicle.js";
 import { Mesh, lerp } from "./mesh.js";
 
 /* --- Xe --- */
+/* Mắt và gương hông đặt như sedan thật: gương cách mắt chừng 0,7 m về phía trước. Nhờ vậy khi mép dưới gương trái
+   vừa trùng vạch dừng thì đầu xe còn cách vạch khoảng 0,3 m (bài thi cho phép 0,5 m). Đổi eye hay mirror thì phải tính lại mức này. */
 function cabin(spec) {
   const cowl = spec.wb - 0.42, roofF = cowl - 0.72;
-  return { cowl, roofF, roofR:0.2, tail:-0.42, belt:0.95, roof:1.47, eye:[roofF-0.45, 1.27, -0.37] };
+  return { cowl, roofF, roofR:0.2, tail:-0.42, belt:0.95, roof:1.47, eye:[roofF-0.45, 1.21, -0.37], mirror:[spec.wb - MIRROR_BACK, 0.995, spec.W/2 + 0.14] };
 }
 
 // Vỏ xe ngoài (dùng cho cả xe đỗ và xe người chơi)

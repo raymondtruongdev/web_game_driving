@@ -7,7 +7,7 @@ import { V3, lerp } from "./mesh.js";
 const GEARS = ["P", "R", "N", "D"];
 const TILT = 20*D2R, RIM = 0.185;
 const MID = 0.03;                                        // tim bệ giữa
-const wheelCenter = spec => { const E = cabin(spec).eye; return [E[0]+0.5, E[1]-0.385, E[2]]; };
+const wheelCenter = spec => { const E = cabin(spec).eye; return [E[0]+0.5, E[1]-0.335, E[2]]; };
 // Điểm trên mặt vô lăng, x sang phải, y lên trên (chưa xoay)
 const wheelPoint = (spec, x, y) => { const c = wheelCenter(spec); return [c[0] + y*Math.sin(TILT), c[1] + y*Math.cos(TILT), c[2] + x]; };
 // Núm cần số ở từng nấc: P xa người lái nhất, D gần nhất

@@ -114,7 +114,7 @@ aside{width:280px;padding:10px;background:#1d2128;border-left:1px solid #2c323c;
   .touch #touch .pedals button[data-k=Gas]{height:88px}
 }
 @media (orientation:portrait){
-  .touch{--pad:min(170px,42vw);--map:min(112px,28vw);--mir:35vw;--mirtop:calc(100vw/1.3 - 26vw - 6px)}
+  .touch{--pad:min(170px,42vw);--map:min(112px,28vw);--mir:30vw;--mirtop:calc(100vw/1.3 - 22.5vw - 6px)}
   .touch #mL{left:var(--l)}.touch #mR{right:var(--r)}
   .touch .v-driver #task .info{top:calc(100vw/1.3 + 8px);left:var(--l);right:var(--r)}
   .touch :not(.v-driver)>#task .info{left:var(--l);right:110px}
