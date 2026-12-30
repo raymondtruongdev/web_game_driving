@@ -38,7 +38,8 @@ aside{width:280px;padding:10px;background:#1d2128;border-left:1px solid #2c323c;
 #banner ul{text-align:left;font-weight:400;font-size:12px;margin:6px 0 0 18px;max-height:40vh;overflow:auto}
 #task{display:none;position:absolute;right:8px;top:8px;z-index:3;width:min(440px,60%);background:#14171ce6;border:1px solid #3b4350;border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.4}
 #task .sub{color:#b9c0cb;margin-top:3px;font-size:12px}
-#task .t{display:none}
+.t,.touch .k{display:none}.touch .t{display:inline}
+#task .go{display:block;margin-top:6px;background:#1f7a45;font-weight:700}
 #task .ctl{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 #task .ctl button{font-size:12px;padding:3px 7px}
 #task .ctl button.on{background:#1f7a45;border-color:#5dffb0}
@@ -89,16 +90,17 @@ aside{width:280px;padding:10px;background:#1d2128;border-left:1px solid #2c323c;
 /* Bảng bài thi */
 .touch #task{inset:0;width:auto;max-width:none;padding:0;background:none;border:0;border-radius:0;pointer-events:none;font-size:13px}
 .touch #task .info,.touch #task .ctl{position:absolute;pointer-events:auto}
-.touch #task .k,.touch #task .sub{display:none}.touch #task .t{display:inline}
+.touch #task .sub{display:none}
 .touch.help #task .sub{display:block}
 .touch #task .info{top:max(8px,env(safe-area-inset-top))}
 .touch #task .head{padding:5px 9px;background:#14171cc4;border-radius:7px;width:fit-content;max-width:100%;cursor:pointer}
+.touch #task .go{min-height:42px;padding:0 14px;font-size:14px}
 .touch #task .sub{margin-top:4px;padding:6px 9px;background:#14171ce6;border-radius:7px}
 .touch #task .msg{margin-top:4px;padding:4px 9px;font-size:12px;width:fit-content}
 .touch #task .ctl{margin:0;gap:6px;flex-wrap:nowrap}
 .touch #task .ctl button{min-width:42px;height:38px;padding:0 6px;font-size:15px;line-height:1;background:#2a303ae0}
 .touch #task .ctl button.on{background:#1f7a45}
-.touch #task .t{font-size:12px;font-weight:700}
+.touch #task .ctl .t{font-size:12px;font-weight:700}
 
 @media (orientation:landscape){
   .touch{--mir:min(19vw,170px);--mirtop:max(62px,calc(52vh - 11vw))}

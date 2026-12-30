@@ -38,6 +38,7 @@ function newExam() {
     kerb:false, speedT:0, overT:0, light:0, lastStop:{}, parked:{}, wasIn:{}, partT:{}, topV:0, hold:0, rollFrom:null, hillStop:-1, greenAt:-1,
     danger:{ i:Math.floor(Math.random()*3), state:0, t:0 } };
 }
+const HAZ_KEY = '<span class="k">(H)</span><span class="t">(nút ⚠\uFE0E)</span>';
 function note(msg, t = 4) { G.x.msg = msg; G.x.msgT = t; }
 function penalize(pts, why) {
   G.score -= pts; G.x.log.push(`Bài ${G.x.ex}: ${why} (−${pts})`); note(`−${pts} điểm: ${why}`); beep(220, 0.35);
@@ -192,14 +193,14 @@ function courseStep(dt) {
   });
   // Tình huống nguy hiểm
   const dg = x.danger, [qx, qy] = L.danger[dg.i];
-  if (dg.state === 0 && Math.hypot(cx-qx, cy-qy) < 3 && moving) { dg.state = 1; dg.t = G.t; note("🚨 TÌNH HUỐNG NGUY HIỂM! Phanh dừng và bật đèn khẩn cấp (H)", 8); }
+  if (dg.state === 0 && Math.hypot(cx-qx, cy-qy) < 3 && moving) { dg.state = 1; dg.t = G.t; note('🚨 TÌNH HUỐNG NGUY HIỂM! Phanh dừng và bật đèn khẩn cấp ' + HAZ_KEY, 8); }
   if (dg.state === 1) {
     const e = G.t - dg.t;
     if (Math.floor(e*3) !== Math.floor((e-dt)*3)) beep(Math.floor(e*3)%2 ? 700 : 1000, 0.2);
     if (stopped) dg.stopped = true;
     if (e > 3 && !dg.stopped) once("d1", () => penalize(10, "không phanh dừng trong 3 giây"));
     if (e > 5 && !x.hazard) once("d2", () => penalize(10, "không bật đèn khẩn cấp trong 5 giây"));
-    if (e > 5.2 && dg.stopped) { dg.state = 2; note("Tắt đèn khẩn cấp (H) rồi đi tiếp", 6); }
+    if (e > 5.2 && dg.stopped) { dg.state = 2; note(`Tắt đèn khẩn cấp ${HAZ_KEY} rồi đi tiếp`, 6); }
   }
   if (dg.state === 2 && moving) { dg.state = 3; if (x.hazard) penalize(10, "không tắt đèn khẩn cấp trước khi đi"); }
   // Bài 11: kết thúc
@@ -245,10 +246,11 @@ function drawTask() {
     const g = P.gear, v = (Math.abs(G.v)*3.6).toFixed(0);
     extra = x.s < g[0] ? ` · còn ${Math.max(0, g[0]-x.s).toFixed(0)} m tới vạch 1` : x.s < g[1] ? ` · <b class="up">▲ GIỮ GA, TĂNG TỐC: ${v} / 24 km/h</b>` : x.s < g[2] ? ` · <b class="down">▼ NHẢ GA, PHANH: ${v} / 24 km/h</b>` : "";
   }
-  // span.k: phần chữ chỉ hiện trên máy tính, màn hình cảm ứng chỉ còn biểu tượng
+  // span.k: chỉ hiện trên máy tính, span.t: chỉ hiện trên màn hình cảm ứng
   const btn = (act, on, icon, label, blink = true) => `<button data-act="${act}" class="${on ? (blink ? "on blink" : "on") : ""}" aria-label="${label}">${icon}</button>`;
   const html = `<div class="info"><div class="head"><b>Bài ${x.ex}<span class="nm">. ${EX[x.ex]}</span></b> · <b>${Math.max(0,G.score)}</b> điểm · ${m}:${sec}<span class="k"> / 18:00</span>${extra}</div>
-    <div class="sub">${x.cmd < 0 ? "Bấm <b>Enter</b> hoặc nhấn ga để nhận lệnh xuất phát. " : ""}${HELP[x.ex]}</div>
+    <div class="sub">${HELP[x.ex]}</div>
+    ${x.cmd < 0 ? '<button class="go" data-act="cmd">Nhận lệnh xuất phát<span class="k"> (Enter)</span></button>' : ""}
     ${x.msgT > 0 ? `<div class="msg">${x.msg}</div>` : ""}</div>
     <div class="ctl">${btn("belt", x.belt, '<span class="t">Dây</span><span class="k">Dây an toàn (B)</span>', "Dây an toàn", false)}${btn("left", x.signal<0, '◀\uFE0E<span class="k"> Xi nhan (,)</span>', "Xi nhan trái")}${btn("haz", x.hazard, '⚠\uFE0E<span class="k"> Khẩn cấp (H)</span>', "Đèn khẩn cấp")}${btn("right", x.signal>0, '<span class="k">Xi nhan (.) </span>▶\uFE0E', "Xi nhan phải")}</div>`;
   if (html !== el._html) { el._html = html; el.innerHTML = html; }
@@ -260,7 +262,7 @@ function examAction(a) {
   if (a === "left") x.signal = x.signal === -1 ? 0 : -1;
   if (a === "right") x.signal = x.signal === 1 ? 0 : 1;
   if (a === "haz") x.hazard = !x.hazard;
-  if (a === "cmd" && x.cmd < 0) { x.cmd = G.t; G.started = true; note("Lệnh xuất phát!"); beep(880, 0.4); }
+  if (a === "cmd" && x.cmd < 0) { x.cmd = G.t; G.started = true; note("Lệnh xuất phát! Thắt dây, bật xi nhan trái rồi đi", 6); beep(880, 0.4); }
 }
 
 // Giao diện luật chơi mà main.js gọi; bài tập khác có thể cung cấp đối tượng cùng dạng
