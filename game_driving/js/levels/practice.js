@@ -102,4 +102,36 @@ function level6(car, from = "ra") {
     hint:S.hint });
 }
 
-export { perpRow, level1, level2, level3, level4, level5, level6, STARTS6 };
+/* Bài 7 dựng theo ảnh chụp: ghép ngang giữa hai xe trắng sát vạch phải, bên kia vạch vàng có xe đỗ và xe máy.
+   Lối đi và ô được nới rộng hơn ảnh để đường ghép tốt nhất luôn cách mọi vật từ 0,5 m: doc/tinh-toan.md mục 10.5 */
+const KERBSIDE = { left:2.35, free:4.2, slot:7.0, edge:0.2, lane:0.8, keep:0.5, bays:2.5 };
+const STARTS7 = [
+  { value:"trai", label:"Đi từ trái vào ô" },
+  { value:"phai", label:"Đi từ phải vào ô" },
+  { value:"ra", label:"Từ trong ô đi ra" },
+];
+function level7(car, from = "trai") {
+  const N = KERBSIDE, ec = PARKED.eclass, gle = PARKED.gle, sc = PARKED.scooter, front = 17.6, back = front - N.slot, w = 26.5;
+  const near = N.left + N.free, line = near + ec.W + N.edge, cy = near + ec.W/2, h = line + 0.3 + N.bays, yl = N.left + N.lane, mid = (yl + line)/2;      // near: sườn trái hai xe trắng
+  const dash = []; for (let x = 0.4; x < w; x += 3.4) dash.push({ pts:rect(Math.min(x + 0.85, w - 0.86), yl, 0, 1.7, 0.2), c:"#f2c81e" });
+  const arrow = x => [{ pts:rect(x - 2.2, mid, 0, 2.2, 0.4), c:"#e9ebe6" }, { pts:[[x-1.2,mid-0.8],[x,mid],[x-1.2,mid+0.8]], c:"#e9ebe6" }];
+  const white = [[[0, line], [w, line], 0.15], [[0, line+0.3], [w, line+0.3], 0.1]]; for (let x = 0.6; x < w; x += 2.5) white.push([[x, line+0.3], [x, h], 0.1]);
+  const run = near - 0.9 - car.W/2, slot = a => ({ x:(front + back)/2, y:cy, a, len:N.slot, wid:2.2, tol:6 });      // run: tim xe khi chạy dọc hàng xe trắng, sườn cách 0,9 m
+  // way: đường lái chuẩn [chiều, lái, mét], tools/tam-nhin.mjs đo lại từng chặng
+  const S = {
+    trai:{ start:{ cx:0.6 + car.L/2, cy:run, a:0 }, target:slot(0), way:[[1,0,16.7], [-1,1,2.3], [-1,0,2.2], [-1,-1,2.3]],
+      hint:"Lái đúng các mốc dưới đây thì xe luôn cách mọi vật hơn 0,5 m.<br>1. Chạy thẳng, sườn phải cách hai xe trắng chừng 0,9 m. Đi qua ô trống, dừng khi <b>đuôi xe ngang đuôi xe trắng phía trước</b> (gương phải thấy góc đuôi xe đó ở mép ngoài, giữa gương).<br>2. Đánh hết lái <b>phải</b>, lùi chừng 2,3 m tới khi xe chếch khoảng 35°. Để ý góc trước <b>trái</b>, chỗ này gần xe đen nhất.<br>3. Trả thẳng lái, lùi chừng 2,2 m, tới khi gương trái thấy cả hai góc đầu xe trắng phía sau.<br>4. Đánh hết lái <b>trái</b>, lùi chừng 2,3 m tới khi xe song song với vạch, trả thẳng lái. Đuôi còn cách xe sau chừng 0,6 m.<br>Bánh xe đè vạch trắng bên phải bị trừ 5 điểm." },
+    phai:{ start:{ cx:w - 0.6 - car.L/2, cy:run, a:180 }, target:slot(180), way:[[1,0,15], [-1,-1,2.3], [-1,0,2.2], [-1,1,2.3]], hint:"Vào từ phía ngược lại nên ô nằm bên <b>trái</b>, tay lái ngược với khi đi từ trái. Lái đúng các mốc dưới đây thì xe luôn cách mọi vật hơn 0,5 m.<br>1. Chạy thẳng, sườn trái cách hai xe trắng chừng 0,9 m. Đi qua ô trống, dừng khi <b>đuôi xe ngang đầu xe trắng thứ hai</b> (gương trái thấy góc đầu xe đó ở nửa ngoài, giữa gương).<br>2. Đánh hết lái <b>trái</b>, lùi chừng 2,3 m tới khi xe chếch khoảng 35°. Để ý góc trước <b>phải</b>, chỗ này gần xe kem nhất.<br>3. Trả thẳng lái, lùi chừng 2,2 m, tới khi gương phải thấy cả hai góc đuôi xe trắng phía sau.<br>4. Đánh hết lái <b>phải</b>, lùi chừng 2,3 m tới khi xe song song với vạch, trả thẳng lái. Đuôi còn cách xe sau chừng 0,6 m.<br>Bánh xe đè vạch trắng cạnh ô bị trừ 5 điểm." },
+    ra:{ start:{ cx:(front + back)/2, cy, a:0 }, target:{ x:22.4, y:run - 0.05, a:0, len:6.6, wid:2.6, tol:8 }, way:[[-1,0,0.65], [1,-1,2.3], [1,0,2.2], [1,1,2.2], [1,0,2.9]], hint:"Lái đúng các mốc dưới đây thì xe luôn cách mọi vật hơn 0,5 m.<br>1. Lùi <b>thẳng</b> chừng 0,65 m để lấy chỗ, đuôi còn cách xe sau chừng 0,6 m.<br>2. Đánh hết lái <b>trái</b>, tiến chừng 2,3 m tới khi xe chếch khoảng 35°. Góc trước <b>phải</b> phải qua khỏi đuôi xe trắng phía trước.<br>3. Trả thẳng lái, tiến chừng 2,2 m, góc trước trái còn cách xe đen chừng 0,6 m thì dừng.<br>4. Đánh hết lái <b>phải</b>, tiến chừng 2,2 m tới khi xe gần song song với vạch.<br>5. Trả thẳng lái, chạy vào ô xanh lá.<br>Bánh xe đè vạch trắng cạnh ô bị trừ 5 điểm." },
+  }[from];
+  return makeLevel({ w, h, from, keep:N.keep, lines:white, touch:[[[0, line], [w, line]]],
+    decals:[{ pts:[[0,line+0.3],[w,line+0.3],[w,h],[0,h]], c:"#2f7d5a" }, ...dash, ...arrow(back + 2.1), ...arrow(front + 3)],
+    cars:[{ cx:front + ec.L/2, cy, a:0, spec:ec, color:"#eef0f2" }, { cx:back - ec.L/2, cy, a:0, spec:ec, color:"#eef0f2" },
+      { cx:front + 4.51, cy:N.left - ec.W/2, a:180, spec:ec, color:"#1b1d21" }, { cx:front - 0.83, cy:N.left - ec.W/2, a:180, spec:ec, color:"#1b1d21" },
+      { cx:front - 4, cy:N.left - 0.35 - sc.L/2, a:-90, spec:sc, color:"#eef0f2" }, { cx:front - 7.1, cy:N.left - 0.15 - gle.W/2, a:180, spec:gle, color:"#e8dfc4" }],
+    start:S.start, target:S.target, way:S.way,
+    info:`Khoảng trống giữa hai xe trắng ${N.slot.toFixed(1)} m, lối đi giữa hai hàng xe ${N.free.toFixed(1)} m. Hai xe trắng dài ${ec.L} m, rộng ${ec.W} m.`,
+    hint:S.hint });
+}
+
+export { perpRow, level1, level2, level3, level4, level5, level6, level7, STARTS6, STARTS7 };

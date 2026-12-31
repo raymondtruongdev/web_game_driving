@@ -50,6 +50,7 @@ function buildBody(m, spec, col) {
 }
 // Xe đỗ: thêm kính, nóc, gương
 function buildParked(m, spec, col, roofCol = col) {
+  if (spec.moto) return buildScooter(m, spec, col);
   const C = cabin(spec), w = spec.W/2, B = C.belt, H = C.roof, wi = w-0.2, mo = spec.mirrorOut ?? 0.25, mu = spec.shape ? spec.wb-MIRROR_BACK+0.04 : C.cowl-0.1;
   buildBody(m, spec, col);
   m.use("white", 1.4);
@@ -66,9 +67,27 @@ function buildParked(m, spec, col, roofCol = col) {
   for (const [u,v] of [[0,-t],[0,t],[spec.wb,-t],[spec.wb,t]]) buildWheel(wm,u,v,0,0,spec.r);
   m.append(wm, { x:0, y:0, h:0 });
 }
-function buildWheel(m, u, v, ang, roll, R = 0.31) {
+// Xe tay ga dựng trên chân chống: hai bánh, yếm, sàn để chân, yên, tay lái, gương
+function buildScooter(m, spec, col) {
+  const f = spec.wb + spec.fo, r = -spec.ro, w = spec.W/2, R = spec.r, H = spec.H, dark = "#17181b", oval = (u, z, a, b) => Array.from({ length:14 }, (_, i) => { const t = i/14*2*Math.PI; return [u, z + b*Math.sin(t), a*Math.cos(t)]; });
+  const wm = new Mesh(); for (const u of [0, spec.wb]) buildWheel(wm, u, 0, 0, 0, R, 0.42); m.append(wm, { x:0, y:0, h:0 });
+  m.use("white", 0.9);
+  m.loft([[r+0.02,0.74,0.02,0.02],[r+0.12,0.72,0.1,0.08],[-0.05,0.66,0.15,0.13],[0.3,0.56,0.16,0.16],[0.5,0.42,0.13,0.1]].map(q => oval(...q)), col, true);      // đuôi và thân
+  m.loft([[0.42,0.32,0.15,0.05],[0.85,0.32,0.16,0.05]].map(q => oval(...q)), dark, true);                                                                          // sàn để chân
+  m.loft([[0.28,0.85],[0.34,0.95],[0.6,1.03],[0.9,1.0]].map(([z, u]) => [-1,-0.5,0,0.5,1].map(k => [u - 0.26*Math.max(0, z-0.3) + 0.1*(1-k*k), z, k*(z > 0.8 ? 0.15 : 0.21)])), col);  // yếm, mặt ngoài
+  m.loft([[0.28,0.83],[0.34,0.93],[0.6,1.01],[0.9,0.98]].map(([z, u]) => [1,0.5,0,-0.5,-1].map(k => [u - 0.26*Math.max(0, z-0.3) + 0.07*(1-k*k), z, k*(z > 0.8 ? 0.15 : 0.21)])), dark); // yếm, mặt trong
+  m.blob([spec.wb, R+0.12, 0], 0.27, 0.17, 0.075, col);                                                                                                              // chắn bùn trước
+  m.tube([[spec.wb,R,0.075],[1.0,0.72,0.06]], 0.022, "#8a9099", 6); m.tube([[spec.wb,R,-0.075],[1.0,0.72,-0.06]], 0.022, "#8a9099", 6);
+  m.blob([0.9, 0.93, 0], 0.13, 0.1, 0.16, col); m.use("white", -1).blob([1.0, 0.92, 0], 0.045, 0.05, 0.09, "#eef4ff");                                              // đầu xe, đèn pha
+  m.box(r, r+0.04, 0.69, 0.77, -0.07, 0.07, "#b91c14"); m.use("white", 0.3).box(r+0.03, r+0.05, 0.42, 0.56, -0.1, 0.1, "#f2f2ee");
+  m.blob([0.18, 0.76, 0], 0.4, 0.07, 0.14, dark);                                                                                                                    // yên
+  m.tube([[0.8,0.97,-w+0.02],[0.86,0.97,0],[0.8,0.97,w-0.02]], 0.02, dark, 6);
+  for (const s of [-1,1]) { m.tube([[0.83,0.97,s*0.2],[0.8,H-0.05,s*0.27]], 0.008, dark, 5); m.blob([0.8, H-0.05, s*0.27], 0.015, 0.05, 0.06, dark); }
+  m.tube([[0.05,R,0.13],[-0.35,R+0.1,0.15]], 0.05, "#3a3d42", 8);                                                                                                  // ống xả
+}
+function buildWheel(m, u, v, ang, roll, R = 0.31, thick = 1) {
   const q = R/0.31, c = Math.cos(ang), s = Math.sin(ang), n = 26;
-  const P = (a, rad, side) => { const du = q*rad*Math.cos(a), dv = side; return [u + du*c - dv*s, R + q*rad*Math.sin(a), v + du*s + dv*c]; };
+  const P = (a, rad, side) => { const du = q*rad*Math.cos(a), dv = side*thick; return [u + du*c - dv*s, R + q*rad*Math.sin(a), v + du*s + dv*c]; };
   const ring = (rad, side) => Array.from({length:n}, (_,i) => P(i/n*2*Math.PI, rad, side));
   m.use("white", 0.15).loft([ring(0.205,-0.105), ring(0.285,-0.11), ring(0.31,-0.075), ring(0.31,0.075), ring(0.285,0.11), ring(0.205,0.105)], "#18191c", true);
   for (const side of [-1,1]) {

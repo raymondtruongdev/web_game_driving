@@ -15,6 +15,7 @@ const PARKED = {
   eclass: { name:"Sedan cỡ lớn (Mercedes E)", L:4.94, W:1.872, H:1.481, wb:2.939, tr:1.6, fo:0.84, r:0.34, mirrorOut:0.1 },
   miniev: { name:"Xe điện mini (Wuling Mini EV)", L:2.917, W:1.493, H:1.621, wb:1.94, tr:1.29, fo:0.44, r:0.27, mirrorOut:0.1,
             shape:{ belt:0.98, cowl:1.86, roofF:1.3, roofR:-0.3, tail:-0.46 } },
+  scooter:{ name:"Xe tay ga (Honda Vision)", moto:true, L:1.925, W:0.686, H:1.125, wb:1.28, tr:0, fo:0.3, r:0.27, mirrorOut:0 },
 };
 for (const c of Object.values(PARKED)) c.ro = c.L - c.wb - c.fo;
 for (const c of Object.values(CARS)) {
@@ -54,12 +55,13 @@ function toLocal(p, x, y) {
 const boxLocal = (p, u0, u1, v0, v1) => [toWorld(p,u0,v0), toWorld(p,u1,v0), toWorld(p,u1,v1), toWorld(p,u0,v1)];
 
 function bodyPoly(car, p) {
-  const f = car.wb + car.fo, r = -car.ro, w = car.W/2, a = 0.35, b = 0.18;
+  const f = car.wb + car.fo, r = -car.ro, w = car.W/2, a = Math.min(0.35, w*0.7), b = Math.min(0.18, w*0.7);
   return [[r,-w+b],[r+b,-w],[f-a,-w],[f,-w+a],[f,w-a],[f-a,w],[r+b,w],[r,w-b]].map(q => toWorld(p, q[0], q[1]));
 }
 const MIRROR_BACK = 0.87;      // gương hông nằm sau cầu trước chừng này (m)
 function mirrorPolys(car, p) {
   const u = car.wb - MIRROR_BACK - 0.05, w = car.W/2, o = car.mirrorOut ?? 0.2;
+  if (!o) return [];           // xe máy: bề rộng đã tính cả tay lái
   return [boxLocal(p, u, u+0.18, -w-o, -w), boxLocal(p, u, u+0.18, w, w+o)];
 }
 function wheelPolys(car, p, d) {

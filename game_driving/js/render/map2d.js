@@ -15,8 +15,16 @@ function poly(c, pts, fill, stroke, lw) {
 }
 function box(c, x, y, w, h, r, fill) { c.beginPath(); c.roundRect(x,y,w,h,r); c.fillStyle = fill; c.fill(); }
 
+function drawScooter(c, spec, p, color) {
+  const f = spec.wb + spec.fo, r = -spec.ro, w = spec.W/2;
+  c.save(); c.translate(p.x, p.y); c.rotate(p.h);
+  box(c, r, -0.06, 0.6, 0.12, 0.05, "#0b0c0e"); box(c, f-0.6, -0.06, 0.6, 0.12, 0.05, "#0b0c0e");
+  box(c, r+0.03, -0.17, spec.L-0.45, 0.34, 0.15, color); box(c, r+0.13, -0.13, 0.75, 0.26, 0.12, "#17181b");
+  box(c, 0.8, -w, 0.07, spec.W, 0.03, "#17181b"); c.restore();
+}
 // Vẽ xe trong hệ trục của xe (gốc = tâm cầu sau, +x về đầu xe)
 function drawCar(c, spec, p, d, color, trainee) {
+  if (spec.moto) return drawScooter(c, spec, p, color);
   const f = spec.wb + spec.fo, r = -spec.ro, w = spec.W/2;
   c.save(); c.translate(p.x, p.y); c.rotate(p.h);
   box(c, r+0.08, -w+0.1, spec.L, spec.W, 0.4, "#0004");

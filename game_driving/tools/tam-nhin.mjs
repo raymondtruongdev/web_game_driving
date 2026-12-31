@@ -38,7 +38,7 @@ const mirrorEdge = d => Object.fromEntries([["mepDuoi_trong", 1, -1], ["mepDuoi_
 const gapPoly = (A, B) => { if (G0.overlap(A, B)) return 0; let m = Infinity;
   for (const [P, Q] of [[A, B], [B, A]]) for (const [x, y] of P) for (let i = 0; i < Q.length; i++) m = Math.min(m, G0.segDist(x, y, Q[i], Q[(i+1)%Q.length])); return m; };
 const round = q => { const x = q.reduce((a, c) => a + c[0], 0)/q.length, y = q.reduce((a, c) => a + c[1], 0)/q.length; return { q, x, y, r:Math.max(...q.map(c => Math.hypot(c[0]-x, c[1]-y))) }; };
-const solids = level.solids.map(round);
+const solids = level.solids.map(round), enough = level.keep ? level.keep + 0.1 : 0.3;      // level.keep: bài yêu cầu luôn cách vật cản chừng này
 // Đủ xa vật cản không: vật có vòng tròn bao ngoài tầm thì bỏ qua cho nhanh
 const clear = (p, margin) => { const own = [bodyPoly(car, p), ...mirrorPolys(car, p)].map(round);
   return own.every(a => solids.every(o => Math.hypot(a.x-o.x, a.y-o.y) - a.r - o.r >= margin || gapPoly(a.q, o.q) >= margin)); };
@@ -80,16 +80,19 @@ function planIn(margin) {
 }
 const legs = path => { const out = []; for (const q of path) { const l = out.at(-1); if (l && l.d === q.d && l.s === q.s) { l.len += 0.15; l.end = q.p; l.min = Math.min(l.min, gap(q.p)); } else out.push({ d:q.d, s:q.s, len:0.15, end:q.p, min:gap(q.p) }); } return out; };
 
+// Bài có sẵn đường lái chuẩn (level.way): đi đúng đường đó, đo chỗ hẹp nhất từng chặng
+const drivePath = way => { let p = start; return way.map(([d, s, len]) => { const a = p; let min = Infinity;
+  for (let q = 0; q < len + 0.049; q += 0.05) { p = advance(car, a, s*car.dmax, d*Math.min(q, len)); min = Math.min(min, gap(p)); } return { d, s, len, end:p, min }; }); };
 // Đường ngắn nhất thường đi sát vật cản. Giữ nguyên các chặng, chỉnh độ dài từng chặng để chỗ hẹp nhất rộng ra và dừng gọn trong ô
 function widen(ls, seed) {
   const T = level.target, off = car.L/2 - car.ro;
   const drive = len => { let p = start; const out = []; len.forEach((l, i) => { const a = p; let m = Infinity;
-    for (let s = 0.1; s < l + 0.099; s += 0.1) { p = advance(car, a, ls[i].s*car.dmax, ls[i].d*Math.min(s, l)); m = Math.min(m, gap(p, 0.45)); if (!m) break; }
+    for (let s = 0.1; s < l + 0.099; s += 0.1) { p = advance(car, a, ls[i].s*car.dmax, ls[i].d*Math.min(s, l)); m = Math.min(m, gap(p, enough + 0.15)); if (!m) break; }
     out.push({ ...ls[i], len:l, end:p, min:m }); }); return out; };
-  // điểm: chỗ hẹp nhất (quá 0,3 m coi như đủ), cộng khoảng hở trung bình các chặng, trừ lệch khỏi giữa ô đích
+  // điểm: chỗ hẹp nhất (quá `enough` coi như đủ), cộng khoảng hở trung bình các chặng, trừ lệch khỏi giữa ô đích
   const score = o => { const e = o.at(-1).end, a = T.a*D2R, x = e.x + off*Math.cos(e.h) - T.x, y = e.y + off*Math.sin(e.h) - T.y, m = Math.min(...o.map(l => l.min));
     if (!m || !L0.inTarget(level, car, e)) return -10 - Math.hypot(x, y) - (m ? 0 : 100);
-    return 10*Math.min(m, 0.3) + o.reduce((q, l) => q + Math.min(l.min, 0.3), 0)/o.length - 3*Math.abs(Math.atan2(Math.sin(e.h-a), Math.cos(e.h-a))) - 0.05*Math.abs(x*Math.cos(a) + y*Math.sin(a)) - Math.max(0, Math.abs(y*Math.cos(a) - x*Math.sin(a)) - 0.1) - 0.02*o.reduce((q, l) => q + l.len, 0); };
+    return 10*Math.min(m, enough) + o.reduce((q, l) => q + Math.min(l.min, enough), 0)/o.length - 3*Math.abs(Math.atan2(Math.sin(e.h-a), Math.cos(e.h-a))) - 0.05*Math.abs(x*Math.cos(a) + y*Math.sin(a)) - Math.max(0, Math.abs(y*Math.cos(a) - x*Math.sin(a)) - 0.1) - 0.02*o.reduce((q, l) => q + l.len, 0); };
   // Luyện kim mô phỏng, hạt giống cố định nên lần nào chạy cũng ra cùng kết quả
   let r = seed*7919 + 1; const rnd = () => (r = (r*48271) % 2147483647)/2147483647;
   let len = ls.map(l => l.len), now = drive(len), val = score(now), best = now, top = val;
@@ -142,16 +145,21 @@ if (level.target) {
   // Thử nhiều mức khoảng cách cùng lúc; chọn đường ít đổi số nhất, bằng nhau thì lấy đường cách vật cản xa hơn
   const child = arg => new Promise(ok => execFile(process.execPath, [fileURLToPath(import.meta.url), String(n), arg, ...(from ? [from] : [])], { maxBuffer:1e8 }, (e, out) => ok(e ? null : JSON.parse(out))));
   const run = async m => ({ m, ls:await child("--cach=" + m) });
-  const all = (await Promise.all([0.3, 0.25, 0.2, 0.15, 0.1].map(run))).filter(a => a.ls);
-  R.cacCach = all.map(a => `cách ${a.m} m: đổi số ${shifts(a.ls)} lần`);
+  const all = level.way ? [{ m:level.keep, ls:drivePath(level.way) }] : (await Promise.all((level.keep ? [0, 0.05, 0.1, 0.2, 0.3].map(d => +(level.keep - d).toFixed(2)) : [0.3, 0.25, 0.2, 0.15, 0.1]).map(run))).filter(a => a.ls);
+  if (!level.way) R.cacCach = all.map(a => `cách ${a.m} m: đổi số ${shifts(a.ls)} lần`);
   const best = all.sort((a, b) => shifts(a.ls) - shifts(b.ls) || b.m - a.m)[0];
-  if (best) { const tries = await Promise.all([1,2,3,4,5,6].map(k => child(`--chinh=${k}/${JSON.stringify(loosen(best.ls))}`)));
+  if (best && level.way) R.duongLai = level.way.map(l => l.join(":")).join(",");
+  else if (best) { const tries = await Promise.all([1,2,3,4,5,6].map(k => child(`--chinh=${k}/${JSON.stringify(loosen(best.ls))}`)));
     best.ls = tries.filter(Boolean).sort((a, b) => b.v - a.v)[0].ls; R.duongLai = best.ls.map(l => [l.d, l.s, f2(l.len)].join(":")).join(","); }
+  if (level.way) {        // lái lệch từng chặng chừng này thì còn cách vật cản bao nhiêu
+    R.saiSo = [0.05, 0.1, 0.15].map(e => { const m = level.way.flatMap((_, i) => [-e, e].map(x => drivePath(level.way.map((l, j) => j === i ? [l[0], l[1], l[2] + x] : l)))).map(ls => [Math.min(...ls.map(l => l.min)), L0.inTarget(level, car, ls.at(-1).end)]);
+      return `lệch ${e} m ở một chặng: còn cách ít nhất ${f2(Math.min(...m.map(q => q[0])))} m, ${m.filter(q => q[1]).length}/${m.length} vẫn gọn trong ô`; }); }
   if (best) R.dapAn = { luonCachVatCan:f2(Math.min(...best.ls.map(l => l.min))), soLanDoiSo:shifts(best.ls), batDau:{ goc:corners(start), thay:sees(start) },
     chang:best.ls.map(l => ({ lam:`${l.d > 0 ? "tiến" : "lùi"}, ${["hết lái trái", "thẳng lái", "hết lái phải"][l.s+1]}`, dai:f2(l.len), lech:deg(Math.atan2(Math.sin(l.end.h-start.h), Math.cos(l.end.h-start.h))), hepNhat:f2(l.min), truocMat:ahead(l.end), goc:corners(l.end), thay:sees(l.end) })) };
 }
 { const full = process.argv.includes("--day-du"), show = t => full || t.guongTrai || t.guongPhai || t.camera || (Math.abs(t.gocNhin) < 60 && t.truocDauXe < 2.5);   // mặc định chỉ in điểm người lái nhìn thấy dễ dàng
   const row = t => `    ${t.xe} ${t.diem}: ${t.truocDauXe >= 0 ? "trước" : "sau"} đầu xe ${Math.abs(t.truocDauXe)} m, ngang ${t.ngang} m, góc nhìn ${t.gocNhin}°` + (t.guongTrai ? ` · gương trái ${t.guongTrai}` : "") + (t.guongPhai ? ` · gương phải ${t.guongPhai}` : "") + (t.camera ? ` · camera lùi ${t.camera}` : "");
   console.log(R.bai, "\nHình học:", R.hinhHoc, "\nTầm nhìn:"); console.dir(R.tamNhin, { depth:4 }); if (R.raMotLan) console.log("Ra một lần:", R.raMotLan);
+  if (R.saiSo) console.log(R.saiSo.join("\n"));
   if (R.cacCach) console.log(R.cacCach.join(" · ")); if (!R.dapAn) console.log("KHÔNG TÌM THẤY ĐƯỜNG"); else { console.log("Đáp án: luôn cách vật cản", R.dapAn.luonCachVatCan, "m, đổi số", R.dapAn.soLanDoiSo, "lần\n  Để lái thử:", R.duongLai, "\n  Lúc đầu", R.dapAn.batDau.goc); R.dapAn.batDau.thay.filter(show).forEach(t => console.log(row(t)));
     R.dapAn.chang.forEach((c, i) => { console.log(`  ${i+1}. ${c.lam} ${c.dai} m → lệch ${c.lech}°, hẹp nhất ${c.hepNhat} m, trước mắt còn ${c.truocMat} m`, c.goc); c.thay.filter(show).forEach(t => console.log(row(t))); }); } }

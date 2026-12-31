@@ -204,7 +204,7 @@ Cách kiểm tra: chiếu một điểm trên mặt đường cạnh bánh sau v
 | Mắt hoặc vị trí gương | mục 6 và 7, vô lăng có che đồng hồ không (`wheelCenter`), va chạm khi ghép xe |
 | Khung nhìn, ô gương phóng to | mép dưới gương trái còn thấy trên máy tính, điện thoại dọc và ngang |
 | Vị trí, góc camera lùi | mục 11.2, và phép kiểm tra cuối mục 11.3 |
-| Mắt, gương, nắp ca-pô, hoặc thông số xe | chạy lại `tools/tam-nhin.mjs 6`, cập nhật mục 10.3, 10.4 và hướng dẫn bài 6 |
+| Mắt, gương, nắp ca-pô, hoặc thông số xe | chạy lại `tools/tam-nhin.mjs 6` và `7`, cập nhật mục 10.3, 10.4, 10.5 và hướng dẫn hai bài |
 | Thông số xe | chạy lại `course_shape.py`, rồi mục 2, 3, 6, 7 |
 | Mức đè vạch, vẽ vạch và vỉa | mục 4: mức leo vỉa phải khớp vị trí bó vỉa được vẽ |
 
@@ -312,6 +312,66 @@ Cuối chặng 2 gần giống tư thế xe trong ảnh (lệch khoảng 25°).
 Lái thử bằng `simulation.js`: cả ba đạt 100 điểm, không va chạm. Bài hẹp nên ở vài chặng lệch 5 cm mà không chỉnh lại là quẹt.
 
 **Dò đường vào ô:** dò xuôi từ ngoài vào ô chật rất khó tìm ra. Xe chạy theo cung tròn nên đi được chiều này thì đi được chiều ngược lại với cùng góc lái. `planIn()` dò từ tư thế đã đỗ (`level.parkIn`) ra tới làn xuất phát, lật ngược lại, rồi nối với chỗ xuất phát bằng một đoạn thẳng và hai cung ngược chiều.
+
+### 10.5. Bài 7: ghép ngang giữa hai xe, đối diện có xe đỗ
+
+`level7()`, số đo ở `KERBSIDE`. Yêu cầu của chủ repo: đường ghép tốt nhất luôn cách mọi vật cản ít nhất **0,5 m** (`level.keep`), tính cả gương của xe mình và xe đỗ.
+
+Ảnh có tỉ lệ khoảng 130 đến 150 điểm ảnh/m (đo trên thân xe, sai số chừng ±0,3 m). Lối đi và ô phải nới so với ảnh:
+
+| Kích thước | Trong ảnh | Trong game |
+| :--- | :--- | :--- |
+| Lối đi giữa hai hàng xe | khoảng 2,8 m | 4,2 m |
+| Khoảng trống giữa hai xe trắng | khoảng 6,6 m | 7,0 m |
+| Vạch vàng tới sườn xe đen | khoảng 0,8 m | 0,8 m |
+
+Khoảng cách lớn nhất giữ được khi ghép một lần lùi, dò mọi góc chếch, đoạn thẳng và chỗ dừng (0 là không ghép được):
+
+| Ô \ lối đi | 2,8 m | 3,4 m | 3,6 m | 3,8 m | 4,0 m | 4,2 m | 4,4 m |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 6,3 m | 0 | 0,15 | 0,15 | 0,15 | 0,15 | 0,15 | 0,15 |
+| 6,65 m | 0 | 0,20 | 0,30 | 0,39 | 0,44 | 0,44 | 0,44 |
+| 7,0 m | 0 | 0,20 | 0,30 | 0,39 | 0,50 | **0,60** | 0,60 |
+| 7,3 m | 0 | 0,20 | 0,30 | 0,39 | 0,50 | 0,60 | 0,71 |
+
+Lối 4,0 m và ô 7,0 m vừa đủ 0,5 m nhưng không còn chỗ cho sai số, nên lấy 4,2 m.
+
+Dịch ngang khi lùi chữ S, dùng để chọn khoảng cách tới xe bên phải lúc dừng (`t`: góc chếch, `s`: đoạn lùi thẳng):
+
+```
+dịch ngang = 2 · Rmin · (1 − cos t) + s · sin t      t = 36°, s = 2,2 m → 2,70 m
+```
+
+Bài có ba vị trí bắt đầu (`STARTS7`; mở thẳng bằng `?bai=7&tu=trai`, `phai` hoặc `ra`). Đường lái khi đi từ trái:
+
+| Chặng (`level.way`) | Quãng | Lệch | Chỗ hẹp nhất |
+| :--- | :--- | :--- | :--- |
+| 1. Tiến thẳng, sườn cách xe trắng 0,9 m, đuôi ngang đuôi xe trắng trước | 16,7 m | 0° | 0,60 m |
+| 2. Lùi, hết lái phải | 2,3 m | 36° | 0,62 m |
+| 3. Lùi thẳng | 2,2 m | 36° | 0,62 m |
+| 4. Lùi, hết lái trái | 2,3 m | 0° | 0,61 m |
+
+Lệch 5 cm ở một chặng còn cách ít nhất 0,55 m, lệch 10 cm còn 0,49 m; cả hai vẫn gọn trong ô. Lái thử bằng `simulation.js`: 100 điểm, đổi số 1 lần.
+
+**Đi từ phải vào:** ô nằm bên trái, đường lái đối xứng qua giữa ô: tiến 15 m, lùi hết lái trái 2,3 m, lùi thẳng 2,2 m, lùi hết lái phải 2,3 m. Chỗ hẹp nhất 0,60 m; lệch 5 cm còn 0,55 m. Xe đỗ quay đầu ngược với hai xe trắng và mũi tên của làn. Ngoài đường hai chiều thì phải đỗ bên phải theo chiều đi, nên vị trí này chỉ để tập ghép bên trái.
+
+**Từ trong ô đi ra:** xe đỗ chính giữa ô, trước và sau đều hở 1,29 m.
+
+| Chặng | Quãng |
+| :--- | :--- |
+| 1. Lùi thẳng | 0,65 m |
+| 2. Tiến, hết lái trái | 2,3 m |
+| 3. Tiến thẳng | 2,2 m |
+| 4. Tiến, hết lái phải | 2,2 m |
+| 5. Tiến thẳng vào ô đích | 2,9 m |
+
+Chỗ hẹp nhất cả đường 0,62 m; lệch 5 cm ở một chặng còn 0,53 m, lệch 10 cm còn 0,42 m.
+
+Xe máy (`PARKED.scooter`): Honda Vision 110, dài 1,925 × rộng 0,686 × cao 1,125 m theo Honda Anh; chiều dài cơ sở 1,28 m, bán kính bánh và nhô đầu là ước lượng. Hai xe đen, hai xe trắng dùng số đo Mercedes E, xe kem dùng số đo GLE (nhận dạng bằng mắt, không chắc đúng loại).
+
+Khác với ảnh: hàng xe bên trái quay đầu ngược chiều xe mình, vì nằm bên kia vạch vàng (theo cách chủ repo đã sửa ở bài 6).
+
+`level.way` là đường lái chuẩn khai báo sẵn: `tools/tam-nhin.mjs` đo đúng đường đó thay vì tự dò, và in thêm khoảng cách còn lại khi lái lệch. Dùng khi đường máy dò ra không giống cách người lái làm.
 
 ## 11. Camera lùi
 
