@@ -6,7 +6,9 @@ import { Mesh, lerp } from "./mesh.js";
    vừa trùng vạch dừng thì đầu xe còn cách vạch khoảng 0,3 m (bài thi cho phép 0,5 m). Đổi eye hay mirror thì phải tính lại mức này. */
 function cabin(spec) {
   const cowl = spec.wb - 0.42, roofF = cowl - 0.72;
-  return { cowl, roofF, roofR:0.2, tail:-0.42, belt:0.95, roof:spec.H || 1.47, ...spec.shape, eye:[roofF-0.45, 1.21, -0.37], mirror:[spec.wb - MIRROR_BACK, 0.995, spec.W/2 + 0.14] };
+  const S = { cowl, roofF, roofR:0.2, tail:-0.42, belt:0.95, roof:spec.H || 1.47, ...spec.shape };
+  // doorB: tim cột giữa ở chân kính, ngang tựa lưng ghế trước; doorQ: thanh chia kính ở cuối cửa sau
+  return { ...S, doorB:S.roofF - (spec.doors === 2 ? 0.75 : 0.57), doorQ:S.tail + 0.48, eye:[roofF-0.45, 1.21, -0.37], mirror:[spec.wb - MIRROR_BACK, 0.995, spec.W/2 + 0.14] };
 }
 
 // Mặt trên thân xe (nắp ca-pô, hông, cốp) ở vị trí dọc u; phần giữa xe còn vồng thêm 0,035 m
@@ -43,9 +45,9 @@ function buildBody(m, spec, col) {
   for (const s of [-1,1]) {  // ốp sườn, khe cửa, tay nắm
     const v0 = s*(w-0.02), v1 = s*(w+0.006);
     m.box(0.44,spec.wb-0.44,0.27,0.42,v0,v1,"#1d1f23");
-    for (const u of two ? [C.roofF-0.75, C.cowl] : [C.tail+0.55, C.roofF-0.75, C.cowl]) m.box(u,u+0.012,Math.max(0.42,bot(u)+0.01,bot(u+0.012)+0.01),B-0.05,v0,s*(w+0.002),"#24262b");      // khe cửa dừng trên hốc bánh
+    for (const u of two ? [C.doorB, C.cowl] : [C.doorQ, C.doorB, C.cowl]) m.box(u,u+0.012,Math.max(0.42,bot(u)+0.01,bot(u+0.012)+0.01),B-0.05,v0,s*(w+0.002),"#24262b");      // khe cửa dừng trên hốc bánh
     m.use("white", 0.8);
-    for (const u of two ? [C.roofF-0.62] : [C.tail+0.66, C.roofF-0.62]) m.box(u,u+0.15,B-0.17,B-0.14,v0,s*(w+0.025),"#d9dde2");
+    for (const u of two ? [C.doorB+0.13] : [C.doorQ+0.12, C.doorB+0.13]) m.box(u,u+0.15,B-0.17,B-0.14,v0,s*(w+0.025),"#d9dde2");
     m.use("white", 0);
   }
 }
@@ -64,8 +66,8 @@ function buildParked(m, spec, col, roofCol = col) {
     // Cột giữa và thanh chia ô kính cuối: dải đen ốp sát mặt kính. rows: [độ cao 0..1, u mép sau, u mép trước]
     const side = k => s*((k < 0.55 ? lerp(w-0.07, w-0.13, k/0.55) : lerp(w-0.13, wi, (k-0.55)/0.45)) + 0.006), zk = k => { const mid = lerp(B,H,0.55); return k < 0.55 ? lerp(B-0.02, mid, k/0.55) : lerp(mid, H-0.03, (k-0.55)/0.45); };
     const band = (u0, u1, hw0, hw1, c = "#0c0d0f") => m.use("white", 0.5).loft([0,0.55,1].map(k => { const u = lerp(u0,u1,k), hw = lerp(hw0,hw1,k), z = zk(k), v = side(k); return [[u-hw,z,v-s*0.02],[u-hw,z,v],[u,z,v+s*0.002],[u+hw,z,v],[u+hw,z,v-s*0.02]]; }), c);
-    band(C.roofF-0.745, C.roofF-0.79, 0.055, 0.045);
-    if (spec.doors !== 2) band(C.tail+0.57, Math.max(C.tail+0.6, C.roofR+0.12), 0.03, 0.02);
+    band(C.doorB, C.doorB-0.045, 0.055, 0.045);
+    if (spec.doors !== 2) band(C.doorQ+0.02, Math.max(C.doorQ+0.05, C.roofR+0.12), 0.03, 0.02);
     for (const k of [0.03, 0.97]) m.use("white", 0.3).tube([[lerp(C.tail,C.roofR,k)+0.1,zk(k),side(k)],[lerp(C.cowl,C.roofF,k)-0.1,zk(k),side(k)]], 0.011, "#0c0d0f", 5);       // gioăng chân kính và mép nóc
     m.use("white", 0.9);
     m.blob([mu, B+0.08, s*(w+mo-0.13)], 0.07, 0.08, 0.13, col);

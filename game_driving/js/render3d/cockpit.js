@@ -133,7 +133,7 @@ const roundRing = (pt, hx, hy, p = 0.4, n = 24) => Array.from({length:n}, (_,i) 
   return pt(Math.sign(x)*Math.pow(Math.abs(x),p)*hx, Math.sign(y)*Math.pow(Math.abs(y),p)*hy); });
 
 // Vị trí dọc xe: b = tim cột B, q = thanh chia kính cửa sau với ô kính tam giác (trùng khe cửa vẽ ở vỏ xe, car.js)
-const doorCuts = spec => { const C = cabin(spec); return { b:C.roofF-0.79, q:C.tail+0.52 }; };
+const doorCuts = spec => { const C = cabin(spec); return { b:C.doorB, q:C.doorQ }; };
 // Chân cột A theo chiều dọc xe: trước tâm gương hông chừng 0,25 m như sedan thật
 const pillarFoot = spec => cabin(spec).mirror[0] + 0.25;
 // Hai cửa mỗi bên. Ốp cửa: thân cửa, nẹp bạc, hốc tay mở, tựa tay có cụm nút kính, loa
@@ -143,18 +143,18 @@ function buildDoors(m, spec, face) {
     // out: lùi vào thành xe chừng này so với mặt cửa
     const lining = (us, col, out = 0) => m.use("leather", -2).loft(us.map(u => [[u,B+0.005,s*(w-0.06)],[u,B,s*(w-0.11+out)],[u,B-0.06,s*(w-0.14+out)],[u,B-0.22,s*(w-0.12+out)],[u,B-0.42,s*(w-0.115+out)],[u,0.3,s*(w-0.1+out)]]), col);
     const D = doorCuts(spec), b0 = D.b-0.05, b1 = D.b+0.05, q0 = D.q-0.03;
-    lining([b1, E[0]-0.1, E[0]+0.3, face+0.13, pillarFoot(spec)+0.03], "#43474e");       // cửa trước
+    lining([b1, lerp(b1,E[0]+0.3,0.5), E[0]+0.3, face+0.13, pillarFoot(spec)+0.03], "#43474e");       // cửa trước
     lining([q0, lerp(q0,b0,0.5), b0], "#43474e");                         // cửa sau
     lining([C.tail, q0-0.012], "#33363c");                                // ốp cố định sau cửa sau
     lining([q0-0.15, b1+0.1], "#0d0e10", 0.008);                          // khe cửa và chân cột B
     lining([b0+0.012, b1-0.012], "#25272c", 0.004);
-    m.use("white", -2).tube([[E[0]-0.2,B-0.012,s*(w-0.085)],[pillarFoot(spec),B-0.008,s*(w-0.085)]], 0.014, "#0d0e10", 6);
+    m.use("white", -2).tube([[D.b,B-0.012,s*(w-0.085)],[pillarFoot(spec),B-0.008,s*(w-0.085)]], 0.014, "#0d0e10", 6);
     // Mặt cửa nghiêng nhẹ: khoảng cách ngang của mặt cửa ở độ cao z
     const skin = z => w - 0.14 + Math.max(0, B-0.06-z)*0.125, on = (z, off) => s*(skin(z) - off);
     const plate = (u, z, hu, hz, off, col, mat, thick = 0.006) => m.use("white", mat).loft([[hu,hz,0],[hu,hz,thick],[hu-0.003,hz-0.003,thick+0.002],[0.001,0.001,thick+0.002]].map(([a,b,d]) => roundRing((x,y) => [u+x, z+y, on(z+y, off+d)], a, b, 0.5)), col, true);
     // Nẹp bạc phẳng chạy dọc cửa, bám sát mặt cửa
     const strip = (u0, z0, u1, z1, hz) => { for (const [a,b] of [[-hz,hz]]) m.use("white", 0.5).quad([u0,z0+a,on(z0+a,0.005)],[u1,z1+a,on(z1+a,0.005)],[u1,z1+b,on(z1+b,0.005)],[u0,z0+b,on(z0+b,0.005)], SILVER); };
-    strip(E[0]-0.16, B-0.092, face-0.05, B-0.078, 0.005);
+    strip(b1+0.02, B-0.092, face-0.05, B-0.078, 0.005);
     strip(q0+0.04, B-0.098, b0-0.03, B-0.094, 0.005);
     // Hốc tay mở cửa: đế đen bóng viền bạc, lẫy bạc gắn bản lề ở đầu trước
     for (const hu of [E[0]+0.44, b0-0.15]) { const hz = B-0.148;
@@ -163,7 +163,7 @@ function buildDoors(m, spec, face) {
       .map(([du,z,v,off]) => roundRing((x,y) => [hu+du, hz+x, on(hz, off+y)], z, v, 0.6, 14)), "#cfd3d9", true); }
     // Tựa tay bọc da liền thân cửa
     const at = B-0.262, inner = 0.245;
-    for (const [a0, a1] of [[E[0]-0.2, E[0]+0.62], [q0+0.03, b0-0.02]]) {
+    for (const [a0, a1] of [[b1+0.02, E[0]+0.62], [q0+0.03, b0-0.02]]) {
     m.use("leather", -2).loft([[a0,0.3],[a0+0.03,0.85],[a0+0.12,1],[a1-0.2,1],[a1-0.05,0.75],[a1,0.25]].map(([u,k]) => { const v = o => s*(w - 0.115 - (o-0.115)*k);
       return [[u,at+0.004,v(0.115)],[u,at,v(inner-0.02)],[u,at-0.012,v(inner)],[u,at-0.05,v(inner-0.004)],[u,at-0.085,v(inner-0.05)],[u,at-0.11,v(0.115)]]; }), "#53575f");
     m.use("white", -2).tube([[a0+0.1,at-0.002,s*(w-inner+0.012)],[a1-0.2,at-0.002,s*(w-inner+0.012)]], 0.0014, "#b6bbc3", 4); }    // đường chỉ
@@ -174,7 +174,7 @@ function buildDoors(m, spec, face) {
     for (const [du,dv] of driver ? [[-0.045,-0.014],[-0.045,0.014],[-0.005,-0.014],[-0.005,0.014]] : [[0,0]]) top(pu+du, pv+dv, 0.015, 0.0095, 0.004, 0.01, "#4c5058", -2);
     if (driver) { top(pu+0.048, pv, 0.02, 0.02, 0.004, 0.009, "#3b3e45", -2); top(pu+0.048, pv, 0.009, 0.009, 0.009, 0.014, "#6b7079", -2); }     // núm chỉnh gương
     top(b0-0.2, pv, 0.04, 0.03, 0, 0.004, GLOSS, 0.3); top(b0-0.2, pv, 0.015, 0.0095, 0.004, 0.01, "#4c5058", -2);                    // nút kính cửa sau
-    top(E[0], pv, 0.055, 0.02, 0, 0.0015, "#0d0e10", -2);                                                                       // hốc kéo cửa
+    top(E[0]+0.08, pv, 0.055, 0.02, 0, 0.0015, "#0d0e10", -2);                                                                       // hốc kéo cửa
     // Loa
     const su = E[0]+0.62, sz = 0.47, disc = (r, off) => Array.from({length:24}, (_,k) => { const t = k/24*2*Math.PI; return [su+r*Math.cos(t), sz+r*Math.sin(t), s*(w-0.108-off)]; });
     m.use("white", -2).loft([disc(0.085,0), disc(0.085,0.01), disc(0.076,0.012), disc(0.07,0.006), disc(0.001,0.006)], "#24262a", true);
