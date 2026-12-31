@@ -13,7 +13,7 @@ const PARKED = {
   gle:    { name:"SUV cỡ lớn (Mercedes GLE)", L:4.924, W:1.947, H:1.797, wb:2.995, tr:1.65, fo:0.925, r:0.38, mirrorOut:0.105,
             shape:{ belt:1.14, cowl:2.62, roofF:1.75, roofR:-0.5, tail:-0.88 } },
   eclass: { name:"Sedan cỡ lớn (Mercedes E)", L:4.94, W:1.872, H:1.481, wb:2.939, tr:1.6, fo:0.84, r:0.34, mirrorOut:0.1 },
-  miniev: { name:"Xe điện mini (Wuling Mini EV)", L:2.917, W:1.493, H:1.621, wb:1.94, tr:1.29, fo:0.44, r:0.27, mirrorOut:0.1,
+  miniev: { name:"Xe điện mini (Wuling Mini EV)", L:2.917, W:1.493, H:1.621, wb:1.94, tr:1.29, fo:0.44, r:0.27, mirrorOut:0.1, doors:2,
             shape:{ belt:0.98, cowl:1.86, roofF:1.3, roofR:-0.3, tail:-0.46 } },
   scooter:{ name:"Xe tay ga (Honda Vision)", moto:true, L:1.925, W:0.686, H:1.125, wb:1.28, tr:0, fo:0.3, r:0.27, mirrorOut:0 },
 };
