@@ -95,9 +95,12 @@ python3 tools/course_shape.py && node tools/sahinh.mjs
 | trên 0,01 m | đè vạch |
 | trên 0,2 m | leo vỉa hè, bị đình chỉ |
 
-- Tính từ mép phần đường ra: vạch trắng rộng 0,1 m (0 đến 0,1), rồi bó vỉa rộng 0,2 m (0,2 đến 0,4). Vì vậy mức leo vỉa là 0,2 m.
+- Tính từ mép phần đường ra: vạch mép rộng 0,1 m (0 đến 0,1), rồi bó vỉa rộng 0,3 m (0,2 đến 0,5). Vì vậy mức leo vỉa là 0,2 m.
 - Đè vạch liền giữa hai làn được tính là đè vạch, không tính là leo vỉa.
 - Va chạm dùng hình thân xe cộng hai hộp gương hông. Vị trí gương lấy theo `MIRROR_BACK`, nên đổi vị trí gương là đổi cả va chạm.
+
+- Hình vẽ ở `render/ground.js`, dùng chung cho bản đồ và cảnh 3D: bó vỉa đỏ trắng (khoang đỏ 0,95 m, trắng 1,35 m), vạch mép vàng. QCVN 15:2026 mục 2.1.9 quy định vạch giới hạn **màu trắng**; để vàng theo ảnh chủ repo đưa, đổi hằng số `EDGE` là về trắng.
+- Bài 1 và 2: góc lồi của bó vỉa bo tròn quanh góc đường nên vẫn cách đường 0,2 m; góc lõm giữ vuông vì cách chấm tính theo góc vuông.
 
 ## 5. Chấm điểm
 

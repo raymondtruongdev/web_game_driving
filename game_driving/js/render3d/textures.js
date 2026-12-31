@@ -1,3 +1,4 @@
+import { paintAsphalt, paintGrass } from "../render/ground.js";
 import { EX } from "../levels/course/names.js";
 import { gl, tex } from "./gl.js";
 import { G, car } from "../state.js";
@@ -25,8 +26,8 @@ function speckle(c, w, h, base, count, lo, hi, size) {
 }
 function makeTextures() {
   canvasTex("white", 4, 4, c => { c.fillStyle = "#fff"; c.fillRect(0,0,4,4); });
-  canvasTex("asphalt", 512, 512, (c,w,h) => { speckle(c,w,h,"112,115,121",20000,-0.18,0.14,2.5); speckle2(c,w,h,40,26,0.05); });
-  canvasTex("grass", 512, 512, (c,w,h) => { speckle(c,w,h,"96,128,62",30000,-0.3,0.18,3); speckle2(c,w,h,60,40,0.1); });
+  canvasTex("asphalt", 1024, 1024, paintAsphalt);
+  canvasTex("grass", 512, 512, paintGrass);
   canvasTex("concrete", 256, 256, (c,w,h) => speckle(c,w,h,"232,232,230",7000,-0.14,0.2,3));
   canvasTex("leather", 256, 256, (c,w,h) => speckle(c,w,h,"226,226,230",9000,-0.2,0.2,2));
   canvasTex("leaf", 256, 256, (c,w,h) => { speckle(c,w,h,"78,120,52",1500,-0.3,0.2,9);

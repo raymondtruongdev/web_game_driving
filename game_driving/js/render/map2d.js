@@ -1,8 +1,9 @@
 import { collides, inTarget, startPose } from "../core/level.js";
 import { D2R, MIRROR_BACK, ackermann, advance, bodyPoly, rect, steerAngle, toWorld } from "../core/vehicle.js";
-import { ZONES_2D } from "../levels/course/decals.js";
+import { ZONES_TINT } from "../levels/course/decals.js";
 import { courseLights, lightPhase } from "../levels/course/lights.js";
 import { G, car, level, view } from "../state.js";
+import { EDGE, TILE_M, edgeStrips, kerbBlocks, paintAsphalt, paintGrass, underKerb } from "./ground.js";
 import { $ } from "../ui/dom.js";
 
 const mapCv = $("map"), ctx = mapCv.getContext("2d");
@@ -65,18 +66,39 @@ function drawCar(c, spec, p, d, color, trainee) {
   c.restore();
 }
 
+// Vân nền ở ba cỡ: thu nhỏ bản đồ thì dùng ảnh nhỏ hơn, khỏi rối hạt
+const patterns = {};
+function ground(c, name) {
+  const k = c.getTransform(), px = Math.hypot(k.a, k.b)*TILE_M[name], size = [512, 128, 32].reduce((a, b) => b >= px*0.8 ? b : a, 512), id = name + size;
+  if (!patterns[id]) {
+    let cv = document.createElement("canvas"); cv.width = cv.height = 512; (name === "grass" ? paintGrass : paintAsphalt)(cv.getContext("2d"), 512, 512);
+    while (cv.width > size) { const s = document.createElement("canvas"); s.width = s.height = cv.width/2; s.getContext("2d").drawImage(cv, 0, 0, s.width, s.width); cv = s; }
+    patterns[id] = c.createPattern(cv, "repeat"); patterns[id].setTransform(new DOMMatrix().scale(TILE_M[name]/size));
+  }
+  return patterns[id];
+}
+// Đường nét của mặt bằng không đổi nên gom thành Path2D một lần cho mỗi bài
+const outlines = new WeakMap();
+function roadPaths(L) {
+  let P = outlines.get(L); if (P) return P;
+  const ring = (path, q) => { q.forEach(([x,y],i) => i ? path.lineTo(x,y) : path.moveTo(x,y)); path.closePath(); }, strip = (path, q) => ring(path, [...q.map(p => p[0]), ...q.map(p => p[1]).reverse()]);
+  P = { grass:new Path2D(), kerb:new Map(), shade:new Path2D(), edge:new Path2D(), zones:[] };
+  for (const q of L.grass || []) ring(P.grass, q);
+  for (const { c, q } of kerbBlocks(L)) { if (!P.kerb.has(c)) P.kerb.set(c, new Path2D()); strip(P.kerb.get(c), q); q.forEach(([a],i) => i ? P.shade.lineTo(...a) : P.shade.moveTo(...a)); }
+  for (const s of edgeStrips(L)) strip(P.edge, s);
+  for (const z of L.shape?.zones || []) { const p = new Path2D(); z.rings.forEach(q => ring(p, q)); P.zones.push([p, ZONES_TINT[z.cls]]); }
+  outlines.set(L, P); return P;
+}
 function drawWorld(c, overlays) {
   const L = level;
-  c.fillStyle = L.course ? "#4b4f56" : L.region ? "#6f8f55" : "#565b63"; c.fillRect(0,0,L.w,L.h);
-  if (!L.region) {
-    c.strokeStyle = "#ffffff0b"; c.lineWidth = 0.03;
-    for (let y = 0.2; y < L.h; y += 0.2) { c.beginPath(); c.moveTo(0,y); c.lineTo(L.w,y); c.stroke(); }
-  } else if (L.course) {
-    const fill = (rings, col) => { c.beginPath(); for (const q of rings) { q.forEach(([x,y],i) => i ? c.lineTo(x,y) : c.moveTo(x,y)); c.closePath(); } c.fillStyle = col; c.fill("evenodd"); };
-    fill(L.grass, "#3f9b4f");
-    for (const z of L.shape.zones) fill(z.rings, ZONES_2D[z.cls]);
-  } else {
-    for (const q of L.region.polys) { poly(c, q, "#62666e"); }
+  const road = L.region && roadPaths(L);
+  c.fillStyle = ground(c, L.region && !L.course ? "grass" : "asphalt"); c.fillRect(0,0,L.w,L.h);
+  if (L.course) {
+    c.fillStyle = ground(c, "grass"); c.fill(road.grass, "evenodd");
+    for (const [p, col] of road.zones) { c.fillStyle = col; c.fill(p, "evenodd"); }
+  } else if (L.region) {
+    // nhựa phủ ra tới mép trong bó vỉa
+    const tar = ground(c, "asphalt"); for (const q of L.region.polys) poly(c, underKerb(q), tar);
   }
   for (const q of L.decals) poly(c, q.pts, q.c);
   for (const b of L.buildings || []) {
@@ -93,8 +115,12 @@ function drawWorld(c, overlays) {
     poly(c, [[1.4,0],[0.6,-0.55],[0.6,-0.18],[-0.8,-0.18],[-0.8,0.18],[0.6,0.18],[0.6,0.55]], "#ffffff55"); c.restore();
   }
   const segs = (list, col, w) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = "round"; c.beginPath(); for (const [a,b] of list) { c.moveTo(...a); c.lineTo(...b); } c.stroke(); c.lineCap = "butt"; };
-  segs(L.lines, L.course ? "#ffffff" : L.lineColor || "#eef0ee", L.course ? 0.18 : 0.1);
-  if (L.kerbs) segs(L.kerbs, "#c9c6bb", 0.2);
+  segs(road ? L.laneMarks : L.lines, L.lineColor || "#f4f4f0", L.course ? 0.18 : 0.1);
+  if (road) {
+    c.fillStyle = EDGE; c.fill(road.edge);
+    c.strokeStyle = "#0000004d"; c.lineWidth = 0.12; c.stroke(road.shade);             // bóng dưới chân bó vỉa
+    for (const [col, p] of road.kerb) { c.fillStyle = col; c.fill(p); }
+  }
   if (G.onLine) segs(L.touch, "#ffb020", 0.1);
   if (L.course) {
     for (const [n,bx,by0,h,off] of L.boards) { const [x,by] = toWorld({ x:bx, y:by0, h:h*D2R }, 0, off || L.half + 1.8);

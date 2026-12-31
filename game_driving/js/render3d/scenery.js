@@ -10,7 +10,7 @@ function buildStatic() {
   const L = level, m = new Mesh(), W = L.w, H = L.h;
   const rnd = i => { const x = Math.sin(i*127.1 + 311.7)*43758.5453; return x - Math.floor(x); };
   const slab = (x0,x1,y0,y1,h,col) => m.flat([[x0,y0],[x1,y0],[x1,y1],[x0,y1]], h, col);
-  m.use("grass"); slab(-120,W+120,-120,H+120,-0.04,"#ffffff");
+  m.use("grass"); slab(-120,W+120,-120,H+120,-0.04,"#d9dacb");
   if (!L.region) { m.use("asphalt"); slab(-7,W+9,-1.6,H+1.6,-0.012,"#c4c7cf"); slab(0,W,0,H,-0.006,"#ffffff"); }
   const seg = (a,b,wd,h,col) => { const n = V3.norm([-(b[1]-a[1]), b[0]-a[0], 0]), o = [n[0]*wd/2, n[1]*wd/2];
     m.flat([[a[0]+o[0],a[1]+o[1]],[b[0]+o[0],b[1]+o[1]],[b[0]-o[0],b[1]-o[1]],[a[0]-o[0],a[1]-o[1]]], h, col); };

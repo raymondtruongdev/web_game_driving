@@ -38,11 +38,13 @@ const PAINT = ["#eef0f2","#23262b","#b9c2cc","#2f5d8a","#eef0f2","#6b7078"];
 function makeLevel(o) {
   const lv = { w:20, h:14, cars:[], lines:[], curbs:[], touch:[], labels:[], ...o };
   lv.cars.forEach((c, i) => { c.color ||= PAINT[i % PAINT.length]; c.spec ||= CARS.sedan; });
-  if (lv.region && !lv.shape) { lv.lines = outline(lv.region, 0.05); lv.kerbs = outline(lv.region, 0.3); lv.touch = []; }
+  if (lv.region && !lv.shape) { lv.lines = lv.edges = outline(lv.region, 0.05); lv.laneMarks = []; lv.kerbs = outline(lv.region, 0.3); lv.touch = []; }
   // Sa hình: đường viền có sẵn; phần tử thứ ba của mỗi vạch là bề rộng
   if (lv.shape) {
     lv.dividers = lv.shape.dividers.flatMap(p => p.slice(1).map((b, i) => [p[i], b, DIVIDER]));
-    lv.lines = [...ringEdges(lv.shape.lines), ...lv.dividers, ...lv.shape.dashes.map(([a, b]) => [a, b, DIVIDER])];   // vạch đứt được phép đè
+    // edges: vạch mép đường (vàng); laneMarks: vạch giữa các làn (trắng), vạch đứt được phép đè
+    lv.edges = ringEdges(lv.shape.lines); lv.laneMarks = [...lv.dividers, ...lv.shape.dashes.map(([a, b]) => [a, b, DIVIDER])];
+    lv.lines = [...lv.edges, ...lv.laneMarks];
     lv.kerbs = ringEdges(lv.shape.kerbs);
     lv.grass = [box2(0, 0, lv.w, lv.h), ...lv.shape.kerbs];     // cỏ: cả sân trừ phần trong bó vỉa
   }

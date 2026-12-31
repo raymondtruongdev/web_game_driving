@@ -4,6 +4,9 @@ import { boxLocal } from "../../core/vehicle.js";
 const ZONES = { B:"#9aa0aa", C:"#8f8069", H:"#ffffff" };
 const ZONES_2D = { B:"#747a84", C:"#6b6259", H:"#f4f4f0" };
 
+// Trên bản đồ 2D: phủ mờ lên nền nhựa để vẫn thấy vân
+const ZONES_TINT = { B:"#c3d2ea30", C:"#8a5a2055", H:"#f4f4f0" };
+
 // Mặt cầu dốc: bê tông, phần đỉnh sáng hơn
 const HILL = { ramp:"#a8a498", top:"#bab6aa" };
 
@@ -38,4 +41,4 @@ function courseDecals(L) {
   return out;
 }
 
-export { HILL, ZONES, ZONES_2D, courseDecals };
+export { HILL, ZONES, ZONES_2D, ZONES_TINT, courseDecals };

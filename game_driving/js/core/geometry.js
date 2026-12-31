@@ -62,11 +62,11 @@ function outDist(region, x, y) {
 function outline(region, d) {
   const out = [];
   const emit = (a, b, n, off) => {        // đoạn a-b dịch theo pháp tuyến n
-    const len = Math.hypot(b[0]-a[0], b[1]-a[1]), k = Math.max(1, Math.ceil(len/0.3));
+    const len = Math.hypot(b[0]-a[0], b[1]-a[1]), k = Math.max(1, Math.ceil(len/0.02)); let open = null;      // dò từng 2 cm để hai cạnh gặp nhau đúng góc, rồi gộp lại thành đoạn dài
     for (let i = 0; i < k; i++) {
       const P = t => [a[0]+(b[0]-a[0])*t + n[0]*off, a[1]+(b[1]-a[1])*t + n[1]*off];
       const p = P(i/k), q = P((i+1)/k);
-      if (outDist(region, (p[0]+q[0])/2, (p[1]+q[1])/2) >= d - 0.02) out.push([p,q]);
+      if (outDist(region, (p[0]+q[0])/2, (p[1]+q[1])/2) >= d - 0.005) { if (open) open[1] = q; else out.push(open = [p,q]); } else open = null;
     }
   };
   for (const p of region.polys) for (let i = 0; i < p.length; i++) {

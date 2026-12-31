@@ -2,15 +2,16 @@ import { trapezoids } from "../core/geometry.js";
 import { heightAt } from "../core/level.js";
 import { toWorld } from "../core/vehicle.js";
 import { HILL, ZONES } from "../levels/course/decals.js";
+import { EDGE, edgeStrips, kerbBlocks, underKerb } from "../render/ground.js";
 
 /* --- Đường theo vùng (bài sát hạch), có dốc --- */
 function buildRoads(m, L) {
   const at = (q, lift) => [q[0], heightAt(L, q[0], q[1]) + lift, q[1]];
   m.use("asphalt", 0);
-  for (const q of L.region.polys) m.flat(q, -0.006, "#ffffff");
+  for (const q of L.region.polys) m.flat(underKerb(q), -0.006, "#ffffff");
   if (L.shape) {
     m.flat([[0,0],[L.w,0],[L.w,L.h],[0,L.h]], -0.015, "#e6e8ec");     // nền sân trải nhựa
-    m.use("grass", 0); for (const q of trapezoids(L.grass)) m.flat(q, 0.12, "#ffffff");
+    m.use("grass", 0); for (const q of trapezoids(L.grass)) m.flat(q, 0.12, "#d9dacb");
     m.use("asphalt", 0); for (const z of L.shape.zones) for (const q of trapezoids(z.rings)) m.flat(q, 0.003, ZONES[z.cls]);
   }
   // Sơn mặt đường
@@ -28,8 +29,14 @@ function buildRoads(m, L) {
     if (hi - lo > 0.05) for (const [i,j] of [[0,1],[3,2]]) m.quad(at(p[i],lo), at(p[j],lo), at(p[j],hi), at(p[i],hi), col);
   };
   m.use("concrete", 0);
-  for (const [a,b,w] of L.lines) band(a, b, w || 0.1, 0.008, 0.009, "#ffffff");     // QCVN 15: vạch giới hạn trắng, rộng 0,1 m
-  for (const [a,b] of L.kerbs) band(a, b, 0.2, 0, 0.15, "#d9d6cc");
+  for (const [a,b,w] of L.laneMarks) band(a, b, w || 0.1, 0.008, 0.009, "#ffffff");
+  for (const s of edgeStrips(L)) for (let i = 1; i < s.length; i++) m.quad(at(s[i-1][0],0.009), at(s[i][0],0.009), at(s[i][1],0.009), at(s[i-1][1],0.009), EDGE);
+  // Bó vỉa đỏ trắng, mép trên vát nhẹ
+  const mix = (p, q, t) => [p[0]+(q[0]-p[0])*t, p[1]+(q[1]-p[1])*t];
+  for (const { c, q } of kerbBlocks(L)) for (let i = 1; i < q.length; i++) {
+    const row = ([a, b]) => [at(a,0), at(a,0.12), at(mix(a,b,0.12),0.15), at(mix(a,b,0.88),0.15), at(b,0.12), at(b,-0.03)], A = row(q[i-1]), B = row(q[i]);
+    for (let k = 1; k < A.length; k++) m.quad(A[k-1], B[k-1], B[k], A[k], c);
+  }
   if (L.hill) buildBridge(m, L.hill);
 }
 

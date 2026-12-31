@@ -8,7 +8,7 @@ const rgb = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16)/255);
 const SUN = V3.norm([-0.45, 0.78, 0.42]);
 const lerp = (a,b,t) => a + (b-a)*t;
 /* --- Lưới: gom theo vân (texture). mat > 0: độ bóng, 0: mờ, -1: tự phát sáng, -2: nội thất, -3: trời --- */
-const TILE = { white:1, asphalt:4, grass:5, concrete:3, leaf:1.6, facade:3, leather:0.35 };
+const TILE = { white:1, asphalt:10, grass:5, concrete:3, leaf:1.6, facade:3, leather:0.35 };
 function Mesh() { this.g = {}; this.t = "white"; this.m = 0; }
 Mesh.prototype.use = function(t = "white", m = 0) { this.t = t; this.m = m; return this; };
 Mesh.prototype.vert = function(p, n, col, uv) {
