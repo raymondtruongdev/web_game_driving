@@ -1,12 +1,59 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#14171c;color:#e8eaed;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;user-select:none}
-header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 12px;background:#1d2128;border-bottom:1px solid #2c323c;font-size:13px}
-header b{font-size:15px}
-#home{color:#e8eaed;text-decoration:none;background:#2a303a;border:1px solid #3b4350;border-radius:6px;padding:5px 9px}
-#home:hover{background:#353d49}
 select,button{background:#2a303a;color:#e8eaed;border:1px solid #3b4350;border-radius:6px;padding:5px 9px;font:inherit;cursor:pointer}
 button:hover{background:#353d49}
 label{display:flex;gap:5px;align-items:center;cursor:pointer;white-space:nowrap}
+/* Thanh menu: hàng trên chọn bài và lệnh chính, hàng dưới bật tắt nhanh.
+   Ô chọn vẫn là <select>; .seg là nhóm nút điều khiển <select> ẩn bên trong (main.js) */
+header{--line:#2a323e;--line2:#374150;--card:#1c222b;--hover:#252d38;--mute:#98a2b1;--green:#2fbf71;position:relative;z-index:10;background:#151920;border-bottom:1px solid var(--line);font-size:13px}
+header svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+header button>*{pointer-events:none}
+header :focus-visible,header label:has(:focus-visible){outline:2px solid var(--green);outline-offset:2px}
+header select:focus-visible,header .chip input:focus-visible{outline:0}
+.appbar,.toolbar{display:flex;align-items:center;padding:0 12px}
+.appbar{gap:10px;min-height:60px;background:linear-gradient(#1a1f28,#151920)}
+.toolbar{gap:8px 10px;min-height:44px;padding-block:7px;flex-wrap:wrap;background:#12161c;border-top:1px solid var(--line)}
+header .sep{width:1px;height:26px;background:var(--line);flex:none}
+header .spacer{flex:1}
+header .btn{height:38px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 11px;flex:none;border:1px solid transparent;border-radius:9px;background:none;color:#c7ced9;font-weight:500;white-space:nowrap;text-decoration:none}
+header .btn.line{background:var(--card);border-color:var(--line2)}
+header .btn:hover,header .btn[aria-expanded=true]{background:var(--hover);color:#fff}
+header kbd{font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mute);border:1px solid var(--line2);border-bottom-width:2px;border-radius:4px;padding:3px 5px}
+.brand{display:flex;align-items:center;gap:9px;white-space:nowrap}
+.brand b{display:block;font-size:15px;line-height:1.3}
+.brand small,.picker small,.cap{font-size:10px;color:var(--mute);letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}
+.logo{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(145deg,#38d482,#1d8a50);color:#fff}
+.logo svg{width:21px;height:21px}
+.picker{position:relative;display:block;flex:0 1 200px;min-width:90px;height:44px}
+.picker.wide{flex-basis:290px}
+.picker:has(>select[style*="none"]){display:none}
+.picker small{position:absolute;left:11px;top:6px;pointer-events:none}
+.picker svg{position:absolute;right:9px;top:14px;color:var(--mute);pointer-events:none}
+.picker select{width:100%;height:100%;padding:17px 30px 2px 11px;appearance:none;-webkit-appearance:none;background:var(--card);border-color:var(--line);border-radius:10px;font-weight:600;text-overflow:ellipsis}
+.picker select:hover{background:var(--hover);border-color:var(--line2)}
+.seg{display:flex;gap:2px;padding:3px;flex:none;background:#0e1116;border:1px solid var(--line);border-radius:10px}
+.seg select{display:none}
+.seg button{height:32px;display:flex;align-items:center;justify-content:center;padding:0 11px;border:0;border-radius:7px;background:none;color:var(--mute);font-weight:500;white-space:nowrap}
+.seg button:hover{background:none;color:#fff}
+.seg button[aria-pressed=true]{background:var(--hover);color:#fff}
+.seg.mode button[aria-pressed=true]{background:var(--green);color:#06210f;font-weight:600}
+.seg.mode button[data-v=exam][aria-pressed=true]{background:#f0a62f;color:#261800}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{height:30px;gap:7px;padding:0 11px;border:1px solid var(--line);border-radius:20px;color:var(--mute)}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:#4a5465;flex:none}
+.chip:hover{border-color:var(--line2);color:#fff}
+.chip:has(:checked){background:#2fbf7122;border-color:#2fbf7166;color:#e8eaed}
+.chip:has(:checked)::before{background:var(--green)}
+.speed{gap:9px;color:var(--mute)}
+.speed input{width:110px;accent-color:var(--green)}
+.speed b{font-size:13px;color:#e8eaed;min-width:58px;font-variant-numeric:tabular-nums}
+.opts{position:relative;flex:none}
+#opts{display:none;position:absolute;right:0;top:calc(100% + 8px);padding:10px;background:#1a1f27;border:1px solid var(--line2);border-radius:12px;box-shadow:0 18px 50px #000b}
+.opts.open #opts{display:grid;gap:8px}
+@media (max-width:1320px){body:not(.touch) header :is(.tx,.brand div,.btn kbd){display:none}body:not(.touch) .appbar .btn{width:38px;padding:0}}
+@media (max-width:1230px){header .cap,body:not(.touch) .chip kbd{display:none}}
+@media (max-width:900px){body:not(.touch) .appbar{flex-wrap:wrap;gap:8px;padding-block:8px}body:not(.touch) .appbar .sep{display:none}body:not(.touch) .picker{flex:1 1 40%}body:not(.touch) .picker.wide{flex-basis:70%}}
 main{flex:1;display:flex;min-height:0}
 #stage{flex:1;position:relative;min-width:0;min-height:0}
 #stage{display:flex;flex-direction:column}
@@ -123,11 +170,16 @@ body:not(.touch) #task.ex .head{display:none}
 /* Menu nằm dưới khung lái (dọc) hoặc nửa phải (ngang) để thấy ngay lựa chọn đổi màn chơi ra sao. --hint: phần dành cho chữ hướng dẫn */
 .touch.menu{--top:calc(100vw/1.3 + 2px);--left:0px;--hint:calc((100% - var(--top))*.3)}
 .touch.menu header{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:7px 10px;position:fixed;inset:var(--top) 0 var(--hint) var(--left);z-index:20;overflow:auto;padding:8px var(--r) 8px 10px;border-top:1px solid #3b4350}
-.touch.menu header>b{display:none}
-.touch.menu header>*{min-width:0}.touch.menu header select{width:100%}
+/* các hàng tan vào lưới hai cột của menu */
+.touch :is(.appbar,.toolbar,.chips,.opts,#opts){display:contents}
+.touch header :is(.brand,.sep,.spacer,.cap,#btnOpts){display:none}
+.touch.menu header :is(.picker,.seg,.btn,.chip,.speed){min-width:0}
+.touch.menu .chip{height:auto;min-height:38px;white-space:normal;border-radius:10px}
+.touch.menu .seg{grid-column:1/-1}.touch.menu .seg button{flex:1;height:36px}
+.touch.menu header .btn{background:var(--card);border-color:var(--line2)}
 .touch.menu #home{order:-3;justify-self:start}.touch.menu #btnDone{display:block;order:-2;justify-self:end;background:#1f7a45;font-weight:700;padding:8px 26px}
-.touch.menu #selLevel,.touch.menu header label:has(#speed){grid-column:1/-1}.touch.menu :is(#selLevel,#selStart,#selGoal,#selStage){order:-1}
-.touch.menu #speed{width:40%!important;vertical-align:middle}
+.touch.menu .picker{order:-1}.touch.menu .picker.wide,.touch.menu .speed{grid-column:1/-1}
+.touch.menu .speed{min-height:38px}.touch.menu #speed{flex:1;min-width:0}
 .touch.menu aside{display:block!important;position:fixed;inset:auto 0 0 var(--left);height:var(--hint);z-index:20;width:auto;border:0;border-top:1px solid #2c323c}
 .touch.menu aside>:not(#hint){display:none!important}
 .touch #stage.v-driver #topPane{left:var(--l);top:max(8px,env(safe-area-inset-top));width:var(--map);height:var(--map);aspect-ratio:auto;border-width:1px;transition:width .2s,height .2s}

@@ -48,13 +48,27 @@ function reset() {
   if (lv.rules && stage > 1) lv.rules.jumpTo(stage);
 }
 
+// Nhóm nút .seg thay cho <select> ẩn bên trong nó: bấm nút thì đổi <select>, <select> đổi thì sáng nút tương ứng
+function syncSegs() {
+  document.querySelectorAll(".seg").forEach(s => { const v = s.querySelector("select").value; s.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v)); });
+}
+document.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
+  const sel = b.parentElement.querySelector("select"); b.blur();
+  if (sel.value !== b.dataset.v) { sel.value = b.dataset.v; sel.dispatchEvent(new Event("change", { bubbles:true })); }
+});
+// Bảng Tùy chọn: bấm ra ngoài hoặc Esc để đóng
+const optsBox = $("btnOpts").parentElement, setOpts = on => { optsBox.classList.toggle("open", on); $("btnOpts").setAttribute("aria-expanded", on); };
+$("btnOpts").onclick = e => { e.currentTarget.blur(); setOpts(!optsBox.classList.contains("open")); };
+addEventListener("pointerdown", e => { if (!optsBox.contains(e.target)) setOpts(false); }, true);
+addEventListener("keydown", e => { if (e.key === "Escape") setOpts(false); });
+
 function drawTaskPanel() {
   drawFaults(); if (level.rules) level.rules.drawTask();
 }
 
 setRestart(reset);
 // Cảm ứng: gương thật trên khung hình quá nhỏ để căn vỉa hè nên phóng to sẵn hai gương hông
-const touchBox = $("cbTouch"), setTouch = () => { document.body.classList.toggle("touch", touchBox.checked); $("cbInset").checked = touchBox.checked; };
+const touchBox = $("cbTouch"), setTouch = () => { document.body.classList.toggle("touch", touchBox.checked); $("cbInset").checked = touchBox.checked; $("btnOpts").parentElement.classList.remove("open"); };
 touchBox.checked = matchMedia("(pointer:coarse)").matches; touchBox.onchange = setTouch; setTouch();
 // Điện thoại: thanh công cụ thu vào nút ☰, chọn xong thì tự đóng
 const setMenu = on => { document.body.classList.toggle("menu", on); $("btnMenu").setAttribute("aria-expanded", on); };
@@ -72,7 +86,7 @@ $("btnFull").onclick = async () => {
   } catch (e) {}                                     // máy không cho khoá xoay thì vẫn giữ toàn màn hình
 };
 initInput(reset); initGuide();
-["selLevel","selStart","selGoal","selMode","selStage"].forEach(id => $(id).onchange = e => { e.target.blur(); reset(); });
+["selLevel","selStart","selGoal","selMode","selStage"].forEach(id => $(id).onchange = e => { e.target.blur(); syncSegs(); reset(); });
 $("btnReset").onclick = e => { e.target.blur(); reset(); };
 $("speed").oninput = e => $("speedVal").textContent = e.target.value;
 courseRules.stages.forEach(s => $("selStage").add(new Option(s.label, s.value)));
@@ -81,8 +95,8 @@ $("task").onpointerdown = e => {
   if (b) { e.preventDefault(); level.rules.action(b.dataset.act); }
   else if (e.target.closest(".head")) document.body.classList.toggle("help");      // cảm ứng: chạm dòng tên bài để xem hướng dẫn
 };
-$("selView").onchange = e => { e.target.blur(); $("stage").className = "v-" + e.target.value; };
-$("selView").value = gl ? "driver" : "top"; $("stage").className = "v-" + $("selView").value;
+$("selView").onchange = e => { e.target.blur(); $("stage").className = "v-" + e.target.value; syncSegs(); };
+$("selView").value = gl ? "driver" : "top"; $("stage").className = "v-" + $("selView").value; syncSegs();
 
 let prev = performance.now(), acc = 0;
 function loop(now) {

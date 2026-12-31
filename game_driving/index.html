@@ -8,32 +8,54 @@
 </head>
 <body>
 <header id="bar">
-  <a href="../index.html" id="home" title="Về trang chủ">🏠 Trang chủ</a>
-  <b>🚗 Tập Lái</b>
-  <select id="selView" title="Góc nhìn (V)">
-    <option value="driver">Tài xế + bản đồ nhỏ</option>
-    <option value="split">Chia đôi trên / dưới</option>
-    <option value="top">Chỉ trên xuống</option>
-  </select>
-  <select id="selLevel" title="Bài tập"></select>
-  <select id="selStart" title="Vị trí bắt đầu"></select>
-  <select id="selGoal" title="Ô để ghép vào"></select>
-  <select id="selStage" title="Bắt đầu luyện từ bài"></select>
-  <select id="selMode" title="Chế độ">
-    <option value="practice">Luyện tập</option>
-    <option value="exam">Thi (100 điểm, 120 giây)</option>
-  </select>
-  <button id="btnDone">Xong</button>
-  <label>Tốc độ tối đa <input id="speed" type="range" min="1" max="30" step="0.5" value="4" style="width:90px"><span id="speedVal">4</span> km/h</label>
-  <label><input type="checkbox" id="cbPath" checked>Quỹ đạo dự đoán<span class="k"> (G)</span></label>
-  <label><input type="checkbox" id="cbTrail" checked>Vệt bánh<span class="k"> (T)</span></label>
-  <label><input type="checkbox" id="cbXray" checked>Nhìn xuyên thấy bánh</label>
-  <label><input type="checkbox" id="cbTilt">Gương cụp xuống khi lùi</label>
-  <label><input type="checkbox" id="cbInset">Gương phóng to<span class="k"> (M)</span></label>
-  <label><input type="checkbox" id="cbCam" checked>Camera lùi<span class="k"> (K)</span></label>
-  <label><input type="checkbox" id="cbTouch">Nút cảm ứng</label>
-  <button id="btnGuide">Hướng dẫn<span class="k"> (?)</span></button>
-  <button id="btnReset">Làm lại<span class="k"> (R)</span></button>
+  <div class="appbar">
+    <a href="../index.html" id="home" class="btn" title="Về trang chủ" aria-label="Về trang chủ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span class="t">Trang chủ</span></a>
+    <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4"/><path d="M3.3 10.5l6.4 1M20.7 10.5l-6.4 1M12 14.4V21"/></svg></span><div><b>Tập Lái</b><small>Sa hình hạng B</small></div></div>
+    <span class="sep"></span>
+    <label class="picker wide" title="Bài tập"><small>Bài tập</small><select id="selLevel"></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></label>
+    <label class="picker" title="Vị trí bắt đầu"><small>Vị trí bắt đầu</small><select id="selStart"></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></label>
+    <label class="picker" title="Ô để ghép vào"><small>Ô để ghép vào</small><select id="selGoal"></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></label>
+    <label class="picker" title="Bắt đầu luyện từ bài"><small>Bắt đầu từ</small><select id="selStage"></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></label>
+    <div class="seg mode" role="group" aria-label="Chế độ">
+      <select id="selMode"><option value="practice">Luyện tập</option><option value="exam">Thi</option></select>
+      <button type="button" data-v="practice">Luyện tập</button>
+      <button type="button" data-v="exam" title="Thi: tính từ 100 điểm, có giới hạn thời gian">Thi · 100đ</button>
+    </div>
+    <span class="spacer"></span>
+    <div class="seg view" role="group" aria-label="Góc nhìn">
+      <select id="selView"><option value="driver">Tài xế + bản đồ nhỏ</option><option value="split">Chia đôi trên / dưới</option><option value="top">Chỉ trên xuống</option></select>
+      <button type="button" data-v="driver" title="Tài xế + bản đồ nhỏ (V)" aria-label="Tài xế + bản đồ nhỏ"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><rect x="6" y="7" width="6" height="5" rx="1"/></svg></button>
+      <button type="button" data-v="split" title="Chia đôi trên / dưới (V)" aria-label="Chia đôi trên / dưới"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 12h18"/></svg></button>
+      <button type="button" data-v="top" title="Chỉ trên xuống (V)" aria-label="Chỉ trên xuống"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><rect x="10" y="8" width="4" height="8" rx="1"/></svg></button>
+    </div>
+    <span class="sep"></span>
+    <button type="button" id="btnDone">Xong</button>
+    <button type="button" id="btnGuide" class="btn" title="Hướng dẫn (?)" aria-label="Hướng dẫn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5M12 16.8v.1"/></svg><span class="tx">Hướng dẫn</span></button>
+    <button type="button" id="btnReset" class="btn line" title="Làm lại (R)" aria-label="Làm lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5"/><path d="M4 3.5v5h5"/></svg><span class="tx">Làm lại</span><kbd class="k">R</kbd></button>
+    <div class="opts">
+      <button type="button" id="btnOpts" class="btn line" title="Tùy chọn khác" aria-label="Tùy chọn" aria-expanded="false" aria-controls="opts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span class="tx">Tùy chọn</span></button>
+      <div id="opts">
+      <label class="chip"><input type="checkbox" id="cbTilt">Gương cụp xuống khi lùi</label>
+      <label class="chip"><input type="checkbox" id="cbTouch">Nút cảm ứng</label>
+      </div>
+    </div>
+  </div>
+  <div class="toolbar">
+    <span class="cap">Hỗ trợ</span>
+    <div class="chips">
+      <label class="chip"><input type="checkbox" id="cbPath" checked>Quỹ đạo dự đoán<kbd class="k">G</kbd></label>
+      <label class="chip"><input type="checkbox" id="cbTrail" checked>Vệt bánh<kbd class="k">T</kbd></label>
+      <label class="chip"><input type="checkbox" id="cbXray" checked>Nhìn xuyên thấy bánh</label>
+    </div>
+    <span class="sep"></span>
+    <span class="cap">Gương &amp; camera</span>
+    <div class="chips">
+      <label class="chip"><input type="checkbox" id="cbInset">Gương phóng to<kbd class="k">M</kbd></label>
+      <label class="chip"><input type="checkbox" id="cbCam" checked>Camera lùi<kbd class="k">K</kbd></label>
+    </div>
+    <span class="spacer"></span>
+    <label class="speed">Tốc độ tối đa <input id="speed" type="range" min="1" max="30" step="0.5" value="4"><b><span id="speedVal">4</span> km/h</b></label>
+  </div>
 </header>
 <main>
   <div id="stage" class="v-driver">
