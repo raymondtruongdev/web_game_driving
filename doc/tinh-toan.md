@@ -214,7 +214,7 @@ Cách kiểm tra: chiếu một điểm trên mặt đường cạnh bánh sau v
 
 - Hướng nhìn mặc định: xoay phải 3°, cúi 11,5°. Góc này giữ được gương trái trong khung hình máy tính.
 - Gương trái lệch 41° so với hướng thẳng, gương phải lệch 62° nên thường nằm ngoài khung. Khi đó ô gương phải tự hiện, thay cho động tác liếc mắt.
-- Ô gương phóng to **không được che mép dưới vỏ gương trái**, vì mép ô sẽ thành điểm canh giả. Khi cầm ngang, đáy ô nằm ngay trên mép dưới mặt kính.
+- Ô gương phóng to **không được che mép dưới vỏ gương trái**, vì mép ô sẽ thành điểm canh giả. Khi cầm ngang, hai ô nằm thấp ở vùng táp-lô để không che cảnh hai bên: ô trái nằm bên phải vỏ gương thật (`renderer.js` tính từ mép vỏ), ô phải nằm trên bàn đạp PHANH; màn hình thấp hơn 370 px (còn thanh địa chỉ) thì ô phải sang bên trái PHANH.
 
 ## 9. Sau khi sửa cần kiểm tra gì
 

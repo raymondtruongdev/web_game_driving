@@ -64,7 +64,7 @@ function leverHit(x, y) {
   return k && c && Math.hypot(x-k[0], y-k[1]) < Math.max(26, c.rx*0.42);
 }
 // Chạm vào gương hông trên xe
-const mirrorHit = (x, y) => mirrorDefs().some(d => { const p = d.s && view.project?.(d.c); return p && Math.hypot(x-p[0], y-p[1]) < 44; });
+const mirrorHit = (x, y) => mirrorDefs().find(d => { const p = d.s && view.project?.(d.c); return p && Math.hypot(x-p[0], y-p[1]) < 44; });
 // Chạm vào màn hình giữa khi đang hiện camera lùi
 function screenHit(x, y) {
   if (G.gear !== "R" || !$("cbCam").checked) return false;
@@ -78,7 +78,7 @@ function grab(el, e) {
   if (el === mapCv && e.pointerType === "touch" && $("stage").classList.contains("v-driver")) return { mode:"map" };
   if (e.button === 2) return { mode:"look", x:e.clientX, y:e.clientY };
   if (el === glCv && leverHit(x, y)) return { mode:"lever" };
-  if (el === glCv && e.pointerType === "touch" && mirrorHit(x, y)) return { mode:"mirror" };
+  if (el === glCv && e.pointerType === "touch" && mirrorHit(x, y)) return { mode:"mirror", id:mirrorHit(x, y).id };
   if (el === glCv && screenHit(x, y)) return { mode:"screen" };
   const w = el !== mapCv && wheelOn(el), d = w && Math.hypot((x-w.x)/w.rx, (y-w.y)/w.ry);
   if (w && d < (e.pointerType === "touch" ? 1.3 : 1.1)) return { mode:"wheel", a:angleAt(w, x, y) };
@@ -97,7 +97,9 @@ function dragTo(el, e, d) {
     if (i !== j) shiftTo(GEARS[i + Math.sign(j-i)]);
   } else if (d.mode === "look") { dragView.yaw = Math.max(-2.6, Math.min(2.6, -(e.clientX-d.x)/220)); dragView.pitch = Math.max(-0.5, Math.min(0.5, (e.clientY-d.y)/350)); }
 }
-for (const id of ["mL", "mR"]) $(id).onpointerdown = e => { e.preventDefault(); $("cbInset").click(); };   // cảm ứng: chạm gương phóng to để thu lại
+// Cảm ứng: chạm ô gương để tắt hoặc mở riêng ô đó; chạm gương thật trên xe cũng được. Ô "Gương phóng to" trong menu đổi cả hai
+const flipMirror = id => { view.shut[id] = !view.shut[id]; $("cbInset").checked = !(view.shut.mL && view.shut.mR); };
+for (const id of ["mL", "mR"]) $(id).onpointerdown = e => { e.preventDefault(); flipMirror(id); };
 $("cam").onpointerdown = e => { e.preventDefault(); view.camBig = false; };      // chạm hình camera để thu về màn hình giữa
 for (const el of [glCv, mapCv, wheelCv, padCv]) {
   el.style.touchAction = "none"; el.oncontextmenu = e => e.preventDefault();
@@ -114,9 +116,9 @@ for (const el of [glCv, mapCv, wheelCv, padCv]) {
     el.style.cursor = m === "none" ? "default" : m === "screen" ? "pointer" : "grab";
   };
   el.onpointerup = el.onpointercancel = el.onlostpointercapture = e => {
-    const mode = drags.get(e.pointerId)?.mode;
+    const drag = drags.get(e.pointerId), mode = drag?.mode;
     if (mode === "map" && e.type === "pointerup") document.body.classList.toggle("bigmap");
-    if (mode === "mirror" && e.type === "pointerup") $("cbInset").click();      // phóng to gương
+    if (mode === "mirror" && e.type === "pointerup") flipMirror(drag.id);
     if (mode === "screen" && e.type === "pointerup") view.camBig = !view.camBig;
     if (mode === "look") dragView.yaw = dragView.pitch = 0;
     // cảm ứng: nhấc ngón khỏi vô lăng thì vô lăng tự về 0. Chuột thì giữ nguyên góc, trả lái bằng Shift

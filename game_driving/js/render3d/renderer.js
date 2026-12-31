@@ -243,14 +243,16 @@ function render3d(now) {
     const el = $(md.id), turned = ["KeyZ","Digit3","KeyA","Digit4","KeyD","Digit5"].some(k => keys[k]) || glance, at = shared.project(md.c);
     // Gương phải nằm ngoài tầm nhìn thẳng (xe thật cũng phải liếc sang): tự hiện ô gương phải
     const off = md.s > 0 && !turned && !(at && at[0] < pane.clientWidth - 30);
-    const show = off || ($("cbInset").checked && !(keys.KeyZ||keys.Digit3));
-    el.style.display = show ? "" : "none";
+    const shut = touch && md.s && shared.shut[md.id], show = touch && md.s || off || ($("cbInset").checked && !(keys.KeyZ||keys.Digit3));
+    el.style.display = show ? "" : "none"; el.classList.toggle("shut", !!shut);        // cảm ứng: tắt rồi thì còn nút nhỏ để mở lại
     if (!show) continue;
-    /* Cảm ứng, màn hình ngang: đặt ô gương trái chồng khít lên mặt kính, chừa mép dưới vỏ gương để canh vạch dừng */
+    /* Cảm ứng, màn hình ngang: ô gương trái nằm bên phải gương thật, không che mép dưới vỏ gương vì mép đó để canh vạch dừng */
     if (md.s < 0) {
-      const low = touch && W > H && !turned && shared.project(V3.sub(md.c, V3.mul(md.up, md.h/2)));
-      el.style.top = low ? Math.max(8, Math.round(low[1] - el.offsetHeight - 3)) + "px" : "";
+      const wide = touch && W > H, still = !turned && !dragView.yaw && Math.abs(look.yaw - yawT) < 0.002;
+      const edge = wide && still && [-1, 1].map(k => shared.project(V3.add(md.c, V3.mul(md.right, k*(md.w/2 + 0.03))))).filter(Boolean).map(p => p[0]);
+      if (!wide) el.style.left = ""; else if (edge?.length) el.style.left = Math.round(Math.max(...edge) + 8) + "px";
     }
+    if (shut) continue;
     const b = el.getBoundingClientRect(); if (!b.width) continue;      // cảm ứng: gương giữa không phóng to
     const x = Math.round((b.left-base.left)*dpr), y = Math.round((base.bottom-b.bottom)*dpr), w = Math.round(b.width*dpr), h = Math.round(b.height*dpr), e = Math.round(3*dpr);
     gl.viewport(x-e,y-e,w+2*e,h+2*e); gl.scissor(x-e,y-e,w+2*e,h+2*e); gl.clearColor(0.04,0.04,0.05,1); gl.clear(gl.COLOR_BUFFER_BIT);
