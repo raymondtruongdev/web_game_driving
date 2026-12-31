@@ -34,6 +34,11 @@ aside{width:280px;padding:10px;background:#1d2128;border-left:1px solid #2c323c;
 .stat small{display:block;color:#9aa3b0;font-size:11px}
 .stat span{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
 #hint{margin-top:8px;line-height:1.45;color:#b9c0cb;background:#262b34;border-radius:7px;padding:8px}
+#faults{background:#262b34;border-radius:7px;padding:5px 8px;margin-bottom:8px;font-size:13px;line-height:1.55}
+#faults small{display:block;color:#9aa3b0;font-size:11px}
+#faults span{display:flex;justify-content:space-between}
+#faults b{font-variant-numeric:tabular-nums}
+.bad,.bad b{color:#ff8a7a}
 #banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:10px 18px;border-radius:10px;font-weight:600;display:none;text-align:center;max-width:92%;box-shadow:0 6px 24px #0008}
 #banner button{margin-top:6px}
 #banner ul{text-align:left;font-weight:400;font-size:12px;margin:6px 0 0 18px;max-height:40vh;overflow:auto}
@@ -52,6 +57,10 @@ aside{width:280px;padding:10px;background:#1d2128;border-left:1px solid #2c323c;
 .gears button{flex:1;font-weight:700}
 .gears button.on{background:#1f7a45;border-color:#5dffb0}
 .gears button[data-gear=R].on{background:#a8332d;border-color:#ff9b8f}
+/* bài tập lẻ: máy tính đã có bảng đếm bên phải, trên khung lái chỉ báo khi vừa mắc lỗi */
+body:not(.touch) #task.ex{left:50%;right:auto;top:auto;bottom:14px;transform:translateX(-50%);width:auto;padding:0;background:none;border:0;pointer-events:none}
+body:not(.touch) #task.ex .head{display:none}
+#task.ex .msg{background:#a8332d}
 #task .up{color:#5dffb0}#task .down{color:#ffb020}
 /* Điều khiển cảm ứng: vô lăng bên trái, cần số và bàn đạp bên phải */
 #touch{display:none;position:absolute;left:0;right:0;bottom:8px;align-items:flex-end;gap:10px;padding:0 max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));pointer-events:none}

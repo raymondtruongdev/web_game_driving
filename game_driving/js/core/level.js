@@ -3,10 +3,12 @@ import { CARS, D2R, ackermann, bodyPoly, mirrorPolys, rect, toLocal, toWorld } f
 import { courseDecals } from "../levels/course/decals.js";
 import { G, car, level } from "../state.js";
 
-function collides(level, car, p) {
+// Vật cản mà xe đang chạm: số thứ tự trong level.solids, -1 là không chạm. level.solidOf cho biết đó là gì
+function hitIndex(level, car, p) {
   const parts = [bodyPoly(car, p), ...mirrorPolys(car, p)];
-  return level.solids.some(o => parts.some(q => overlap(q, o)));
+  return level.solids.findIndex(o => parts.some(q => overlap(q, o)));
 }
+const collides = (level, car, p) => hitIndex(level, car, p) >= 0;
 // Xe nằm trọn trong ô đích và đúng hướng?
 function inTarget(level, car, p) {
   if (!level.target) return false;
@@ -49,6 +51,9 @@ function makeLevel(o) {
     const p = startPose({ start:c }, c.spec);
     return [bodyPoly(c.spec, p), ...mirrorPolys(c.spec, p)];
   })];
+  // Cùng thứ tự với solids: xe nào thì ghi tên xe đó, còn lại là tường hoặc bó vỉa
+  lv.solidOf = [...Array(4).fill({ kind:"wall", name:"tường quanh sân" }), ...lv.curbs.map(() => ({ kind:"wall", name:"bó vỉa" })), ...(lv.buildings || []).map(() => ({ kind:"wall", name:"nhà" })),
+    ...lv.cars.flatMap(c => Array(1 + mirrorPolys(c.spec, startPose({ start:c }, c.spec)).length).fill({ kind:"car", name:c.spec.name }))];
   return lv;
 }
 /* ===== Kích thước sa hình theo QCVN 15:2026/BCA (hạng B), tính từ xe sát hạch =====
@@ -86,4 +91,4 @@ function updateAttitude() {
   G.z = heightAt(level, G.p.x, G.p.y); G.pitch = Math.atan2(heightAt(level, fx, fy) - G.z, car.wb);
 }
 
-export { collides, inTarget, startPose, walls, bayLines, PAINT, makeLevel, dims, wheelOut, heightAt, updateAttitude };
+export { collides, hitIndex, inTarget, startPose, walls, bayLines, PAINT, makeLevel, dims, wheelOut, heightAt, updateAttitude };

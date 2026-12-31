@@ -111,6 +111,15 @@ python3 tools/course_shape.py && node tools/sahinh.mjs
 - **Đèn ngã tư:** chu kỳ 36 giây gồm xanh 15, vàng 3, đỏ 18. Hai trục lệch nhau 18 giây.
 - **Tốc độ:** giới hạn 24 km/h, quá 3 giây thì trừ điểm. Bài 10 bỏ giới hạn giữa vạch xanh 1 và 3.
 
+### 5.1. Đếm lỗi ở bài tập lẻ (bài 1 đến 7)
+
+`ui/faults.js`. Bốn loại: va chạm xe khác (tính cả xe máy), va chạm tường hoặc vật cản, bánh leo vỉa hè, bánh đè vạch. Bài nào không có loại đó thì không hiện.
+
+- `level.solidOf` cùng thứ tự với `level.solids`, cho biết đang chạm vào gì; `hitIndex()` trả về số thứ tự.
+- Còn tì vào vật cản thì chỉ tính một lần; rời ra hơn 0,6 giây rồi chạm lại thì tính thêm.
+- Đè vạch: tính mỗi lần bánh đi từ ngoài vào vạch.
+- Chế độ Luyện tập chỉ đếm. Chế độ Thi giữ luật cũ: va chạm hoặc leo vỉa là trượt, đè vạch trừ 5 điểm.
+
 ## 6. Canh vạch dừng bằng gương trái
 
 Người lái canh như xe thật: khi mép dưới gương trái vừa trùng vạch thì dừng.

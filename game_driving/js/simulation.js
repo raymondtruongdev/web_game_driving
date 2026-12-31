@@ -1,9 +1,10 @@
 import { overlap } from "./core/geometry.js";
-import { collides, inTarget, updateAttitude, wheelOut } from "./core/level.js";
+import { hitIndex, inTarget, updateAttitude, wheelOut } from "./core/level.js";
 import { advance, steerAngle, wheelPolys } from "./core/vehicle.js";
 import { G, car, keys, level } from "./state.js";
 import { finish } from "./ui/banner.js";
 import { $ } from "./ui/dom.js";
+import { addFault } from "./ui/faults.js";
 
 // Gạt cần số. Chỉ đổi được P hoặc đảo chiều tiến/lùi khi xe đã dừng
 function shiftTo(gear) {
@@ -46,11 +47,16 @@ function step(dt) {
   if (G.pitch && !want && !brake && G.gear !== "P") G.v -= 9.8*Math.sin(G.pitch)*0.5*dt + Math.sign(G.v)*Math.min(Math.abs(G.v), 0);
 
   const d = steerAngle(car, G.sw);
-  G.blocked = Math.max(0, G.blocked - dt);
+  G.blocked = Math.max(0, G.blocked - dt); if (G.msgT > 0) G.msgT -= dt;
   if (Math.abs(G.v) > 1e-4) {
     const np = advance(car, G.p, d, G.v*dt);
-    if (collides(level, car, np)) {
-      if (!G.blocked) { G.hits++; if (exam) { G.score = 0; return finish(false, "❌ Trượt: xe va chạm"); } }
+    const hit = hitIndex(level, car, np);
+    if (hit >= 0) {
+      if (!G.blocked) {                  // còn tì vào vật cản thì chỉ tính một lần
+        const o = level.solidOf[hit]; G.hits++;
+        if (!level.rules) addFault(o.kind, `Va chạm ${o.name}`);
+        if (exam) { G.score = 0; return finish(false, `❌ Trượt: va chạm ${o.name}`); }
+      }
       G.blocked = 0.6; G.v = 0;
     } else {
       G.p = np;
@@ -66,10 +72,10 @@ function step(dt) {
   if (level.region) {
     const out = wheelOut(level, car, G.p, d);
     on = out > 0.01;
-    if (out > 0.2) { if (!G.kerb) { G.kerb = true; G.hits++; if (exam) return finish(false, "❌ Đình chỉ: bánh xe leo lên vỉa hè"); } }
+    if (out > 0.2) { if (!G.kerb) { G.kerb = true; G.hits++; addFault("kerb", "Bánh xe leo lên vỉa hè"); if (exam) return finish(false, "❌ Đình chỉ: bánh xe leo lên vỉa hè"); } }
     else G.kerb = false;
   } else on = wheelPolys(car, G.p, d).some(w => level.touch.some(l => overlap(w, l)));
-  if (on && !G.onLine) { G.lineHits++; G.score -= 5; }
+  if (on && !G.onLine) { G.lineHits++; G.score -= 5; addFault("line", "Bánh xe đè vạch"); }
   G.onLine = on;
 
   if (exam) {

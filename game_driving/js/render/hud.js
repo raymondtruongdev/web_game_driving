@@ -2,6 +2,7 @@ import { D2R, ackermann, steerAngle } from "../core/vehicle.js";
 import { box } from "./map2d.js";
 import { G, car, level } from "../state.js";
 import { $ } from "../ui/dom.js";
+import { total } from "../ui/faults.js";
 
 // Bảng bên phải: vô lăng, số liệu, khung gầm
 const wheelCv = $("wheel"), wctx = wheelCv.getContext("2d");
@@ -21,8 +22,8 @@ function renderHud() {
   $("sAngles").textContent = `${Math.round(Math.abs(dl)/D2R)}° / ${Math.round(Math.abs(dr)/D2R)}°`;
   $("sTime").textContent = Math.floor(G.t) + " s";
   const exam = $("selMode").value === "exam";
-  $("sScoreLabel").textContent = exam || level.course ? "Điểm" : "Va chạm / Đè vạch";
-  $("sScore").textContent = exam || level.course ? Math.max(0,G.score) : `${G.hits} / ${G.lineHits}`;
+  $("sScoreLabel").textContent = exam || level.course ? "Điểm" : "Tổng số lỗi";
+  $("sScore").textContent = exam || level.course ? Math.max(0,G.score) : total();
 }
 
 // Sơ đồ khung gầm: góc thật của từng bánh

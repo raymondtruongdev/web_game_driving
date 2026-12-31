@@ -11,6 +11,7 @@ import { step } from "./simulation.js";
 import { G, car, level, setSession } from "./state.js";
 import { setRestart } from "./ui/banner.js";
 import { $ } from "./ui/dom.js";
+import { drawFaults } from "./ui/faults.js";
 
 // Khởi động: chọn bài, tạo phiên chơi, vòng lặp
 LEVELS.forEach((l,i) => $("selLevel").add(new Option(l.name, i)));
@@ -32,7 +33,7 @@ function reset() {
   lv.rules = def.rules;
   if (key !== speedKey) { $("speed").value = lv.course ? 10 : 4; $("speedVal").textContent = $("speed").value; speedKey = key; }
   setSession(lv, spec, { p:startPose(lv, spec), sw:0, v:0, dir:1, gear:"P", t:0, started:false, hits:0, lineHits:0, onLine:false, blocked:0,
-    score:100, done:false, trail:[], shifts:0, x:null, kerb:false, z:0, pitch:0 });
+    score:100, done:false, trail:[], shifts:0, faults:{}, log:[], msg:"", msgT:0, x:null, kerb:false, z:0, pitch:0 });
   lv.rules?.init(lv);
   G.x = lv.rules ? lv.rules.newState() : null;
   const stages = lv.rules?.stages || [], sel = $("selStage"), stage = +sel.value;
@@ -44,7 +45,7 @@ function reset() {
 }
 
 function drawTaskPanel() {
-  if (level.rules) level.rules.drawTask(); else $("task").style.display = "none";
+  drawFaults(); if (level.rules) level.rules.drawTask();
 }
 
 setRestart(reset);
