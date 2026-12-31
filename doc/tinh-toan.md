@@ -394,9 +394,9 @@ Khác với ảnh: hàng xe bên trái quay đầu ngược chiều xe mình, v�
 
 ### 10.6. Bài 3: ra vào ô trống giữa các xe
 
-`level3()`. Tám ô 5,43 × 2,33 m, đường rộng 5,32 m, ba ô trống A-01, A-05, A-08 (`FREE3`). Chỗ xuất phát ở `STARTS3`, đích ở `GOALS3` (`from` ghi đích nào đi được từ chỗ nào): 12 cách lùi vào ô và 4 cách đậu đầu vào trong (cuối mục). Mở thẳng: `?bai=3&tu=trai&vao=o8`. Hai đầu dãy chừa 7,9 m tính từ tim ô ngoài cùng để đủ chỗ quay.
+`level3()`. Tám ô 5,43 × 2,33 m, đường rộng 5,32 m, ba ô trống A-01, A-05, A-08 (`FREE3`). Chỗ xuất phát ở `STARTS3`, đích ở `GOALS3` (`from` ghi đích nào đi được từ chỗ nào): 6 cách lùi vào ô, 6 cách từ trong ô đi ra (rẽ trái, rẽ phải) và 4 cách đậu đầu vào trong (cuối mục). Tập ra khỏi ô thì ra hẳn mặt đường là xong: khung đích rộng hết lòng đường, lệch hướng tới 20° vẫn đạt (`road3()`). Mở thẳng: `?bai=3&tu=trai&vao=o8`. Hai đầu dãy chừa 7,9 m tính từ tim ô ngoài cùng để đủ chỗ quay.
 
-Mười hai cách lùi vào dùng chung một lời giải (`way`), từ phải sang thì đối xứng lại:
+Mười hai cách lùi vào và đi ra dùng chung một lời giải (`way`), từ phải sang thì đối xứng lại:
 
 1. Chạy dọc đường, tim xe cách miệng ô 3,0 m; dừng khi tâm cầu sau qua tim ô đích đúng `Rmin` = 3,68 m. Mắt người lái lúc đó cách tim ô 4,64 m, vừa bằng hai bước ô (4,66 m), nên mốc là vai ngang giữa ô thứ hai sau ô đích.
 2. Lùi hết lái một cung 90° (`Rmin · π/2` = 5,78 m), rồi lùi thẳng 3,36 m.
@@ -408,7 +408,7 @@ Tim xe cách miệng ô bao nhiêu thì lúc quay hở được chừng này (ch
 | :--- | :--- | :--- | :--- | :--- |
 | Lùi một cung | 0,10 | 0,30 | **0,50** | phải tiến chếch đầu xe trước, tối đa 0,54 |
 
-Lái thử bằng `simulation.js`: cả 12 cách đạt 100 điểm, đổi số một lần, lệch 10 cm ở một chặng vẫn vào được.
+Lái thử bằng `simulation.js`: cả 12 cách đạt 100 điểm, lùi vào đổi số một lần, đi ra không phải đổi số, lệch 10 cm ở một chặng vẫn vào được.
 
 **Đậu đầu vào trong** (`noseIn3()`, chỉ ở ô A-05; `?bai=3&tu=trai&vao=dau5`, `?bai=3&tu=dau5&vao=ratrai`): đường rộng 5,32 m không đi được một lần, vì góc trước phía ngoài văng ra 5,49 m tính từ tâm quay và chạm xe đỗ phía sau ô. Phải đổi số hai lần. Đi vào là đường lùi ra chạy ngược lại, nên chỉ dò một lần (`NOSE3`):
 

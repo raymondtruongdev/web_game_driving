@@ -3,6 +3,7 @@ import { bayLines, dims, makeLevel } from "../core/level.js";
 import { D2R, PARKED, advance, rect } from "../core/vehicle.js";
 
 /* ----- Các bài tập riêng lẻ ----- */
+const OUT = "Xe đã ra khỏi ô an toàn";            // done: câu báo khi đạt, thay cho "Xe đã vào đúng vị trí"
 // Hình 13 QCVN 15:2026: ngách cụt, xe chạy vào từ bên phải bản vẽ, ô đỗ nằm bên TRÁI xe
 function level1(car) {
   const D = dims(car), top = 1.2, end = 1.2, bx = end + D.Ed + D.Rd/2, y1 = top + D.Ed, w = Math.ceil(bx + D.Rd/2 + D.Ed + 3);
@@ -28,10 +29,12 @@ function level2(car) {
 const FREE3 = { o1:0, o5:4, o8:7 };                 // ô trống: thứ tự ô tính từ trái, bắt đầu từ 0
 // from: những chỗ xuất phát chọn được đích này
 const GOALS3 = [
-  { value:"o5", label:"Lùi vào ô A-05 (ở giữa)", from:["trai","phai","o1","o8"] },
-  { value:"o1", label:"Lùi vào ô A-01 (bên trái)", from:["trai","phai","o5","o8"] },
-  { value:"o8", label:"Lùi vào ô A-08 (bên phải)", from:["trai","phai","o1","o5"] },
+  { value:"o5", label:"Lùi vào ô A-05 (ở giữa)", from:["trai","phai"] },
+  { value:"o1", label:"Lùi vào ô A-01 (bên trái)", from:["trai","phai"] },
+  { value:"o8", label:"Lùi vào ô A-08 (bên phải)", from:["trai","phai"] },
   { value:"dau5", label:"Đi đầu vào ô A-05 (ở giữa)", from:["trai","phai"] },
+  { value:"retrai", label:"Đi ra, rẽ trái", from:["o1","o5","o8"] },
+  { value:"rephai", label:"Đi ra, rẽ phải", from:["o1","o5","o8"] },
   { value:"ratrai", label:"Lùi ra bên trái", from:["dau5"] },
   { value:"raphai", label:"Lùi ra bên phải", from:["dau5"] },
 ];
@@ -78,33 +81,37 @@ function noseIn3(car, from, to) {
     `Đánh hết lái <b>${near}</b>, tiến chừng ${n(N.first)} m tới khi xe vuông góc với ô, trả thẳng lái. Lúc này mũi hai xe bên cạnh ngang bánh trước xe mình.`,
     `Tiến thẳng chừng ${n(N.out)} m vào hết ô. Hai bên hẹp, thấy lệch thì chỉnh lái ngay.`,
   ];
-  return makeLevel({ from:from + to, ...row3(car, [x]), touch:bayLines(x, cy, -90, D.Ld, D.Rd),
+  return makeLevel({ from:from + to, done:leave && OUT, ...row3(car, [x]), touch:bayLines(x, cy, -90, D.Ld, D.Rd),
     start:leave ? park : { cx:x0, cy:p.y, a },
-    target:leave ? { x:p.x + side*off, y:p.y, a, len:6.6, wid:2.5, tol:8 } : { x, y:cy, a:90, len:D.Ld, wid:D.Rd, tol:8 },
+    target:leave ? road3(car, p.x + side*off, a, 8) : { x, y:cy, a:90, len:D.Ld, wid:D.Rd, tol:8 },
     way:leave ? outWay : [[1,0,run], ...outWay.slice(1).reverse().map(([d, s, l]) => [-d, s, l]), [1,0,N.out]],
     hint:(leave ? `Xe đậu đầu vào trong, lùi ra cho đuôi xe sang <b>${map}</b> bản đồ. Đường hẹp nên phải nhích lên một lần.<br>` : `Ô đích nằm bên <b>${near}</b>. Đi đầu vào khó hơn lùi vào vì đầu xe văng rộng: phải lùi lại một lần.<br>`) + steps.map((t, i) => `${i+1}. ${t}`).join("<br>") });
 }
+// Đích khi tập ra khỏi ô: ra hẳn mặt đường, xe tương đối dọc đường là xong; khung rộng hết lòng đường
+const road3 = (car, x, a, len) => { const { D, top } = size3(car); return { x, y:top - D.Ed/2, a, len, wid:D.Ed - 0.1, tol:20 }; };
 function level3(car, from = "trai", to = "o5") {
   if (!GOALS3.find(g => g.value === to)?.from.includes(from)) to = GOALS3.find(g => g.from.includes(from)).value;
   if (to === "dau5" || from === "dau5") return noseIn3(car, from, to);
-  const { D, top, w, X, cy } = size3(car);
-  const lane = top - 3, goal = X(FREE3[to]), slot = from in FREE3 ? X(FREE3[from]) : null;       // lane: tim xe khi chạy dọc đường
-  const side = slot === null ? (from === "trai" ? 1 : -1) : Math.sign(goal - slot);               // 1: chạy sang phải, ô nằm bên phải xe
-  const off = car.L/2 - car.ro, deep = cy + 0.1, arc = car.Rmin*Math.PI/2, out = deep + off - car.Rmin - lane;     // deep: tâm xe khi đã đỗ; out: quãng thẳng giữa ô và cung quay
-  const pass = goal + side*car.Rmin, x0 = side > 0 ? 0.6 + car.L/2 : w - 0.6 - car.L/2;           // pass: tâm cầu sau lúc dừng để bắt đầu lùi
-  const r = v => +v.toFixed(2), run = r(Math.abs(pass - (slot === null ? x0 - side*off : slot + side*car.Rmin)));
-  const [near, far] = side > 0 ? ["phải", "trái"] : ["trái", "phải"], n = v => v.toFixed(1).replace(".", ",");
+  const { D, top, w, X, cy } = size3(car), lane = top - 3, off = car.L/2 - car.ro, r = v => +v.toFixed(2), n = v => v.toFixed(1).replace(".", ",");      // lane: tim xe khi chạy dọc đường
+  const deep = cy + 0.1, arc = car.Rmin*Math.PI/2, out = deep + off - car.Rmin - lane;              // deep: tâm xe khi đậu trong ô; out: quãng thẳng giữa ô và cung quay
+  const leave = from in FREE3, bay = X(FREE3[leave ? from : to]), side = from === "trai" || to === "rephai" ? 1 : -1;      // side = 1: đầu xe quay sang phải bản đồ
+  const [near, far] = side > 0 ? ["phải", "trái"] : ["trái", "phải"], list = steps => steps.map((t, i) => `${i+1}. ${t}`).join("<br>");
+  const base = { from:from + to, ...row3(car, [bay]), touch:bayLines(bay, cy, -90, D.Ld, D.Rd) };
+  if (leave) return makeLevel({ ...base, done:OUT,
+    start:{ cx:bay, cy:deep, a:-90 }, target:road3(car, bay + side*4.4, side > 0 ? 0 : 180, 6.6), way:[[1,0,r(out)], [1,side,r(arc)]],
+    hint:`Ra khỏi ô, rẽ <b>${near}</b>, không quẹt xe bên cạnh là xong bài.<br>` + list([
+      `Đi <b>thẳng</b> ra chừng ${n(out)} m, tới khi mũi xe bên cạnh ngang bánh sau xe mình. Đánh lái sớm hơn thì sườn ${near} quẹt xe bên cạnh.`,
+      `Đánh hết lái <b>${near}</b>, tiến chừng ${n(arc)} m tới khi xe song song với dãy ô. Gương ${near} canh sườn xe, góc trước <b>${far}</b> canh lề đối diện.`,
+      `Cả xe nằm trong khung xanh lá thì dừng lại.`]) });
+  const pass = bay + side*car.Rmin, x0 = side > 0 ? 0.6 + car.L/2 : w - 0.6 - car.L/2, run = r(Math.abs(pass - (x0 - side*off)));       // pass: tâm cầu sau lúc dừng để bắt đầu lùi
   // Lúc bắt đầu lùi, mắt người lái cách tim ô đích Rmin + 0,96 m, vừa bằng hai bước ô
   const next = FREE3[to] + 2*side, stop = next >= 0 && next < 8 ? `<b>vai ngang giữa ô thứ hai</b> sau ô đích (đuôi xe qua khỏi ô chừng 1,5 m)` : `<b>đuôi xe qua khỏi vạch cuối dãy</b> chừng 1,5 m`;
-  const steps = [];
-  if (slot !== null) steps.push(`Đi <b>thẳng</b> ra chừng ${n(out)} m, tới khi mũi xe bên cạnh ngang bánh sau xe mình.`, `Đánh hết lái <b>${near}</b>, tiến chừng ${n(arc)} m tới khi xe song song với dãy ô, trả thẳng lái.`, `Chạy thẳng chừng ${n(run)} m qua ô đích, dừng khi ${stop}.`);
-  else steps.push(`Chạy thẳng giữa đường, sườn ${near} cách miệng dãy ô chừng ${n(3 - car.W/2)} m. Đi qua ô đích, dừng khi ${stop}.`);
-  steps.push(`Đánh hết lái <b>${near}</b>, lùi chừng ${n(arc)} m tới khi xe vuông góc với ô. Gương ${near} canh sườn xe với mũi xe bên cạnh, góc trước <b>${far}</b> canh lề đối diện.`, `Trả thẳng lái, lùi chừng ${n(out)} m cho xe nằm gọn trong ô.`);
-  return makeLevel({ from:from + to, ...row3(car, [goal, slot]), touch:bayLines(goal, cy, -90, D.Ld, D.Rd),
-    start:slot === null ? { cx:x0, cy:lane, a:side > 0 ? 0 : 180 } : { cx:slot, cy:deep, a:-90 },
-    target:{ x:goal, y:cy, a:-90, len:D.Ld, wid:D.Rd, tol:8 },
-    way:[...(slot === null ? [] : [[1,0,r(out)], [1,side,r(arc)]]), [1,0,run], [-1,side,r(arc)], [-1,0,r(out)]],
-    hint:`Ô đích nằm bên <b>${near}</b>, lùi vào để đầu xe quay ra.<br>` + steps.map((t, i) => `${i+1}. ${t}`).join("<br>") });
+  return makeLevel({ ...base,
+    start:{ cx:x0, cy:lane, a:side > 0 ? 0 : 180 }, target:{ x:bay, y:cy, a:-90, len:D.Ld, wid:D.Rd, tol:8 }, way:[[1,0,run], [-1,side,r(arc)], [-1,0,r(out)]],
+    hint:`Ô đích nằm bên <b>${near}</b>, lùi vào để đầu xe quay ra.<br>` + list([
+      `Chạy thẳng giữa đường, sườn ${near} cách miệng dãy ô chừng ${n(3 - car.W/2)} m. Đi qua ô đích, dừng khi ${stop}.`,
+      `Đánh hết lái <b>${near}</b>, lùi chừng ${n(arc)} m tới khi xe vuông góc với ô. Gương ${near} canh sườn xe với mũi xe bên cạnh, góc trước <b>${far}</b> canh lề đối diện.`,
+      `Trả thẳng lái, lùi chừng ${n(out)} m cho xe nằm gọn trong ô.`]) });
 }
 function level4(car) {
   const D = dims(car), a = -60, len = D.Ld, wid = D.Rd, pitch = wid / Math.sin(60*D2R), tx = 10.5, cy = 9.6;
@@ -142,7 +149,7 @@ function level5(car, from = "ra") {
     phai:{ start:{ cx:33.5, cy:(mouth - N.lane)/2, a:180 }, target:bay, hint:"Hai xe đứng chắn làn bên này nên phải lách sang làn sát dãy ô, rồi <b>lùi</b> vào, đầu quay ra.<br>1. Vòng trái qua hai xe đứng, chạy song song và sát miệng dãy ô (cách chừng 0,2 m).<br>2. Đi qua ô trống, tới khi vai trái ngang vạch giữa ô xe đen và ô xe mini thì dừng.<br>3. Đánh hết lái <b>trái</b>, lùi chừng 4,5 m. Gương trái canh mũi xe đen bên trong cua, camera hoặc gương phải canh xe đen bên kia.<br>4. Trả thẳng, lùi thêm chừng 0,8 m. Đánh hết lái <b>phải</b>, nhích lên chừng 1,3 m cho xe vuông góc với ô, đầu xe cách xe đối diện 0,25 m.<br>5. Trả thẳng lái, lùi vào hết ô." },
     trai:{ start:{ cx:6, cy:mouth - N.lane/2, a:0 }, target:bay, hint:"Đi đúng làn sát dãy ô, qua ô trống rồi <b>lùi</b> vào, đầu quay ra.<br>1. Chạy song song và sát miệng dãy ô (cách chừng 0,2 m).<br>2. Đi qua ô trống, tới khi vai phải còn cách vạch giữa ô xe đen và ô SUV cam chừng nửa mét thì dừng.<br>3. Đánh hết lái <b>phải</b>, lùi chừng 4 m. Gương phải canh mũi xe đen bên trong cua, góc trước trái canh xe đối diện.<br>4. Đánh hết lái <b>trái</b>, nhích lên chừng 0,5 m để đuôi xe tách khỏi xe đen bên trái.<br>5. Đánh hết lái <b>phải</b>, lùi chừng 1,6 m tới khi thân xe song song với vạch, trả thẳng lái và lùi hết ô." },
   }[from];
-  return makeLevel({ w, h, from, lineColor:yellow,
+  return makeLevel({ w, h, from, done:from === "ra" && OUT, lineColor:yellow,
     lines:[...edges.map(x => [[x, mouth], [x, end], N.line]), [[edges[0], mouth], [edges[9], mouth], N.line], [[edges[0], end], [edges[9], end], N.line], ...dash],
     decals:[{ pts:[[edges[0],mouth],[edges[9],mouth],[edges[9],end],[edges[0],end]], c:"#3f8fd6" }, ...arrow(29.8, side-gle.W/2, -1), ...arrow(25.2, mouth-N.lane/2, 1)],
     cars:[{ ...at(-1, ec, 0.2), color:"#1b1d21" }, { ...at(1, ec, -0.3), color:"#1b1d21" }, { ...at(2, gle, 0), color:"#d9541e" }, { ...at(-2, PARKED.miniev, 0), color:"#8fae93", roof:"#eef0f2" },
@@ -176,7 +183,7 @@ function level6(car, from = "trai") {
     phai:{ start:{ cx:w - 0.6 - car.L/2, cy:run, a:180 }, target:slot(180), way:[[1,0,15], [-1,-1,2.3], [-1,0,2.2], [-1,1,2.3]], hint:"Vào từ phía ngược lại nên ô nằm bên <b>trái</b>, tay lái ngược với khi đi từ trái. Lái đúng các mốc dưới đây thì xe luôn cách mọi vật hơn 0,5 m.<br>1. Chạy thẳng, sườn trái cách hai xe trắng chừng 0,9 m. Đi qua ô trống, dừng khi <b>đuôi xe ngang đầu xe trắng thứ hai</b> (gương trái thấy góc đầu xe đó ở nửa ngoài, giữa gương).<br>2. Đánh hết lái <b>trái</b>, lùi chừng 2,3 m tới khi xe chếch khoảng 35°. Để ý góc trước <b>phải</b>, chỗ này gần xe kem nhất.<br>3. Trả thẳng lái, lùi chừng 2,2 m, tới khi gương phải thấy cả hai góc đuôi xe trắng phía sau.<br>4. Đánh hết lái <b>phải</b>, lùi chừng 2,3 m tới khi xe song song với vạch, trả thẳng lái. Đuôi còn cách xe sau chừng 0,6 m.<br>Bánh xe đè vạch trắng cạnh ô bị trừ 5 điểm." },
     ra:{ start:{ cx:(front + back)/2, cy, a:0 }, target:{ x:22.4, y:run - 0.05, a:0, len:6.6, wid:2.6, tol:8 }, way:[[-1,0,0.65], [1,-1,2.3], [1,0,2.2], [1,1,2.2], [1,0,2.9]], hint:"Lái đúng các mốc dưới đây thì xe luôn cách mọi vật hơn 0,5 m.<br>1. Lùi <b>thẳng</b> chừng 0,65 m để lấy chỗ, đuôi còn cách xe sau chừng 0,6 m.<br>2. Đánh hết lái <b>trái</b>, tiến chừng 2,3 m tới khi xe chếch khoảng 35°. Góc trước <b>phải</b> phải qua khỏi đuôi xe trắng phía trước.<br>3. Trả thẳng lái, tiến chừng 2,2 m, góc trước trái còn cách xe đen chừng 0,6 m thì dừng.<br>4. Đánh hết lái <b>phải</b>, tiến chừng 2,2 m tới khi xe gần song song với vạch.<br>5. Trả thẳng lái, chạy vào ô xanh lá.<br>Bánh xe đè vạch trắng cạnh ô bị trừ 5 điểm." },
   }[from];
-  return makeLevel({ w, h, from, keep:N.keep, lines:white, touch:[[[0, line], [w, line]]],
+  return makeLevel({ w, h, from, done:from === "ra" && OUT, keep:N.keep, lines:white, touch:[[[0, line], [w, line]]],
     decals:[{ pts:[[0,line+0.3],[w,line+0.3],[w,h],[0,h]], c:"#2f7d5a" }, ...dash, ...arrow(back + 2.1), ...arrow(front + 3)],
     cars:[{ cx:front + ec.L/2, cy, a:0, spec:ec, color:"#eef0f2" }, { cx:back - ec.L/2, cy, a:0, spec:ec, color:"#eef0f2" },
       { cx:front + 4.51, cy:N.left - ec.W/2, a:180, spec:ec, color:"#1b1d21" }, { cx:front - 0.83, cy:N.left - ec.W/2, a:180, spec:ec, color:"#1b1d21" },

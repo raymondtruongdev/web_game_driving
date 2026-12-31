@@ -82,7 +82,7 @@ function step(dt) {
     if (G.t > 120) return finish(false, "⏱ Trượt: quá 120 giây");
     if (Math.max(0, G.score) < 80) return finish(false, "❌ Trượt: dưới 80 điểm");
   }
-  if (Math.abs(G.v) < 0.02 && !want && inTarget(level, car, G.p)) finish(true, "✅ Đạt! Xe đã vào đúng vị trí");
+  if (Math.abs(G.v) < 0.02 && !want && inTarget(level, car, G.p)) finish(true, `✅ Đạt! ${level.done || "Xe đã vào đúng vị trí"}`);
 }
 
 export { step, shiftTo };
