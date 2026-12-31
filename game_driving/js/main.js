@@ -59,8 +59,10 @@ touchBox.checked = matchMedia("(pointer:coarse)").matches; touchBox.onchange = s
 // Điện thoại: thanh công cụ thu vào nút ☰, chọn xong thì tự đóng
 const setMenu = on => { document.body.classList.toggle("menu", on); $("btnMenu").setAttribute("aria-expanded", on); };
 $("btnMenu").onclick = () => setMenu(!document.body.classList.contains("menu"));
-for (const id of ["selView", "selLevel", "selStart", "selGoal", "selStage", "selMode"]) $(id).addEventListener("change", () => setMenu(false));
-for (const id of ["btnReset", "btnGuide"]) $(id).addEventListener("click", () => setMenu(false));
+// Còn ô phải chọn tiếp (vị trí bắt đầu, ô đích, bài bắt đầu) thì giữ menu mở, bấm "Xong" để đóng
+const more = { selLevel:d => d.starts || d.goals || d.rules?.stages, selStart:d => d.goals };
+for (const id of ["selView", "selLevel", "selStart", "selGoal", "selStage", "selMode"]) $(id).addEventListener("change", () => { if (!more[id]?.(LEVELS[$("selLevel").value])) setMenu(false); });
+for (const id of ["btnReset", "btnGuide", "btnDone"]) $(id).addEventListener("click", () => setMenu(false));
 const root = document.documentElement;
 $("btnFull").style.display = root.requestFullscreen ? "" : "none";
 $("btnFull").onclick = async () => {
