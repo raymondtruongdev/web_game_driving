@@ -85,8 +85,14 @@ function buildCabin(m, spec) {
   for (const s of [-1,1]) {
     m.use("white", -2);
     m.tube([[cw+0.02,B-0.02,s*(w-0.045)],[lerp(cw,C.roofF,0.5),lerp(B,H,0.53),s*(lerp(w-0.07,wi,0.5))],[C.roofF-0.02,H,s*wi]], [0.042,0.036,0.044], BEIGE, 8);
-    m.use("leather", -2).tube([[E[0]-0.31,B-0.25,s*(w-0.055)],[E[0]-0.34,B,s*(w-0.065)],[E[0]-0.4,H,s*(wi-0.01)]], [0.055,0.06,0.05], "#1d1f23", 8);
-    m.tube([[C.tail,B,s*(w-0.1)],[C.roofR,H,s*wi]], 0.11, "#232529", 8);
+    // Cột phẳng bo cạnh: rows [u, z, v, nửa rộng theo chiều dọc xe, nửa dày]
+    const post = (rows, col) => m.use("leather", -2).loft(rows.map(([u,z,v,hu,hv]) => [[-1,-0.5],[-0.7,-1],[0.7,-1],[1,-0.5],[1,0.5],[0.7,1],[-0.7,1],[-1,0.5]].map(([a,b]) => [u+a*hu, z, s*(v+b*hv)])), col, true);
+    const D = doorCuts(spec), gz = B-0.02;
+    post([[D.b,B-0.05,w-0.085,0.062,0.03],[D.b-0.01,B+0.02,w-0.085,0.056,0.028],[D.b-0.05,H-0.02,wi-0.005,0.045,0.026]], "#1d1f23");              // cột B
+    post([[D.q,gz,w-0.085,0.05,0.02],[D.q+0.015,lerp(B,H,0.35),lerp(w-0.085,wi,0.35),0.028,0.018],[D.q+0.045,H-0.02,wi,0.022,0.018]], "#17181b");   // thanh chia kính cửa sau
+    post([[C.tail-0.02,B-0.02,w-0.1,0.13,0.05],[lerp(C.tail,C.roofR,0.5),lerp(B,H,0.5),lerp(w-0.1,wi,0.5),0.085,0.045],[C.roofR-0.03,H,wi,0.1,0.04]], "#26282d");   // cột C ốp phẳng, sau ô kính tam giác
+    m.use("white", -2).tube([[C.roofF-0.04,H-0.036,s*(wi+0.012)],[(C.roofF+C.roofR)/2,H-0.026,s*(wi+0.012)],[C.roofR,H-0.036,s*(wi+0.012)]], 0.012, "#0d0e10", 6);      // gioăng mép trên cửa
+    m.tube([[C.tail+0.08,B-0.004,s*(w-0.085)],[D.b,B-0.01,s*(w-0.085)]], 0.014, "#0d0e10", 6);                                                                   // gioăng chân kính sau
     m.use("white", -2).tube([[C.roofF-0.02,H,s*wi],[(C.roofF+C.roofR)/2,H+0.012,s*wi],[C.roofR,H,s*wi]], 0.04, BEIGE, 8);
   }
   m.tube([[C.roofF-0.02,H,-wi],[C.roofF+0.015,H+0.008,0],[C.roofF-0.02,H,wi]], 0.028, BEIGE, 8);
@@ -115,11 +121,20 @@ function buildControls(m, spec, sw, gear) {
 const roundRing = (pt, hx, hy, p = 0.4, n = 24) => Array.from({length:n}, (_,i) => { const a = i/n*2*Math.PI, x = Math.cos(a), y = Math.sin(a);
   return pt(Math.sign(x)*Math.pow(Math.abs(x),p)*hx, Math.sign(y)*Math.pow(Math.abs(y),p)*hy); });
 
-// Ốp cửa: thân cửa, nẹp bạc, hốc tay mở, tựa tay có cụm nút kính, loa
+// Vị trí dọc xe: b = tim cột B, q = thanh chia kính cửa sau với ô kính tam giác (trùng khe cửa vẽ ở vỏ xe, car.js)
+const doorCuts = spec => { const C = cabin(spec); return { b:C.roofF-0.79, q:C.tail+0.52 }; };
+// Hai cửa mỗi bên. Ốp cửa: thân cửa, nẹp bạc, hốc tay mở, tựa tay có cụm nút kính, loa
 function buildDoors(m, spec, face) {
   const C = cabin(spec), w = spec.W/2, B = C.belt, E = C.eye, SILVER = "#a9adb5", GLOSS = "#0b0c0f";
   for (const s of [-1,1]) {
-    m.use("leather", -2).loft([C.tail, E[0]-0.2, E[0]+0.3, face+0.13, C.cowl].map(u => [[u,B+0.005,s*(w-0.06)],[u,B,s*(w-0.11)],[u,B-0.06,s*(w-0.14)],[u,B-0.22,s*(w-0.12)],[u,B-0.42,s*(w-0.115)],[u,0.3,s*(w-0.1)]]), "#43474e");
+    // out: lùi vào thành xe chừng này so với mặt cửa
+    const lining = (us, col, out = 0) => m.use("leather", -2).loft(us.map(u => [[u,B+0.005,s*(w-0.06)],[u,B,s*(w-0.11+out)],[u,B-0.06,s*(w-0.14+out)],[u,B-0.22,s*(w-0.12+out)],[u,B-0.42,s*(w-0.115+out)],[u,0.3,s*(w-0.1+out)]]), col);
+    const D = doorCuts(spec), b0 = D.b-0.05, b1 = D.b+0.05, q0 = D.q-0.03;
+    lining([b1, E[0]-0.1, E[0]+0.3, face+0.13, C.cowl], "#43474e");       // cửa trước
+    lining([q0, lerp(q0,b0,0.5), b0], "#43474e");                         // cửa sau
+    lining([C.tail, q0-0.012], "#33363c");                                // ốp cố định sau cửa sau
+    lining([q0-0.15, b1+0.1], "#0d0e10", 0.008);                          // khe cửa và chân cột B
+    lining([b0+0.012, b1-0.012], "#25272c", 0.004);
     m.use("white", -2).tube([[E[0]-0.2,B-0.012,s*(w-0.085)],[C.cowl-0.02,B-0.008,s*(w-0.085)]], 0.014, "#0d0e10", 6);
     // Mặt cửa nghiêng nhẹ: khoảng cách ngang của mặt cửa ở độ cao z
     const skin = z => w - 0.14 + Math.max(0, B-0.06-z)*0.125, on = (z, off) => s*(skin(z) - off);
@@ -127,23 +142,26 @@ function buildDoors(m, spec, face) {
     // Nẹp bạc phẳng chạy dọc cửa, bám sát mặt cửa
     const strip = (u0, z0, u1, z1, hz) => { for (const [a,b] of [[-hz,hz]]) m.use("white", 0.5).quad([u0,z0+a,on(z0+a,0.005)],[u1,z1+a,on(z1+a,0.005)],[u1,z1+b,on(z1+b,0.005)],[u0,z0+b,on(z0+b,0.005)], SILVER); };
     strip(E[0]-0.16, B-0.092, face-0.05, B-0.078, 0.005);
+    strip(q0+0.04, B-0.098, b0-0.03, B-0.094, 0.005);
     // Hốc tay mở cửa: đế đen bóng viền bạc, lẫy bạc gắn bản lề ở đầu trước
-    const hu = E[0]+0.44, hz = B-0.148;
+    for (const hu of [E[0]+0.44, b0-0.15]) { const hz = B-0.148;
     plate(hu, hz, 0.108, 0.036, 0, SILVER, 0.6); plate(hu, hz, 0.102, 0.03, 0.003, GLOSS, -2);
     m.use("white", 0.9).loft([[0.078,0.012,0.004,0.012],[0.074,0.017,0.008,0.014],[0.03,0.016,0.008,0.02],[-0.03,0.014,0.007,0.026],[-0.07,0.011,0.006,0.028],[-0.078,0.004,0.002,0.028]]
-      .map(([du,z,v,off]) => roundRing((x,y) => [hu+du, hz+x, on(hz, off+y)], z, v, 0.6, 14)), "#cfd3d9", true);
+      .map(([du,z,v,off]) => roundRing((x,y) => [hu+du, hz+x, on(hz, off+y)], z, v, 0.6, 14)), "#cfd3d9", true); }
     // Tựa tay bọc da liền thân cửa
-    const at = B-0.262, a0 = E[0]-0.2, a1 = E[0]+0.62, inner = 0.245;
+    const at = B-0.262, inner = 0.245;
+    for (const [a0, a1] of [[E[0]-0.2, E[0]+0.62], [q0+0.03, b0-0.02]]) {
     m.use("leather", -2).loft([[a0,0.3],[a0+0.03,0.85],[a0+0.12,1],[a1-0.2,1],[a1-0.05,0.75],[a1,0.25]].map(([u,k]) => { const v = o => s*(w - 0.115 - (o-0.115)*k);
       return [[u,at+0.004,v(0.115)],[u,at,v(inner-0.02)],[u,at-0.012,v(inner)],[u,at-0.05,v(inner-0.004)],[u,at-0.085,v(inner-0.05)],[u,at-0.11,v(0.115)]]; }), "#53575f");
-    m.use("white", -2).tube([[a0+0.1,at-0.002,s*(w-inner+0.012)],[a1-0.2,at-0.002,s*(w-inner+0.012)]], 0.0014, "#b6bbc3", 4);      // đường chỉ
+    m.use("white", -2).tube([[a0+0.1,at-0.002,s*(w-inner+0.012)],[a1-0.2,at-0.002,s*(w-inner+0.012)]], 0.0014, "#b6bbc3", 4); }    // đường chỉ
     // Cụm nút kính nằm trên mặt tựa tay
     const top = (u, v, hx, hy, z0, z1, col, mat) => m.use("white", mat).loft([[hx,hy,z0],[hx,hy,z1],[hx-0.002,hy-0.002,z1+0.0015],[0.001,0.001,z1+0.0015]].map(([a,b,z]) => roundRing((x,y) => [u+x, at+z, v+y], a, b, 0.4, 20)), col, true);
     const pv = s*(w-0.18), pu = E[0]+0.34, driver = s < 0;
     top(pu, pv, driver ? 0.085 : 0.05, 0.036, 0, 0.004, GLOSS, 0.3);
     for (const [du,dv] of driver ? [[-0.045,-0.014],[-0.045,0.014],[-0.005,-0.014],[-0.005,0.014]] : [[0,0]]) top(pu+du, pv+dv, 0.015, 0.0095, 0.004, 0.01, "#4c5058", -2);
     if (driver) { top(pu+0.048, pv, 0.02, 0.02, 0.004, 0.009, "#3b3e45", -2); top(pu+0.048, pv, 0.009, 0.009, 0.009, 0.014, "#6b7079", -2); }     // núm chỉnh gương
-    top(a0+0.2, pv, 0.055, 0.02, 0, 0.0015, "#0d0e10", -2);                                                                       // hốc kéo cửa
+    top(b0-0.2, pv, 0.04, 0.03, 0, 0.004, GLOSS, 0.3); top(b0-0.2, pv, 0.015, 0.0095, 0.004, 0.01, "#4c5058", -2);                    // nút kính cửa sau
+    top(E[0], pv, 0.055, 0.02, 0, 0.0015, "#0d0e10", -2);                                                                       // hốc kéo cửa
     // Loa
     const su = E[0]+0.62, sz = 0.47, disc = (r, off) => Array.from({length:24}, (_,k) => { const t = k/24*2*Math.PI; return [su+r*Math.cos(t), sz+r*Math.sin(t), s*(w-0.108-off)]; });
     m.use("white", -2).loft([disc(0.085,0), disc(0.085,0.01), disc(0.076,0.012), disc(0.07,0.006), disc(0.001,0.006)], "#24262a", true);
