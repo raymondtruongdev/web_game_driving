@@ -31,7 +31,7 @@ function drawFaults() {
   const kinds = kindsOf(level);
   put(box, `<small>Lỗi đã mắc</small>${kinds.map(k => row(k, "label")).join("")}`);
   task.style.display = "block";
-  put(task, `<div class="info"><div class="head">${kinds.map(k => row(k, "short")).join(" · ")}</div>${G.msgT > 0 && !G.done ? `<div class="msg">${G.msg}</div>` : ""}</div>`);
+  put(task, `<div class="info"><div class="head">${clock(G.t)} · ${kinds.map(k => row(k, "short")).join(" · ")}</div>${G.msgT > 0 && !G.done ? `<div class="msg">${G.msg}</div>` : ""}</div>`);
 }
 
-export { KINDS, kindsOf, addFault, total, drawFaults };
+export { KINDS, clock, kindsOf, addFault, total, drawFaults };

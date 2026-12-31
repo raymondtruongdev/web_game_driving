@@ -18,7 +18,7 @@ function shiftTo(gear) {
 
 // Một bước vật lý: lái, ga/phanh, va chạm, chấm điểm bài lẻ
 function step(dt) {
-  if (G.done) return;
+  if (G.done || G.pause) return;               // pause: đang hiện bảng báo lỗi loại trực tiếp
   if (level.hill) updateAttitude();
   const exam = $("selMode").value === "exam";
   // Vô lăng: giữ nguyên góc khi nhả phím (giống lúc de chậm)
@@ -54,8 +54,8 @@ function step(dt) {
     if (hit >= 0) {
       if (!G.blocked) {                  // còn tì vào vật cản thì chỉ tính một lần
         const o = level.solidOf[hit]; G.hits++;
-        if (!level.rules) addFault(o.kind, `Va chạm ${o.name}`);
-        if (exam) { G.score = 0; return finish(false, `❌ Trượt: va chạm ${o.name}`); }
+        if (level.rules) level.rules.crash?.(o.name); else addFault(o.kind, `Va chạm ${o.name}`);
+        if (exam && !level.rules) { G.score = 0; return finish(false, `❌ Trượt: va chạm ${o.name}`); }
       }
       G.blocked = 0.6; G.v = 0;
     } else {

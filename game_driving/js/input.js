@@ -6,6 +6,7 @@ import { GEARS, RIM, centerScreen, leverKnob, wheelPoint } from "./render3d/cock
 import { mirrorDefs } from "./render3d/mirrors.js";
 import { shiftTo } from "./simulation.js";
 import { G, car, keys, level, view } from "./state.js";
+import { resume } from "./ui/banner.js";
 import { $ } from "./ui/dom.js";
 
 // Bàn phím, nút cảm ứng và chuột
@@ -29,6 +30,7 @@ addEventListener("keydown", e => {
   if (e.code === "KeyG") $("cbPath").click();
   if (e.code === "KeyT") $("cbTrail").click();
   const act = { KeyB:"belt", Comma:"left", Period:"right", KeyH:"haz", Enter:"cmd", NumpadEnter:"cmd" }[e.code];
+  if (G.pause && act === "cmd") { e.preventDefault(); return resume(); }
   if (act) { e.preventDefault(); if (document.activeElement !== document.body) document.activeElement.blur(); level.rules?.action(act); }
   if (e.code === "KeyO") view.overview = !view.overview;
   if (e.code === "KeyM") $("cbInset").click();

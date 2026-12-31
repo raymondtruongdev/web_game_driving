@@ -5,7 +5,7 @@ import { lightPhase } from "./lights.js";
 import { EX, HELP } from "./names.js";
 import { G, car, level } from "../../state.js";
 import { beep } from "../../ui/audio.js";
-import { finish } from "../../ui/banner.js";
+import { finish, pause } from "../../ui/banner.js";
 import { $ } from "../../ui/dom.js";
 
 /* Chấm điểm bài thi liên tục theo Phụ lục III, mục B.I, Thông tư 108/2026/TT-BCA (áp dụng từ 01/03/2027).
@@ -34,19 +34,20 @@ function initCourse() {
   L.pts = { gear, track, trackEnd, ped, hill, x1, x2, x3, x4, rail, dock, park, fin, end:R[R.length-1].s };
 }
 function newExam() {
-  return { s:0, ex:1, cmd:-1, belt:false, signal:0, hazard:false, log:[], msg:"", msgT:0, stopT:0, done:{}, wheel:{}, lineT:0,
+  return { s:0, ex:1, cmd:-1, belt:false, signal:0, hazard:false, log:[], faults:[], msg:"", msgT:0, stopT:0, done:{}, wheel:{}, lineT:0,
     kerb:false, speedT:0, overT:0, light:0, lastStop:{}, parked:{}, wasIn:{}, partT:{}, topV:0, hold:0, rollFrom:null, hillStop:-1, greenAt:-1,
     danger:{ i:Math.floor(Math.random()*3), state:0, t:0 } };
 }
 const HAZ_KEY = '<span class="k">(H)</span><span class="t">(nút ⚠\uFE0E)</span>';
 function note(msg, t = 4) { G.x.msg = msg; G.x.msgT = t; }
 function penalize(pts, why) {
-  G.score -= pts; G.x.log.push(`Bài ${G.x.ex}: ${why} (−${pts})`); note(`−${pts} điểm: ${why}`); beep(220, 0.35);
+  G.score -= pts; G.x.log.push(`Bài ${G.x.ex}: ${why} (−${pts})`); G.x.faults.push({ ex:G.x.ex, why, pts, t:G.t }); note(`−${pts} điểm: ${why}`); beep(220, 0.35);
 }
-// Lỗi bị đình chỉ: chế độ thi thì dừng bài, luyện tập thì chỉ ghi lại
+// Lỗi loại trực tiếp (thông tư gọi là đình chỉ sát hạch): tạm dừng, báo cho người chơi, cho chọn đi tiếp hoặc dừng
 function disqualify(why) {
   G.x.log.push(`Bài ${G.x.ex}: ${why} (đình chỉ)`); beep(160, 0.8);
-  if ($("selMode").value === "exam") finish(false, `❌ Đình chỉ: ${why}`); else note(`Lỗi đình chỉ: ${why}`, 6);
+  const list = G.x.faults; list.push({ ex:G.x.ex, why, pts:0, t:G.t });
+  pause("⛔ Loại trực tiếp", `Bài ${G.x.ex}: ${why}<br><small>Lần bị loại thứ ${list.filter(f => !f.pts).length}</small>`);
 }
 const once = (key, fn) => { if (!G.x.done[key]) { G.x.done[key] = true; fn(); } };
 // Khoảng cách từ đầu xe đến vạch (dương = còn chưa tới)
@@ -84,7 +85,7 @@ function courseStep(dt) {
   if (G.t > TOTAL_TIME) { x.overT += dt; if (x.overT > 3) { penalize(1, "quá tổng thời gian 18 phút"); x.overT = 0; } }
   const out = wheelOut(L, car, G.p, steerAngle(car, G.sw));
   if (out > L.margin) { if (!x.kerb) { x.kerb = true; G.hits++; disqualify("bánh xe leo lên vỉa hè"); } }
-  else x.kerb = false;
+  else if (out < 0.05) x.kerb = false;                   // phải về hẳn trong làn mới tính lần leo vỉa tiếp theo
   if (G.done) return;
   if (out > 0.01) {
     if (!G.onLine) { G.onLine = true; G.lineHits++; x.lineT = 0; penalize(5, "bánh xe đè vạch"); }
@@ -207,11 +208,11 @@ function courseStep(dt) {
   if (x.s > P.fin - 8 && gapTo(L.finishLine) < -0.1) {
     if (x.signal !== 1) penalize(5, "không bật xi nhan phải khi kết thúc");
     if (G.done) return;
-    const ok = G.score >= 80 && !x.log.some(l => l.includes("đình chỉ"));
+    const ok = G.score >= 80 && x.faults.every(f => f.pts);
     finish(ok, ok ? "✅ ĐẠT bài thi sa hình" : "❌ KHÔNG ĐẠT");
     return;
   }
-  if ($("selMode").value === "exam" && G.score < 80) finish(false, "❌ Trượt: dưới 80 điểm");
+  if ($("selMode").value === "exam" && G.score < 80) once("below80", () => pause("❌ Dưới 80 điểm", `Còn ${Math.max(0, G.score)} điểm, bài thi không đạt`));
 }
 // Bài thay đổi số cần chạy trên 24 km/h: từ vạch xanh 1 đến vạch xanh 3 bỏ giới hạn của thanh "Tốc độ tối đa"
 const inSpeedTest = () => { const g = level.pts.gear; return G.x.s > g[0] && G.x.s < g[2]; };
@@ -248,7 +249,7 @@ function drawTask() {
   }
   // span.k: chỉ hiện trên máy tính, span.t: chỉ hiện trên màn hình cảm ứng
   const btn = (act, on, icon, label, blink = true) => `<button data-act="${act}" class="${on ? (blink ? "on blink" : "on") : ""}" aria-label="${label}">${icon}</button>`;
-  const html = `<div class="info"><div class="head"><b>Bài ${x.ex}<span class="nm">. ${EX[x.ex]}</span></b> · <b>${Math.max(0,G.score)}</b> điểm · ${m}:${sec}<span class="k"> / 18:00</span>${extra}</div>
+  const html = `<div class="info"><div class="head"><b>Bài ${x.ex}<span class="nm">. ${EX[x.ex]}</span></b> · <b>${Math.max(0,G.score)}</b> điểm${x.faults.some(f => !f.pts) ? ` · <span class="bad">loại ${x.faults.filter(f => !f.pts).length} lần</span>` : ""} · ${m}:${sec}<span class="k"> / 18:00</span>${extra}</div>
     <div class="sub">${HELP[x.ex]}</div>
     ${x.cmd < 0 ? '<button class="go" data-act="cmd">Nhận lệnh xuất phát<span class="k"> (Enter)</span></button>' : ""}
     ${x.msgT > 0 ? `<div class="msg">${x.msg}</div>` : ""}</div>
@@ -273,6 +274,7 @@ const courseRules = {
   action:examAction,
   jumpTo,
   speedCap,
+  crash:name => disqualify(`va chạm ${name}`),
   drawTask,
   stages:[1,2,3,4,5,6,7,9,10,8,11].map(n => ({ value:n, label:n === 1 ? "Từ đầu (bài 1)" : `Luyện từ bài ${n}: ${EX[n]}` })),
 };

@@ -39,9 +39,28 @@ aside{width:280px;padding:10px;background:#1d2128;border-left:1px solid #2c323c;
 #faults span{display:flex;justify-content:space-between}
 #faults b{font-variant-numeric:tabular-nums}
 .bad,.bad b{color:#ff8a7a}
-#banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:10px 18px;border-radius:10px;font-weight:600;display:none;text-align:center;max-width:92%;box-shadow:0 6px 24px #0008}
-#banner button{margin-top:6px}
-#banner ul{text-align:left;font-weight:400;font-size:12px;margin:6px 0 0 18px;max-height:40vh;overflow:auto}
+/* Bảng kết quả và bảng báo lỗi loại trực tiếp: giữa màn hình, chữ lớn */
+#banner{position:absolute;inset:0;display:none;place-items:center;padding:12px;background:#0009}
+#banner .card{width:min(640px,100%);max-height:100%;overflow:auto;padding:20px 24px;border-radius:14px;background:#1a1e25;border-top:8px solid #a8332d;box-shadow:0 12px 48px #000c;text-align:center;line-height:1.45}
+#banner .ok{border-color:#2fa864}#banner .warn{border-color:#e08a1e}
+#banner h2{font-size:27px;line-height:1.25;margin-bottom:12px}
+#banner p{color:#c3cad4;font-size:15px;margin:10px 0}
+#banner .why{color:#fff;font-size:20px;font-weight:600}#banner .why small{font-size:14px;font-weight:400;color:#ffb27a}
+#banner .time{background:#262b34;border-radius:10px;padding:10px;margin-bottom:8px}
+#banner .time b{display:block;font-size:42px;line-height:1.15;font-variant-numeric:tabular-nums}
+#banner .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}
+#banner .tiles div{background:#262b34;border-radius:10px;padding:10px 8px;display:flex;flex-direction:column;justify-content:space-between}
+#banner .tiles b{display:block;font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums;color:#fff}
+#banner .tiles .bad b{color:#ff8a7a}
+#banner .time small,#banner .tiles small{color:#aab3bf;font-size:13px}
+#banner h3{text-align:left;font-size:15px;margin:14px 0 4px}
+#banner ul{list-style:none;text-align:left;font-size:14px;max-height:30vh;overflow:auto}
+#banner li{padding:4px 0;border-bottom:1px solid #2c323c}#banner li span{color:#9aa3b0;margin-right:4px;font-variant-numeric:tabular-nums}#banner li b{color:#ff8a7a}
+#banner .act{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;position:sticky;bottom:-20px;margin:16px -24px -20px;padding:10px 24px 16px;background:#1a1e25}      /* luôn thấy nút dù danh sách lỗi dài */
+#banner .act button{font-size:16px;padding:10px 20px;min-height:44px}
+#banner .act .main,#banner #again{background:#1f7a45;font-weight:700}
+#banner button span{color:inherit}
+@media (max-height:480px){#banner .card{padding:12px 16px}#banner h2{font-size:20px;margin-bottom:6px}#banner .time b{font-size:28px}#banner .tiles b{font-size:20px}#banner .tiles div{padding:6px}#banner p{margin:6px 0;font-size:13px}#banner .why{font-size:16px}#banner .act{margin:8px -16px -12px;padding:6px 16px 8px;bottom:-12px}#banner ul{max-height:none}}
 #task{display:none;position:absolute;right:8px;top:8px;z-index:3;width:min(440px,60%);background:#14171ce6;border:1px solid #3b4350;border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.4}
 #task .sub{color:#b9c0cb;margin-top:3px;font-size:12px}
 .t,.touch .k{display:none}.touch .t{display:inline}

@@ -36,7 +36,7 @@ function reset() {
   lv.rules = def.rules;
   if (key !== speedKey) { $("speed").value = lv.course ? 10 : 4; $("speedVal").textContent = $("speed").value; speedKey = key; }
   setSession(lv, spec, { p:startPose(lv, spec), sw:0, v:0, dir:1, gear:"P", t:0, started:false, hits:0, lineHits:0, onLine:false, blocked:0,
-    score:100, done:false, trail:[], shifts:0, faults:{}, log:[], msg:"", msgT:0, x:null, kerb:false, z:0, pitch:0 });
+    score:100, done:false, trail:[], shifts:0, faults:{}, log:[], pause:null, msg:"", msgT:0, x:null, kerb:false, z:0, pitch:0 });
   lv.rules?.init(lv);
   G.x = lv.rules ? lv.rules.newState() : null;
   const stages = lv.rules?.stages || [], sel = $("selStage"), stage = +sel.value;

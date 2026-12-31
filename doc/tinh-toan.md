@@ -114,6 +114,9 @@ python3 tools/course_shape.py && node tools/sahinh.mjs
 - **Đèn ngã tư:** chu kỳ 36 giây gồm xanh 15, vàng 3, đỏ 18. Hai trục lệch nhau 18 giây.
 - **Tốc độ:** giới hạn 24 km/h, quá 3 giây thì trừ điểm. Bài 10 bỏ giới hạn giữa vạch xanh 1 và 3.
 
+- **Loại trực tiếp** (thông tư gọi là đình chỉ sát hạch): `disqualify()` tạm dừng bài và đồng hồ (`G.pause`), hiện bảng cho chọn tiếp tục hoặc dừng xem tổng kết; áp dụng cả chế độ Luyện tập và Thi. Va chạm nhà, xe trong sân cũng là loại trực tiếp. Leo vỉa: phải về lại trong làn (dưới 0,05 m) mới tính lần tiếp theo. Chế độ Thi xuống dưới 80 điểm thì báo một lần, vẫn cho đi tiếp. Thi thật thì dừng ngay ở lỗi đầu tiên.
+- **Tổng kết:** mỗi lỗi ghi ở `G.x.faults` (`pts` = 0 là loại trực tiếp). Đạt khi còn từ 80 điểm và không bị loại lần nào.
+
 ### 5.1. Đếm lỗi ở bài tập lẻ (bài 1 đến 6)
 
 `ui/faults.js`. Bốn loại: va chạm xe khác (tính cả xe máy), va chạm tường hoặc vật cản, bánh leo vỉa hè, bánh đè vạch. Bài nào không có loại đó thì không hiện.
