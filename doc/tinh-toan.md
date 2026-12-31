@@ -153,7 +153,11 @@ Mục tiêu khi chỉnh: theo mép vỏ khoảng 0,3 m; theo giữa mép kính k
 
 Điểm canh nằm cách tim xe 2,8 m về bên trái, nên vạch phải kẻ dài tới đó. Vạch bài 2, 3, 9 kẻ hết hai làn thì dùng được. Vạch ngã tư chỉ kéo sang trái 1,9 m nên không dùng được.
 
-### 6.5. Phần chưa chắc
+### 6.5. Cột A so với gương
+
+Kính lái cong nên chân cột A lùi về sau so với mép trước kính ở giữa xe. `pillarFoot()` ở `render3d/cockpit.js` đặt chân cột trước tâm gương 0,25 m, kèm ốp tam giác đen ở góc cửa; bản cũ để cách 0,47 m nên gương trông tách rời khỏi cột. Muốn chỉnh tương quan này thì **dời chân cột, không dời gương**: gương dời 1 cm là điểm canh lệch 4 cm.
+
+### 6.6. Phần chưa chắc
 
 Vị trí mắt và gương là **ước lượng cho xe sedan, chưa đo trên xe thật**. Bản đầu đặt mắt cao 1,27 m và gương trước mắt 0,92 m, làm điểm canh rơi vào 1,04–1,20 m, canh theo là bị trừ điểm. Khi có số đo xe thật thì thay vào bảng 6.2 rồi tính lại.
 

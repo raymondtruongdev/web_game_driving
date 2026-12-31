@@ -1,5 +1,5 @@
 import { D2R } from "../core/vehicle.js";
-import { cabin } from "./car.js";
+import { HOOD_CROWN, cabin } from "./car.js";
 import { V3, lerp } from "./mesh.js";
 
 /* --- Khoang lái: bố trí theo Kia Seltos (cụm màn hình đôi, vô lăng đáy phẳng, cần số ở bệ giữa) ---
@@ -84,7 +84,15 @@ function buildCabin(m, spec) {
   // Cột A sáng màu, cột B, C và viền kính
   for (const s of [-1,1]) {
     m.use("white", -2);
-    m.tube([[cw+0.02,B-0.02,s*(w-0.045)],[lerp(cw,C.roofF,0.5),lerp(B,H,0.53),s*(lerp(w-0.07,wi,0.5))],[C.roofF-0.02,H,s*wi]], [0.042,0.036,0.044], BEIGE, 8);
+    // Kính lái cong nên chân cột A lùi về gần gương hông, không nằm ngang mép trước kính
+    const pf = pillarFoot(spec), onA = z => lerp(pf, C.roofF-0.02, (z-B)/(H-B));
+    m.tube([[pf+0.02,B-0.02,s*(w-0.065)],[onA(lerp(B,H,0.5)),lerp(B,H,0.53),s*lerp(w-0.075,wi,0.5)],[C.roofF-0.02,H,s*wi]], [0.052,0.045,0.047], BEIGE, 10);
+    // Ốp tam giác đen ở góc trước cửa sổ, chỗ bắt gương
+    const sail = v => [[pf,B-0.012,s*v],[pf-0.22,B-0.012,s*v],[onA(B+0.17)-0.02,B+0.17,s*(v-0.02)]], a = sail(w-0.1), b = sail(w-0.07);
+    m.use("white", -2).tri(...a, "#1a1b1f"); m.tri(...b, "#1a1b1f"); a.forEach((p,i) => { const j = (i+1)%3; m.quad(p, a[j], b[j], b[i], "#1a1b1f"); });
+    // Góc nắp che nước ngoài kính lái, từ chân cột A tới mép kính ở giữa xe
+    for (let i = 0; i < 8; i++) { const q = t => [lerp(cw-0.02, pf+0.02, t*t), lerp(0, w-0.06, t)], [u0,v0] = q(i/8), [u1,v1] = q((i+1)/8), z = B+0.012;
+      m.use("white", 0.1).quad([u0,z,s*v0],[u1,z,s*v1],[cw+0.05,z-0.012,s*v1],[cw+0.05,z-0.012,s*v0], "#141518"); }
     // Cột phẳng bo cạnh: rows [u, z, v, nửa rộng theo chiều dọc xe, nửa dày]
     const post = (rows, col) => m.use("leather", -2).loft(rows.map(([u,z,v,hu,hv]) => [[-1,-0.5],[-0.7,-1],[0.7,-1],[1,-0.5],[1,0.5],[0.7,1],[-0.7,1],[-1,0.5]].map(([a,b]) => [u+a*hu, z, s*(v+b*hv)])), col, true);
     const D = doorCuts(spec), gz = B-0.02;
@@ -100,6 +108,9 @@ function buildCabin(m, spec) {
   m.tube([[C.tail,B+0.01,-w+0.1],[C.tail,B+0.02,w-0.1]], 0.022, "#141518", 6);
   m.use("white", -2).loft([C.roofR, lerp(C.roofR,C.roofF,0.5), C.roofF-0.02].map((u,i) => [-1,-0.6,0,0.6,1].map(k => [u, H+0.012+0.035*(1-k*k)*(i===1?1:0.5), k*wi])), BEIGE);
   for (const s of [-1,1]) m.box(C.roofF-0.07,C.roofF-0.01,H-0.002,H+0.012,s*0.2,s*0.52,"#b5b0a5");  // tấm che nắng
+  // Bịt khe dưới mép sau nắp ca-pô (nắp vồng lên ở giữa xe), khỏi nhìn xuyên xuống đường
+  { const hw = w-0.09, rim = Array.from({length:13}, (_,i) => i/6-1), at = (k, z) => [cw-0.035, z, k*hw];
+    for (let i = 0; i < 12; i++) { const a = rim[i], b = rim[i+1], h = k => B + HOOD_CROWN*(1-k*k) - 0.002; m.use("white", 0.1).quad(at(a,B-0.04), at(b,B-0.04), at(b,h(b)), at(a,h(a)), "#141518"); } }
   // Gạt mưa
   m.use("white", 0.2).tube([[cw+0.07,B+0.0,-0.62],[cw+0.0,B+0.025,-0.02]], 0.009, "#0a0a0b", 6).tube([[cw+0.07,B+0.0,0.04],[cw+0.0,B+0.025,0.62]], 0.009, "#0a0a0b", 6);
   m.use("leather", -2).box(C.tail, C.tail+0.3, B-0.07, B-0.04, -w+0.1, w-0.1, "#26282c");      // kệ sau hàng ghế
@@ -123,6 +134,8 @@ const roundRing = (pt, hx, hy, p = 0.4, n = 24) => Array.from({length:n}, (_,i) 
 
 // Vị trí dọc xe: b = tim cột B, q = thanh chia kính cửa sau với ô kính tam giác (trùng khe cửa vẽ ở vỏ xe, car.js)
 const doorCuts = spec => { const C = cabin(spec); return { b:C.roofF-0.79, q:C.tail+0.52 }; };
+// Chân cột A theo chiều dọc xe: trước tâm gương hông chừng 0,25 m như sedan thật
+const pillarFoot = spec => cabin(spec).mirror[0] + 0.25;
 // Hai cửa mỗi bên. Ốp cửa: thân cửa, nẹp bạc, hốc tay mở, tựa tay có cụm nút kính, loa
 function buildDoors(m, spec, face) {
   const C = cabin(spec), w = spec.W/2, B = C.belt, E = C.eye, SILVER = "#a9adb5", GLOSS = "#0b0c0f";
@@ -130,12 +143,12 @@ function buildDoors(m, spec, face) {
     // out: lùi vào thành xe chừng này so với mặt cửa
     const lining = (us, col, out = 0) => m.use("leather", -2).loft(us.map(u => [[u,B+0.005,s*(w-0.06)],[u,B,s*(w-0.11+out)],[u,B-0.06,s*(w-0.14+out)],[u,B-0.22,s*(w-0.12+out)],[u,B-0.42,s*(w-0.115+out)],[u,0.3,s*(w-0.1+out)]]), col);
     const D = doorCuts(spec), b0 = D.b-0.05, b1 = D.b+0.05, q0 = D.q-0.03;
-    lining([b1, E[0]-0.1, E[0]+0.3, face+0.13, C.cowl], "#43474e");       // cửa trước
+    lining([b1, E[0]-0.1, E[0]+0.3, face+0.13, pillarFoot(spec)+0.03], "#43474e");       // cửa trước
     lining([q0, lerp(q0,b0,0.5), b0], "#43474e");                         // cửa sau
     lining([C.tail, q0-0.012], "#33363c");                                // ốp cố định sau cửa sau
     lining([q0-0.15, b1+0.1], "#0d0e10", 0.008);                          // khe cửa và chân cột B
     lining([b0+0.012, b1-0.012], "#25272c", 0.004);
-    m.use("white", -2).tube([[E[0]-0.2,B-0.012,s*(w-0.085)],[C.cowl-0.02,B-0.008,s*(w-0.085)]], 0.014, "#0d0e10", 6);
+    m.use("white", -2).tube([[E[0]-0.2,B-0.012,s*(w-0.085)],[pillarFoot(spec),B-0.008,s*(w-0.085)]], 0.014, "#0d0e10", 6);
     // Mặt cửa nghiêng nhẹ: khoảng cách ngang của mặt cửa ở độ cao z
     const skin = z => w - 0.14 + Math.max(0, B-0.06-z)*0.125, on = (z, off) => s*(skin(z) - off);
     const plate = (u, z, hu, hz, off, col, mat, thick = 0.006) => m.use("white", mat).loft([[hu,hz,0],[hu,hz,thick],[hu-0.003,hz-0.003,thick+0.002],[0.001,0.001,thick+0.002]].map(([a,b,d]) => roundRing((x,y) => [u+x, z+y, on(z+y, off+d)], a, b, 0.5)), col, true);
