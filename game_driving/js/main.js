@@ -18,18 +18,23 @@ LEVELS.forEach((l,i) => $("selLevel").add(new Option(l.name, i)));
 const levelCache = {};
 let speedKey;
 
-// Ô chọn vị trí bắt đầu: chỉ hiện với bài có nhiều vị trí; trả về vị trí đang chọn
-let startsOf = null;
-function fillStarts(key, def) {
-  const sel = $("selStart");
-  if (startsOf !== key) { startsOf = key; sel.replaceChildren(...(def.starts || []).map(s => new Option(s.label, s.value))); }
-  sel.style.display = def.starts ? "" : "none";
-  return sel.value;
+// Ô chọn vị trí bắt đầu và ô đích: chỉ hiện với bài có nhiều lựa chọn; trả về [bắt đầu, đích] đang chọn
+let choicesOf = null;
+function fillChoices(key, def) {
+  const start = $("selStart"), goal = $("selGoal");
+  for (const [sel, list] of [[start, def.starts], [goal, def.goals]]) {
+    if (choicesOf !== key) sel.replaceChildren(...(list || []).map(s => new Option(s.label, s.value)));
+    sel.style.display = list ? "" : "none";
+  }
+  choicesOf = key;
+  for (const o of goal.options) o.disabled = o.value === start.value;          // đang đứng trong ô nào thì không chọn ghép vào chính ô đó
+  if (goal.selectedOptions[0]?.disabled) goal.value = [...goal.options].find(o => !o.disabled).value;
+  return [start.value, goal.value];
 }
 function reset() {
   const spec = CARS.sedan, key = $("selLevel").value, def = LEVELS[key];
-  const from = fillStarts(key, def), id = key + "|" + from;
-  const lv = levelCache[id] || (levelCache[id] = def.build(spec, from || undefined));
+  const [from, to] = fillChoices(key, def), id = [key, from, to].join("|");
+  const lv = levelCache[id] || (levelCache[id] = def.build(spec, from || undefined, to || undefined));
   lv.rules = def.rules;
   if (key !== speedKey) { $("speed").value = lv.course ? 10 : 4; $("speedVal").textContent = $("speed").value; speedKey = key; }
   setSession(lv, spec, { p:startPose(lv, spec), sw:0, v:0, dir:1, gear:"P", t:0, started:false, hits:0, lineHits:0, onLine:false, blocked:0,
@@ -55,7 +60,7 @@ touchBox.checked = matchMedia("(pointer:coarse)").matches; touchBox.onchange = s
 // Điện thoại: thanh công cụ thu vào nút ☰, chọn xong thì tự đóng
 const setMenu = on => { document.body.classList.toggle("menu", on); $("btnMenu").setAttribute("aria-expanded", on); };
 $("btnMenu").onclick = () => setMenu(!document.body.classList.contains("menu"));
-for (const id of ["selView", "selLevel", "selStart", "selStage", "selMode"]) $(id).addEventListener("change", () => setMenu(false));
+for (const id of ["selView", "selLevel", "selStart", "selGoal", "selStage", "selMode"]) $(id).addEventListener("change", () => setMenu(false));
 $("btnReset").addEventListener("click", () => setMenu(false));
 const root = document.documentElement;
 $("btnFull").style.display = root.requestFullscreen ? "" : "none";
@@ -66,7 +71,7 @@ $("btnFull").onclick = async () => {
   } catch (e) {}                                     // máy không cho khoá xoay thì vẫn giữ toàn màn hình
 };
 initInput(reset);
-["selLevel","selStart","selMode","selStage"].forEach(id => $(id).onchange = e => { e.target.blur(); reset(); });
+["selLevel","selStart","selGoal","selMode","selStage"].forEach(id => $(id).onchange = e => { e.target.blur(); reset(); });
 $("btnReset").onclick = e => { e.target.blur(); reset(); };
 $("speed").oninput = e => $("speedVal").textContent = e.target.value;
 courseRules.stages.forEach(s => $("selStage").add(new Option(s.label, s.value)));
@@ -90,7 +95,8 @@ for (const [name, id] of [["bai", "selLevel"], ["chang", "selStage"]]) {
   const el = $(id), v = query.get(name);
   if ([...el.options].some(o => o.value === v)) el.value = v;
 }
-// ?tu=<vị trí bắt đầu>, ví dụ ?bai=6&tu=trai
-const def0 = LEVELS[$("selLevel").value]; fillStarts($("selLevel").value, def0);
+// ?tu=<vị trí bắt đầu>, ví dụ ?bai=5&tu=trai; ?vao=<ô đích>, ví dụ ?bai=3&tu=phai&vao=o8
+const def0 = LEVELS[$("selLevel").value]; fillChoices($("selLevel").value, def0);
 if (def0.starts?.some(s => s.value === query.get("tu"))) $("selStart").value = query.get("tu");
+if (def0.goals?.some(s => s.value === query.get("vao"))) $("selGoal").value = query.get("vao");
 reset(); requestAnimationFrame(loop);

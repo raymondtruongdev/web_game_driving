@@ -1,5 +1,5 @@
 // Tính một bài tập như ngoài thực tế: tầm nhìn từ ghế lái, mép gương so với đầu xe, đường chạy tốt nhất,
-// và ở mỗi điểm dừng thì người lái thấy gì qua kính lái, cửa sổ, hai gương.   node tools/tam-nhin.mjs <số bài> [--tu=<vị trí bắt đầu>] [--day-du]
+// và ở mỗi điểm dừng thì người lái thấy gì qua kính lái, cửa sổ, hai gương.   node tools/tam-nhin.mjs <số bài> [--tu=<vị trí bắt đầu>] [--vao=<ô đích>] [--day-du]
 // Dùng đúng các hàm dựng hình của game nên số in ra là số người chơi nhìn thấy. Giải thích: doc/tinh-toan.md mục 10.
 import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -11,7 +11,7 @@ await imp("render3d/renderer.js");
 const B = await imp("render3d/backcam.js");
 const [C, M] = await Promise.all(["render3d/car.js", "render3d/mirrors.js"].map(imp));
 const { D2R, advance, bodyPoly, mirrorPolys, toWorld, toLocal } = V, f2 = x => +x.toFixed(2), deg = a => Math.round(a/D2R);
-const car = V.CARS.sedan, n = +(process.argv[2] || 6), from = process.argv.find(a => a.startsWith("--tu=")), level = I.LEVELS[n].build(car, from?.slice(5)), start = L0.startPose(level, car);
+const car = V.CARS.sedan, n = +(process.argv[2] || 5), from = process.argv.find(a => a.startsWith("--tu=")), to = process.argv.find(a => a.startsWith("--vao=")), level = I.LEVELS[n].build(car, from?.slice(5), to?.slice(6)), start = L0.startPose(level, car);
 S.setSession(level, car, { p:start, sw:0, v:0, dir:1, x:null });
 const F = car.wb + car.fo, hw = car.W/2, cab = C.cabin(car), E = cab.eye, [mL, mR] = M.mirrorDefs();
 
@@ -143,7 +143,7 @@ const tune = process.argv.find(a => a.startsWith("--chinh="));
 if (tune) { const [seed, ...t] = tune.slice(8).split("/"); console.log(JSON.stringify(widen(JSON.parse(t.join("/")), +seed))); process.exit(0); }
 if (level.target) {
   // Thử nhiều mức khoảng cách cùng lúc; chọn đường ít đổi số nhất, bằng nhau thì lấy đường cách vật cản xa hơn
-  const child = arg => new Promise(ok => execFile(process.execPath, [fileURLToPath(import.meta.url), String(n), arg, ...(from ? [from] : [])], { maxBuffer:1e8 }, (e, out) => ok(e ? null : JSON.parse(out))));
+  const child = arg => new Promise(ok => execFile(process.execPath, [fileURLToPath(import.meta.url), String(n), arg, ...[from, to].filter(Boolean)], { maxBuffer:1e8 }, (e, out) => ok(e ? null : JSON.parse(out))));
   const run = async m => ({ m, ls:await child("--cach=" + m) });
   const all = level.way ? [{ m:level.keep, ls:drivePath(level.way) }] : (await Promise.all((level.keep ? [0, 0.05, 0.1, 0.2, 0.3].map(d => +(level.keep - d).toFixed(2)) : [0.3, 0.25, 0.2, 0.15, 0.1]).map(run))).filter(a => a.ls);
   if (!level.way) R.cacCach = all.map(a => `cách ${a.m} m: đổi số ${shifts(a.ls)} lần`);

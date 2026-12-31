@@ -114,7 +114,7 @@ python3 tools/course_shape.py && node tools/sahinh.mjs
 - **Đèn ngã tư:** chu kỳ 36 giây gồm xanh 15, vàng 3, đỏ 18. Hai trục lệch nhau 18 giây.
 - **Tốc độ:** giới hạn 24 km/h, quá 3 giây thì trừ điểm. Bài 10 bỏ giới hạn giữa vạch xanh 1 và 3.
 
-### 5.1. Đếm lỗi ở bài tập lẻ (bài 1 đến 7)
+### 5.1. Đếm lỗi ở bài tập lẻ (bài 1 đến 6)
 
 `ui/faults.js`. Bốn loại: va chạm xe khác (tính cả xe máy), va chạm tường hoặc vật cản, bánh leo vỉa hè, bánh đè vạch. Bài nào không có loại đó thì không hiện.
 
@@ -220,13 +220,13 @@ Cách kiểm tra: chiếu một điểm trên mặt đường cạnh bánh sau v
 | Mắt hoặc vị trí gương | mục 6 và 7, vô lăng có che đồng hồ không (`wheelCenter`), va chạm khi ghép xe |
 | Khung nhìn, ô gương phóng to | mép dưới gương trái còn thấy trên máy tính, điện thoại dọc và ngang |
 | Vị trí, góc camera lùi | mục 11.2, và phép kiểm tra cuối mục 11.3 |
-| Mắt, gương, nắp ca-pô, hoặc thông số xe | chạy lại `tools/tam-nhin.mjs 6` và `7`, cập nhật mục 10.3, 10.4, 10.5 và hướng dẫn hai bài |
+| Mắt, gương, nắp ca-pô, hoặc thông số xe | chạy lại `tools/tam-nhin.mjs 5` và `6`, cập nhật mục 10.3, 10.4, 10.5 và hướng dẫn hai bài |
 | Thông số xe | chạy lại `course_shape.py`, rồi mục 2, 3, 6, 7 |
 | Mức đè vạch, vẽ vạch và vỉa | mục 4: mức leo vỉa phải khớp vị trí bó vỉa được vẽ |
 
 ## 10. Dựng một bài mới từ ảnh hoặc mô tả
 
-Mỗi bài mới phải tính như ngoài thực tế theo đủ các bước dưới đây, không ước bằng mắt. Ví dụ xuyên suốt là bài 6 (`level6()` ở `levels/practice.js`).
+Mỗi bài mới phải tính như ngoài thực tế theo đủ các bước dưới đây, không ước bằng mắt. Ví dụ xuyên suốt là bài 5 (`level5()` ở `levels/practice.js`).
 
 ### 10.1. Các bước
 
@@ -277,7 +277,7 @@ Mặt đường trước đầu xe bị che tới **4,7 m**.
 
 Bảng này xếp trong/ngoài theo phía **thân xe**: trong là mép sát thân xe.
 
-### 10.4. Bài 6: ra chuồng, lối đi hẹp
+### 10.4. Bài 5: ra chuồng, lối đi hẹp
 
 | Xe đỗ | Dài × rộng × cao | Cơ sở | Nguồn |
 | :--- | :--- | :--- | :--- |
@@ -299,7 +299,7 @@ Vệt bánh, bán kính lốp, phần gương thò ra và hình khối (`shape`)
 
 Hai xe đứng ở làn bên kia quay đầu sang trái, đúng chiều làn đó (trong ảnh chúng quay ngược; chủ repo yêu cầu xoay lại).
 
-Bài có ba vị trí bắt đầu (`STARTS6`; mở thẳng bằng `?bai=6&tu=ra`, `phai` hoặc `trai`). Xe luôn xuất phát ở làn đúng chiều và đỗ quay đầu ra. Tính từng vị trí: `node tools/tam-nhin.mjs 6 --tu=phai`.
+Bài có ba vị trí bắt đầu (`STARTS5`; mở thẳng bằng `?bai=5&tu=ra`, `phai` hoặc `trai`). Xe luôn xuất phát ở làn đúng chiều và đỗ quay đầu ra. Tính từng vị trí: `node tools/tam-nhin.mjs 5 --tu=phai`.
 
 **Từ trong ô đi ra.** Ra một lần cần 3,14 m, chỉ có 3,05 m nên phải lùi một lần:
 
@@ -329,9 +329,9 @@ Lái thử bằng `simulation.js`: cả ba đạt 100 điểm, không va chạm.
 
 **Dò đường vào ô:** dò xuôi từ ngoài vào ô chật rất khó tìm ra. Xe chạy theo cung tròn nên đi được chiều này thì đi được chiều ngược lại với cùng góc lái. `planIn()` dò từ tư thế đã đỗ (`level.parkIn`) ra tới làn xuất phát, lật ngược lại, rồi nối với chỗ xuất phát bằng một đoạn thẳng và hai cung ngược chiều.
 
-### 10.5. Bài 7: ghép ngang giữa hai xe, đối diện có xe đỗ
+### 10.5. Bài 6: ghép ngang giữa hai xe, đối diện có xe đỗ
 
-`level7()`, số đo ở `KERBSIDE`. Yêu cầu của chủ repo: đường ghép tốt nhất luôn cách mọi vật cản ít nhất **0,5 m** (`level.keep`), tính cả gương của xe mình và xe đỗ.
+`level6()`, số đo ở `KERBSIDE`. Yêu cầu của chủ repo: đường ghép tốt nhất luôn cách mọi vật cản ít nhất **0,5 m** (`level.keep`), tính cả gương của xe mình và xe đỗ.
 
 Ảnh có tỉ lệ khoảng 130 đến 150 điểm ảnh/m (đo trên thân xe, sai số chừng ±0,3 m). Lối đi và ô phải nới so với ảnh:
 
@@ -358,7 +358,7 @@ Dịch ngang khi lùi chữ S, dùng để chọn khoảng cách tới xe bên p
 dịch ngang = 2 · Rmin · (1 − cos t) + s · sin t      t = 36°, s = 2,2 m → 2,70 m
 ```
 
-Bài có ba vị trí bắt đầu (`STARTS7`; mở thẳng bằng `?bai=7&tu=trai`, `phai` hoặc `ra`). Đường lái khi đi từ trái:
+Bài có ba vị trí bắt đầu (`STARTS6`; mở thẳng bằng `?bai=6&tu=trai`, `phai` hoặc `ra`). Đường lái khi đi từ trái:
 
 | Chặng (`level.way`) | Quãng | Lệch | Chỗ hẹp nhất |
 | :--- | :--- | :--- | :--- |
@@ -385,9 +385,27 @@ Chỗ hẹp nhất cả đường 0,62 m; lệch 5 cm ở một chặng còn 0,5
 
 Xe máy (`PARKED.scooter`): Honda Vision 110, dài 1,925 × rộng 0,686 × cao 1,125 m theo Honda Anh; chiều dài cơ sở 1,28 m, bán kính bánh và nhô đầu là ước lượng. Hai xe đen, hai xe trắng dùng số đo Mercedes E, xe kem dùng số đo GLE (nhận dạng bằng mắt, không chắc đúng loại).
 
-Khác với ảnh: hàng xe bên trái quay đầu ngược chiều xe mình, vì nằm bên kia vạch vàng (theo cách chủ repo đã sửa ở bài 6).
+Khác với ảnh: hàng xe bên trái quay đầu ngược chiều xe mình, vì nằm bên kia vạch vàng (theo cách chủ repo đã sửa ở bài 5).
 
 `level.way` là đường lái chuẩn khai báo sẵn: `tools/tam-nhin.mjs` đo đúng đường đó thay vì tự dò, và in thêm khoảng cách còn lại khi lái lệch. Dùng khi đường máy dò ra không giống cách người lái làm.
+
+### 10.6. Bài 3: ra vào ô trống giữa các xe
+
+`level3()`. Tám ô 5,43 × 2,33 m, đường rộng 5,32 m, ba ô trống A-01, A-05, A-08 (`FREE3`). Năm chỗ xuất phát (`STARTS3`), ba ô đích (`GOALS3`), không chọn được ô đích trùng ô đang đứng, nên có 12 cách. Mở thẳng: `?bai=3&tu=trai&vao=o8`. Hai đầu dãy chừa 7,9 m tính từ tim ô ngoài cùng để đủ chỗ quay.
+
+Mọi cách dùng chung một lời giải (`way`), từ phải sang thì đối xứng lại:
+
+1. Chạy dọc đường, tim xe cách miệng ô 3,0 m; dừng khi tâm cầu sau qua tim ô đích đúng `Rmin` = 3,68 m. Mắt người lái lúc đó cách tim ô 4,64 m, vừa bằng hai bước ô (4,66 m), nên mốc là vai ngang giữa ô thứ hai sau ô đích.
+2. Lùi hết lái một cung 90° (`Rmin · π/2` = 5,78 m), rồi lùi thẳng 3,36 m.
+3. Từ trong ô ra: đi ngược lại đúng cung đó, tiến thẳng 3,36 m rồi hết lái 5,78 m.
+
+Tim xe cách miệng ô bao nhiêu thì lúc quay hở được chừng này (chưa kể khe 0,2 m giữa hai gương khi đã nằm trong ô):
+
+| Cách miệng ô | 3,4 m | 3,2 m | 3,0 m | 2,9 m trở xuống |
+| :--- | :--- | :--- | :--- | :--- |
+| Lùi một cung | 0,10 | 0,30 | **0,50** | phải tiến chếch đầu xe trước, tối đa 0,54 |
+
+Lái thử bằng `simulation.js`: cả 12 cách đạt 100 điểm, đổi số một lần, lệch 10 cm ở một chặng vẫn vào được.
 
 ## 11. Camera lùi
 
@@ -426,4 +444,4 @@ Mặt đường sát cản dưới khoảng 0,4 m không thấy được.
 - Đường xám mờ: bề ngang xe nếu lùi thẳng.
 - Vạch dẫn nằm trên mặt đường. Vật có chiều cao (cản xe khác, tường) trông **xa hơn thực tế** so với vạch, giống camera thật.
 
-Kiểm tra: ở vị trí xuất phát bài 6, mép trong vạch cuối ô cách cản sau 0,495 m và trùng vạch dẫn 0,5 m.
+Kiểm tra: ở vị trí xuất phát bài 5, mép trong vạch cuối ô cách cản sau 0,495 m và trùng vạch dẫn 0,5 m.
