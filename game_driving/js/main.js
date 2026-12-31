@@ -22,13 +22,11 @@ let speedKey;
 let choicesOf = null;
 function fillChoices(key, def) {
   const start = $("selStart"), goal = $("selGoal");
-  for (const [sel, list] of [[start, def.starts], [goal, def.goals]]) {
-    if (choicesOf !== key) sel.replaceChildren(...(list || []).map(s => new Option(s.label, s.value)));
-    sel.style.display = list ? "" : "none";
-  }
-  choicesOf = key;
-  for (const o of goal.options) o.disabled = o.value === start.value;          // đang đứng trong ô nào thì không chọn ghép vào chính ô đó
-  if (goal.selectedOptions[0]?.disabled) goal.value = [...goal.options].find(o => !o.disabled).value;
+  const fill = (sel, list) => { sel.replaceChildren(...(list || []).map(s => new Option(s.label, s.value))); sel.style.display = list ? "" : "none"; };
+  if (choicesOf !== key) { choicesOf = key; fill(start, def.starts); goal.dataset.of = ""; }
+  // Đích chỉ gồm những chỗ đi được từ vị trí bắt đầu đang chọn; đích cũ còn hợp lệ thì giữ nguyên
+  const id = key + "|" + start.value;
+  if (goal.dataset.of !== id) { const old = goal.value, list = def.goals?.filter(g => g.from.includes(start.value)); goal.dataset.of = id; fill(goal, list); if (list?.some(g => g.value === old)) goal.value = old; }
   return [start.value, goal.value];
 }
 function reset() {
@@ -98,5 +96,6 @@ for (const [name, id] of [["bai", "selLevel"], ["chang", "selStage"]]) {
 // ?tu=<vị trí bắt đầu>, ví dụ ?bai=5&tu=trai; ?vao=<ô đích>, ví dụ ?bai=3&tu=phai&vao=o8
 const def0 = LEVELS[$("selLevel").value]; fillChoices($("selLevel").value, def0);
 if (def0.starts?.some(s => s.value === query.get("tu"))) $("selStart").value = query.get("tu");
-if (def0.goals?.some(s => s.value === query.get("vao"))) $("selGoal").value = query.get("vao");
+fillChoices($("selLevel").value, def0);
+if (def0.goals?.some(s => s.value === query.get("vao") && s.from.includes($("selStart").value))) $("selGoal").value = query.get("vao");
 reset(); requestAnimationFrame(loop);

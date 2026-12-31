@@ -1,6 +1,6 @@
 import { box2 } from "../core/geometry.js";
 import { bayLines, dims, makeLevel } from "../core/level.js";
-import { D2R, PARKED, rect } from "../core/vehicle.js";
+import { D2R, PARKED, advance, rect } from "../core/vehicle.js";
 
 /* ----- Các bài tập riêng lẻ ----- */
 // Hình 13 QCVN 15:2026: ngách cụt, xe chạy vào từ bên phải bản vẽ, ô đỗ nằm bên TRÁI xe
@@ -26,10 +26,14 @@ function level2(car) {
 }
 // Bài 3: dãy tám ô vuông góc, ba ô trống. Chọn chỗ xuất phát (hai đầu đường hoặc trong ô trống) và ô để ghép vào
 const FREE3 = { o1:0, o5:4, o8:7 };                 // ô trống: thứ tự ô tính từ trái, bắt đầu từ 0
+// from: những chỗ xuất phát chọn được đích này
 const GOALS3 = [
-  { value:"o5", label:"Vào ô A-05 (ở giữa)" },
-  { value:"o1", label:"Vào ô A-01 (bên trái)" },
-  { value:"o8", label:"Vào ô A-08 (bên phải)" },
+  { value:"o5", label:"Lùi vào ô A-05 (ở giữa)", from:["trai","phai","o1","o8"] },
+  { value:"o1", label:"Lùi vào ô A-01 (bên trái)", from:["trai","phai","o5","o8"] },
+  { value:"o8", label:"Lùi vào ô A-08 (bên phải)", from:["trai","phai","o1","o5"] },
+  { value:"dau5", label:"Đi đầu vào ô A-05 (ở giữa)", from:["trai","phai"] },
+  { value:"ratrai", label:"Lùi ra bên trái", from:["dau5"] },
+  { value:"raphai", label:"Lùi ra bên phải", from:["dau5"] },
 ];
 const STARTS3 = [
   { value:"trai", label:"Đi từ trái sang" },
@@ -37,21 +41,58 @@ const STARTS3 = [
   { value:"o1", label:"Từ ô A-01 (trái) đi ra" },
   { value:"o5", label:"Từ ô A-05 (giữa) đi ra" },
   { value:"o8", label:"Từ ô A-08 (phải) đi ra" },
+  { value:"dau5", label:"Đậu đầu vào ô A-05, lùi ra" },
 ];
+const size3 = car => { const D = dims(car), top = 0.3 + D.Ed + 0.2, end = 7.9; return { D, top, end, w:2*end + 7*D.Rd, X:i => end + i*D.Rd, cy:top + D.Ld/2 }; };      // end: chừa đủ chỗ quay ở hai đầu dãy
+// Dãy ô, xe đỗ, lề đối diện: giống nhau ở mọi tình huống. used: ô đang dùng, khỏi ghi số
+function row3(car, used) {
+  const { D, top, w, X, cy } = size3(car), lines = [], cars = [], labels = [];
+  for (let i = 0; i < 8; i++) {
+    lines.push(...bayLines(X(i), cy, -90, D.Ld, D.Rd));
+    if (!Object.values(FREE3).includes(i)) cars.push({ cx:X(i), cy:cy + 0.15, a:-90 });
+    else if (!used.includes(X(i))) labels.push({ x:X(i), y:cy, text:"A-0" + (i+1) });
+  }
+  return { w, h:Math.ceil(top + D.Ld + 0.6), lines, cars, labels, curbs:[rect(w/2, top - D.Ed - 0.2, 0, w + 2, 0.4)],
+    info:`Ô ${D.Ld.toFixed(2)} × ${D.Rd.toFixed(2)} m, đường rộng ${D.Ed.toFixed(2)} m (bằng kích thước bài ghép dọc). Tám ô, ba ô trống.` };
+}
+/* Đậu đầu vào trong. Lùi ra: thẳng, hết lái về phía đuôi muốn sang, nhích lên với lái ngược lại, lùi tiếp cho song song.
+   Đi đầu vào là đúng đường đó chạy ngược lại. side = 1: đuôi sang trái bản đồ (đầu xe cuối cùng quay sang phải), -1: đối xứng */
+const NOSE3 = { out:3.4, first:1.7, back:1.25 };
+function noseIn3(car, from, to) {
+  const { D, w, X, cy } = size3(car), x = X(FREE3.o5), off = car.L/2 - car.ro, N = NOSE3, last = +(car.Rmin*Math.PI/2 - N.first - N.back).toFixed(2), leave = from === "dau5";
+  const side = leave ? (to === "ratrai" ? 1 : -1) : from === "trai" ? 1 : -1, park = { cx:x, cy:cy - 0.1, a:90 };
+  const outWay = [[-1,0,N.out], [-1,side,N.first], [1,-side,N.back], [-1,side,last]];
+  const p = outWay.reduce((q, [d, s, l]) => advance(car, q, s*car.dmax, d*l), { x, y:park.cy - off, h:Math.PI/2 }), a = side > 0 ? 0 : 180;     // chỗ xe đứng khi đã lùi ra xong
+  const x0 = side > 0 ? 0.6 + car.L/2 : w - 0.6 - car.L/2, run = +Math.abs(p.x - (x0 - side*off)).toFixed(2), n = v => v.toFixed(1).replace(".", ",");
+  // near: bên đánh lái về phía ô; map: bên trên bản đồ mà đuôi xe sang
+  const [near, far, map] = side > 0 ? ["phải", "trái", "trái"] : ["trái", "phải", "phải"];
+  const steps = leave ? [
+    `Lùi <b>thẳng</b> chừng ${n(N.out)} m, tới khi mũi hai xe bên cạnh ngang bánh trước xe mình. Đánh lái sớm hơn thì đầu xe quẹt xe bên cạnh.`,
+    `Đánh hết lái <b>${near}</b>, lùi chừng ${n(N.first)} m cho xe chếch khoảng 25°. Đuôi xe còn cách lề đối diện chừng nửa mét: dừng.`,
+    `Đánh hết lái <b>${far}</b>, tiến chừng ${n(N.back)} m cho xe chếch khoảng 45°, góc trước ${near} cách xe bên cạnh chừng nửa mét.`,
+    `Đánh hết lái <b>${near}</b>, lùi chừng ${n(last)} m tới khi xe song song với dãy ô, trả thẳng lái.`,
+  ] : [
+    `Chạy sát lề đối diện dãy ô, sườn ${far} cách lề chừng 0,8 m. Dừng khi <b>đầu xe ngang vạch xa của ô đích</b>.`,
+    `Đánh hết lái <b>${near}</b>, tiến chừng ${n(last)} m cho xe chếch khoảng 45°. Góc trước còn cách xe đỗ phía sau ô đích chừng nửa mét: dừng.`,
+    `Đánh hết lái <b>${far}</b>, lùi chừng ${n(N.back)} m cho xe chếch hơn 60°, đuôi còn cách lề chừng nửa mét.`,
+    `Đánh hết lái <b>${near}</b>, tiến chừng ${n(N.first)} m tới khi xe vuông góc với ô, trả thẳng lái. Lúc này mũi hai xe bên cạnh ngang bánh trước xe mình.`,
+    `Tiến thẳng chừng ${n(N.out)} m vào hết ô. Hai bên hẹp, thấy lệch thì chỉnh lái ngay.`,
+  ];
+  return makeLevel({ from:from + to, ...row3(car, [x]), touch:bayLines(x, cy, -90, D.Ld, D.Rd),
+    start:leave ? park : { cx:x0, cy:p.y, a },
+    target:leave ? { x:p.x + side*off, y:p.y, a, len:6.6, wid:2.5, tol:8 } : { x, y:cy, a:90, len:D.Ld, wid:D.Rd, tol:8 },
+    way:leave ? outWay : [[1,0,run], ...outWay.slice(1).reverse().map(([d, s, l]) => [-d, s, l]), [1,0,N.out]],
+    hint:(leave ? `Xe đậu đầu vào trong, lùi ra cho đuôi xe sang <b>${map}</b> bản đồ. Đường hẹp nên phải nhích lên một lần.<br>` : `Ô đích nằm bên <b>${near}</b>. Đi đầu vào khó hơn lùi vào vì đầu xe văng rộng: phải lùi lại một lần.<br>`) + steps.map((t, i) => `${i+1}. ${t}`).join("<br>") });
+}
 function level3(car, from = "trai", to = "o5") {
-  if (from === to) to = GOALS3.find(g => g.value !== from).value;
-  const D = dims(car), top = 0.3 + D.Ed + 0.2, end = 7.9, w = 2*end + 7*D.Rd, X = i => end + i*D.Rd, cy = top + D.Ld/2;      // end: chừa đủ chỗ quay ở hai đầu dãy
+  if (!GOALS3.find(g => g.value === to)?.from.includes(from)) to = GOALS3.find(g => g.from.includes(from)).value;
+  if (to === "dau5" || from === "dau5") return noseIn3(car, from, to);
+  const { D, top, w, X, cy } = size3(car);
   const lane = top - 3, goal = X(FREE3[to]), slot = from in FREE3 ? X(FREE3[from]) : null;       // lane: tim xe khi chạy dọc đường
   const side = slot === null ? (from === "trai" ? 1 : -1) : Math.sign(goal - slot);               // 1: chạy sang phải, ô nằm bên phải xe
   const off = car.L/2 - car.ro, deep = cy + 0.1, arc = car.Rmin*Math.PI/2, out = deep + off - car.Rmin - lane;     // deep: tâm xe khi đã đỗ; out: quãng thẳng giữa ô và cung quay
   const pass = goal + side*car.Rmin, x0 = side > 0 ? 0.6 + car.L/2 : w - 0.6 - car.L/2;           // pass: tâm cầu sau lúc dừng để bắt đầu lùi
   const r = v => +v.toFixed(2), run = r(Math.abs(pass - (slot === null ? x0 - side*off : slot + side*car.Rmin)));
-  const lines = [], cars = [], labels = [];
-  for (let i = 0; i < 8; i++) {
-    lines.push(...bayLines(X(i), cy, -90, D.Ld, D.Rd));
-    if (!Object.values(FREE3).includes(i)) cars.push({ cx:X(i), cy:cy + 0.15, a:-90 });
-    else if (X(i) !== goal && X(i) !== slot) labels.push({ x:X(i), y:cy, text:"A-0" + (i+1) });
-  }
   const [near, far] = side > 0 ? ["phải", "trái"] : ["trái", "phải"], n = v => v.toFixed(1).replace(".", ",");
   // Lúc bắt đầu lùi, mắt người lái cách tim ô đích Rmin + 0,96 m, vừa bằng hai bước ô
   const next = FREE3[to] + 2*side, stop = next >= 0 && next < 8 ? `<b>vai ngang giữa ô thứ hai</b> sau ô đích (đuôi xe qua khỏi ô chừng 1,5 m)` : `<b>đuôi xe qua khỏi vạch cuối dãy</b> chừng 1,5 m`;
@@ -59,11 +100,10 @@ function level3(car, from = "trai", to = "o5") {
   if (slot !== null) steps.push(`Đi <b>thẳng</b> ra chừng ${n(out)} m, tới khi mũi xe bên cạnh ngang bánh sau xe mình.`, `Đánh hết lái <b>${near}</b>, tiến chừng ${n(arc)} m tới khi xe song song với dãy ô, trả thẳng lái.`, `Chạy thẳng chừng ${n(run)} m qua ô đích, dừng khi ${stop}.`);
   else steps.push(`Chạy thẳng giữa đường, sườn ${near} cách miệng dãy ô chừng ${n(3 - car.W/2)} m. Đi qua ô đích, dừng khi ${stop}.`);
   steps.push(`Đánh hết lái <b>${near}</b>, lùi chừng ${n(arc)} m tới khi xe vuông góc với ô. Gương ${near} canh sườn xe với mũi xe bên cạnh, góc trước <b>${far}</b> canh lề đối diện.`, `Trả thẳng lái, lùi chừng ${n(out)} m cho xe nằm gọn trong ô.`);
-  return makeLevel({ w, h:Math.ceil(top + D.Ld + 0.6), from:from + to, lines, cars, labels, touch:bayLines(goal, cy, -90, D.Ld, D.Rd), curbs:[rect(w/2, top - D.Ed - 0.2, 0, w + 2, 0.4)],
+  return makeLevel({ from:from + to, ...row3(car, [goal, slot]), touch:bayLines(goal, cy, -90, D.Ld, D.Rd),
     start:slot === null ? { cx:x0, cy:lane, a:side > 0 ? 0 : 180 } : { cx:slot, cy:deep, a:-90 },
     target:{ x:goal, y:cy, a:-90, len:D.Ld, wid:D.Rd, tol:8 },
     way:[...(slot === null ? [] : [[1,0,r(out)], [1,side,r(arc)]]), [1,0,run], [-1,side,r(arc)], [-1,0,r(out)]],
-    info:`Ô ${D.Ld.toFixed(2)} × ${D.Rd.toFixed(2)} m, đường rộng ${D.Ed.toFixed(2)} m (bằng kích thước bài ghép dọc). Tám ô, ba ô trống.`,
     hint:`Ô đích nằm bên <b>${near}</b>, lùi vào để đầu xe quay ra.<br>` + steps.map((t, i) => `${i+1}. ${t}`).join("<br>") });
 }
 function level4(car) {
