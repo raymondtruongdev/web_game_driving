@@ -43,8 +43,8 @@ document.querySelectorAll("#touch button[data-k]").forEach(b => {
 });
 document.querySelectorAll("button[data-gear]").forEach(b => b.onpointerdown = e => { e.preventDefault(); shiftTo(b.dataset.gear); });
 
-/* Kéo: nắm vô lăng = xoay tròn; nắm cần số = gạt số; chuột trái chỗ khác = xoay vô lăng theo chiều ngang;
-   chuột phải, hoặc ngón tay chỗ khác trên khung lái = nhìn quanh. Mỗi ngón tay là một thao tác riêng. */
+/* Kéo: nắm vô lăng = xoay tròn; nắm cần số = gạt số; chuột phải, hoặc ngón tay chỗ khác trên khung lái = nhìn quanh;
+   chuột trái chỗ khác = không làm gì. Mỗi ngón tay là một thao tác riêng. */
 const drags = new Map();
 const steerBy = deg => { if (!G.done) { G.sw = Math.max(-car.lock, Math.min(car.lock, G.sw + deg)); G.center = false; G.started = true; } };
 const spot = (el, e) => { const b = el.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top, b]; };
@@ -76,8 +76,8 @@ function grab(el, e) {
   if (el === glCv && e.pointerType === "touch" && mirrorHit(x, y)) return { mode:"mirror" };
   if (el === glCv && screenHit(x, y)) return { mode:"screen" };
   const w = el !== mapCv && wheelOn(el), d = w && Math.hypot((x-w.x)/w.rx, (y-w.y)/w.ry);
-  if (w && d < 1.3) return { mode:"wheel", a:angleAt(w, x, y) };
-  return e.pointerType === "touch" && el === glCv ? { mode:"look", x:e.clientX, y:e.clientY } : { mode:"slide", x:e.clientX };
+  if (w && d < (e.pointerType === "touch" ? 1.3 : 1.1)) return { mode:"wheel", a:angleAt(w, x, y) };
+  return e.pointerType === "touch" && el === glCv ? { mode:"look", x:e.clientX, y:e.clientY } : { mode:"none" };
 }
 function dragTo(el, e, d) {
   const [x, y] = spot(el, e);
@@ -85,8 +85,7 @@ function dragTo(el, e, d) {
     const w = wheelOn(el); if (!w || Math.hypot((x-w.x)/w.rx, (y-w.y)/w.ry) < 0.2) return;   // sát tâm thì góc nhảy loạn
     const a = angleAt(w, x, y), step = ((a - d.a + 540) % 360) - 180;
     d.a = a; steerBy(step);
-  } else if (d.mode === "slide") { steerBy((e.clientX - d.x)*(keys.KeyC ? 0.4 : 1)); d.x = e.clientX; }   // độ vô lăng trên mỗi pixel
-  else if (d.mode === "lever") {
+  } else if (d.mode === "lever") {
     const near = GEARS.map(g => { const k = view.project(leverKnob(car, g)); return [k ? Math.abs(k[1]-y) : Infinity, g]; }).sort((p, q) => p[0]-q[0])[0][1];
     // gạt lần lượt từng nấc như cần thật
     const i = GEARS.indexOf(G.gear), j = GEARS.indexOf(near);
@@ -107,7 +106,7 @@ for (const el of [glCv, mapCv, wheelCv, padCv]) {
     const d = drags.get(e.pointerId); if (d) return dragTo(el, e, d);
     if (e.pointerType === "touch") return;
     const m = grab(el, { clientX:e.clientX, clientY:e.clientY, button:0 }).mode;
-    el.style.cursor = m === "slide" ? "ew-resize" : m === "screen" ? "pointer" : "grab";
+    el.style.cursor = m === "none" ? "default" : m === "screen" ? "pointer" : "grab";
   };
   el.onpointerup = el.onpointercancel = el.onlostpointercapture = e => {
     const mode = drags.get(e.pointerId)?.mode;
@@ -116,7 +115,7 @@ for (const el of [glCv, mapCv, wheelCv, padCv]) {
     if (mode === "screen" && e.type === "pointerup") view.camBig = !view.camBig;
     if (mode === "look") dragView.yaw = dragView.pitch = 0;
     // cảm ứng: nhấc ngón khỏi vô lăng thì vô lăng tự về 0. Chuột thì giữ nguyên góc, trả lái bằng Shift
-    if (e.pointerType === "touch" && (mode === "wheel" || mode === "slide")) G.center = true;
+    if (e.pointerType === "touch" && mode === "wheel") G.center = true;
     drags.delete(e.pointerId);
   };
 }
