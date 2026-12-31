@@ -12,6 +12,7 @@ import { G, car, level, setSession } from "./state.js";
 import { setRestart } from "./ui/banner.js";
 import { $ } from "./ui/dom.js";
 import { drawFaults } from "./ui/faults.js";
+import { initGuide } from "./ui/guide.js";
 
 // Khởi động: chọn bài, tạo phiên chơi, vòng lặp
 LEVELS.forEach((l,i) => $("selLevel").add(new Option(l.name, i)));
@@ -59,7 +60,7 @@ touchBox.checked = matchMedia("(pointer:coarse)").matches; touchBox.onchange = s
 const setMenu = on => { document.body.classList.toggle("menu", on); $("btnMenu").setAttribute("aria-expanded", on); };
 $("btnMenu").onclick = () => setMenu(!document.body.classList.contains("menu"));
 for (const id of ["selView", "selLevel", "selStart", "selGoal", "selStage", "selMode"]) $(id).addEventListener("change", () => setMenu(false));
-$("btnReset").addEventListener("click", () => setMenu(false));
+for (const id of ["btnReset", "btnGuide"]) $(id).addEventListener("click", () => setMenu(false));
 const root = document.documentElement;
 $("btnFull").style.display = root.requestFullscreen ? "" : "none";
 $("btnFull").onclick = async () => {
@@ -68,7 +69,7 @@ $("btnFull").onclick = async () => {
     await root.requestFullscreen({ navigationUI:"hide" }); await screen.orientation.lock("landscape");
   } catch (e) {}                                     // máy không cho khoá xoay thì vẫn giữ toàn màn hình
 };
-initInput(reset);
+initInput(reset); initGuide();
 ["selLevel","selStart","selGoal","selMode","selStage"].forEach(id => $(id).onchange = e => { e.target.blur(); reset(); });
 $("btnReset").onclick = e => { e.target.blur(); reset(); };
 $("speed").oninput = e => $("speedVal").textContent = e.target.value;

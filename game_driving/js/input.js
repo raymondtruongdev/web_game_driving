@@ -8,6 +8,7 @@ import { shiftTo } from "./simulation.js";
 import { G, car, keys, level, view } from "./state.js";
 import { resume } from "./ui/banner.js";
 import { $ } from "./ui/dom.js";
+import { guideKey, openGuide } from "./ui/guide.js";
 
 // Bàn phím, nút cảm ứng và chuột
 let onReset = () => {};
@@ -20,12 +21,14 @@ function warnIME() {
 function initInput(reset) {
 onReset = reset;
 addEventListener("keydown", e => {
+  if (view.guide) { if (!e.metaKey && !e.ctrlKey) e.preventDefault(); return guideKey(e.code, true); }
   if (/^(Arrow|Space)/.test(e.code)) { e.preventDefault(); if (document.activeElement !== document.body) document.activeElement.blur(); }
   // Bộ gõ tiếng Việt thay phím bằng ký tự có dấu (aa → â, dd → đ, w → ư): bỏ qua và nhắc người chơi
   if (e.isComposing || (e.key.length === 1 && e.key.charCodeAt(0) > 127)) { warnIME(); return; }
   keys[e.code] = true;
   if (e.repeat) return;
   if (e.code === "ShiftLeft" || e.code === "ShiftRight") G.center = true;      // trả lái thẳng
+  if (e.code === "Slash") { e.preventDefault(); return openGuide(); }
   if (e.code === "KeyR") onReset();
   if (e.code === "KeyG") $("cbPath").click();
   if (e.code === "KeyT") $("cbTrail").click();
@@ -37,7 +40,7 @@ addEventListener("keydown", e => {
   if (e.code === "KeyK") $("cbCam").click();
   if (e.code === "KeyV") { const v = $("selView"); v.selectedIndex = (v.selectedIndex+1) % 3; v.onchange({ target:v }); }
 });
-addEventListener("keyup", e => keys[e.code] = false);
+addEventListener("keyup", e => { keys[e.code] = false; if (view.guide) guideKey(e.code, false); });
 addEventListener("blur", () => Object.keys(keys).forEach(k => keys[k] = false));
 document.querySelectorAll("#touch button[data-k]").forEach(b => {
   b.onpointerdown = e => { e.preventDefault(); b.setPointerCapture(e.pointerId); keys[b.dataset.k] = true; b.classList.add("on"); };

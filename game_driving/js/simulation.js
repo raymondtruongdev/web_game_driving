@@ -1,7 +1,7 @@
 import { overlap } from "./core/geometry.js";
 import { hitIndex, inTarget, updateAttitude, wheelOut } from "./core/level.js";
 import { advance, steerAngle, wheelPolys } from "./core/vehicle.js";
-import { G, car, keys, level } from "./state.js";
+import { G, car, keys, level, view } from "./state.js";
 import { finish } from "./ui/banner.js";
 import { $ } from "./ui/dom.js";
 import { addFault } from "./ui/faults.js";
@@ -18,7 +18,7 @@ function shiftTo(gear) {
 
 // Một bước vật lý: lái, ga/phanh, va chạm, chấm điểm bài lẻ
 function step(dt) {
-  if (G.done || G.pause) return;               // pause: đang hiện bảng báo lỗi loại trực tiếp
+  if (G.done || G.pause || view.guide) return;               // pause: đang hiện bảng báo lỗi loại trực tiếp
   if (level.hill) updateAttitude();
   const exam = $("selMode").value === "exam";
   // Vô lăng: giữ nguyên góc khi nhả phím (giống lúc de chậm)

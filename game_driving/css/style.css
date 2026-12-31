@@ -96,6 +96,22 @@ body:not(.touch) #task.ex .head{display:none}
 #quick{display:none;position:absolute;z-index:6;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));gap:6px}
 #quick button{width:42px;height:38px;padding:0;display:grid;place-items:center;background:#14171ccc}
 
+/* Cửa sổ Hướng dẫn điều khiển */
+#guide{display:none;position:fixed;inset:0;z-index:30;place-items:center;padding:10px;background:#000b}
+#guide .sheet{display:flex;flex-direction:column;width:min(1440px,100%);max-height:100%;background:#1a1e25;border:1px solid #3b4350;border-radius:14px;padding:12px 16px;box-shadow:0 12px 48px #000c}
+#guide .top{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap}
+#guide h2{font-size:21px}#guide .tabs{display:flex;gap:6px}#guide .tabs .on{background:#1f7a45;border-color:#5dffb0}
+#guide #guideX{margin-left:auto;min-width:44px;min-height:40px;font-size:18px}
+#guide .legend{display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0;font-size:13px;color:#c3cad4}
+#guide .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
+#guide .try{margin-left:auto;color:#9aa3b0}
+#guide .pic{flex:1;min-height:0;overflow:auto;display:flex}
+#guide svg{display:block;margin:auto;width:100%;max-height:calc(100vh - 130px);min-width:760px;font-family:system-ui,sans-serif}
+#guide svg.phone{min-width:0;max-width:560px}
+#guide svg text{fill:#e6eaf0}
+#guide [data-k].hit rect{fill:#fff}#guide [data-k].hit text{fill:#111}#guide [data-for].hit text{fill:#fff;text-decoration:underline}
+@media (max-height:480px){#guide svg.phone{max-height:none}}
+
 /* ---------- Màn hình cảm ứng (tự bật trên điện thoại, hoặc bằng ô "Nút cảm ứng") ----------
    Mặt đường và ba gương phải luôn trống: thông tin thu thành một dòng, nút chỉ còn biểu tượng, tay lái nằm sát đáy. */
 .touch{--l:max(8px,env(safe-area-inset-left));--r:max(8px,env(safe-area-inset-right));--b:max(8px,env(safe-area-inset-bottom));--map:112px;--pad:150px;touch-action:manipulation}
