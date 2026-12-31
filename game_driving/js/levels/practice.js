@@ -27,15 +27,6 @@ function level1(car) {
   });
 }
 function level2(car) {
-  const D = dims(car), top = 0.3 + D.Ed + 0.2, r = perpRow(D.Rd, D.Ld, top, [-3,-2,-1,1,2]);
-  return makeLevel({ ...r, h:Math.ceil(top + D.Ld + 0.6),
-    start:{ cx:car.L/2 + 0.4, cy:top - D.Ed/2, a:0 },
-    target:{ x:r.tx, y:top + D.Ld/2, a:-90, len:D.Ld, wid:D.Rd, tol:8 },
-    cars:[...r.cars], curbs:[rect(10, top - D.Ed - 0.2, 0, 22, 0.4)],
-    info:`Ô ${D.Ld.toFixed(2)} × ${D.Rd.toFixed(2)} m, đường rộng ${D.Ed.toFixed(2)} m (bằng kích thước bài ghép dọc), hai bên có xe.`,
-    hint:"Như bài 1 nhưng ô nằm bên phải nên đánh lái ngược lại (<b>trái</b> khi tiến, <b>phải</b> khi lùi), và hai bên đã có xe. Canh đuôi xe bằng gương phía trong cua, đồng thời để ý đầu xe phía ngoài." });
-}
-function level3(car) {
   const D = dims(car), top = 2, road = 7, y1 = top + road, cx = 12;
   return makeLevel({ w:22, h:Math.ceil(y1 + D.Rg + 1.5),
     region:{ polys:[box2(-1, top, 23, y1), box2(cx - D.Lg/2, y1 - 0.01, cx + D.Lg/2, y1 + D.Rg)] },
@@ -43,6 +34,15 @@ function level3(car) {
     target:{ x:cx, y:y1 + D.Rg/2, a:0, len:D.Lg, wid:D.Rg, tol:10 },
     info:`Ô đỗ ${D.Lg.toFixed(2)} × ${D.Rg.toFixed(2)} m bên phải làn đường. Bề rộng đường 7 m là tôi chọn.`,
     hint:"Tiến lên qua ô, thân xe cách mép ô 0,4–0,6 m, đuôi xe ngang cuối ô. Lùi đánh hết lái <b>phải</b> đến khi xe chếch khoảng 35–40°, trả thẳng lùi tiếp, rồi đánh hết lái <b>trái</b>." });
+}
+function level3(car) {
+  const D = dims(car), top = 0.3 + D.Ed + 0.2, r = perpRow(D.Rd, D.Ld, top, [-3,-2,-1,1,2]);
+  return makeLevel({ ...r, h:Math.ceil(top + D.Ld + 0.6),
+    start:{ cx:car.L/2 + 0.4, cy:top - D.Ed/2, a:0 },
+    target:{ x:r.tx, y:top + D.Ld/2, a:-90, len:D.Ld, wid:D.Rd, tol:8 },
+    cars:[...r.cars], curbs:[rect(10, top - D.Ed - 0.2, 0, 22, 0.4)],
+    info:`Ô ${D.Ld.toFixed(2)} × ${D.Rd.toFixed(2)} m, đường rộng ${D.Ed.toFixed(2)} m (bằng kích thước bài ghép dọc), hai bên có xe.`,
+    hint:"Như bài 1 nhưng ô nằm bên phải nên đánh lái ngược lại (<b>trái</b> khi tiến, <b>phải</b> khi lùi), và hai bên đã có xe. Canh đuôi xe bằng gương phía trong cua, đồng thời để ý đầu xe phía ngoài." });
 }
 function level4(car) {
   const D = dims(car), a = -60, len = D.Ld, wid = D.Rd, pitch = wid / Math.sin(60*D2R), tx = 10.5, cy = 9.6;
